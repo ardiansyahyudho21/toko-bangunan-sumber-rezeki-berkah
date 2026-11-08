@@ -9,9 +9,9 @@ Pemeriksaan teknis dilakukan pada 8 November 2026. Hasil ini mencatat skenario y
 | Layanan Supabase TB SRB | Pembuatan akun uji, login dan perubahan password berhasil melalui API resmi. Password 6 karakter berhasil dibuat dan dipakai login; 5 karakter ditolak layanan. Akun uji kemudian dibersihkan. |
 | Pengaturan Supabase | Pendaftaran publik dan login anonim dinonaktifkan. Site URL memakai domain TB SRB. |
 | Browser lokal | Halaman login, dashboard owner, penambahan akun, halaman password dan logout diperiksa. Ilustrasi transaksi memakai data uji terpisah. |
-| Domain | Zona Cloudflare aktif; HTTPS domain utama berhasil. `www` mengarah ke domain utama dengan 301. |
+| Domain | Zona Cloudflare aktif; HTTPS domain utama berhasil. HTTP dan `www` mengarah ke HTTPS domain utama dengan 301. Alamat sementara Workers dinonaktifkan. |
 | Akses tanpa sesi | `/` mengarah ke halaman login; `/login.html` merespons 200; `/api/bootstrap` ditolak dengan 401. |
-| Aktivasi owner hosted | Menunggu pemilik membuat password melalui tautan aktivasi pribadi. Login owner hosted belum dinyatakan terverifikasi. |
+| Aktivasi owner hosted | Pemilik mengaktifkan akun sendiri. Dashboard dan Pengaturan menampilkan M.S Ardiansyah. Y sebagai OWNER serta terhubung ke database. Aktivasi ulang tidak tersedia. |
 
 Pengujian backend mencakup peran, validasi input, harga server, penyaringan biaya untuk kasir, deduplikasi, konflik data, BON, pembayaran pending, retur, shift, pemulihan bisnis, penonaktifan akun, pembatasan percobaan login, cookie sesi, pencabutan sesi dan perubahan password.
 

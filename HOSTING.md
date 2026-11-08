@@ -7,7 +7,7 @@ Domain tetap **tokobangunansrb.my.id** dan terdaftar di Hostinger. Cloudflare me
 - Worker: `tb-srb`.
 - D1: `tb-srb-db`, binding `DB`.
 - Proyek Supabase: `TB SRB`.
-- Alamat sementara: `https://tb-srb.mcdxkeluyurun.workers.dev`.
+- Alamat sementara Workers dinonaktifkan setelah aktivasi domain.
 - Domain tujuan: `https://tokobangunansrb.my.id`.
 
 Pengaturan proyek Cloudflare lain tidak diganti. Nameserver Cloudflare untuk domain ini adalah `jessica.ns.cloudflare.com` dan `margo.ns.cloudflare.com`. Nama tersebut adalah nama server DNS; nama domain dan aplikasi tetap sama. Nameserver telah disimpan di Hostinger sesuai persetujuan pemilik dan zona Cloudflare aktif.
@@ -38,7 +38,7 @@ wrangler deploy --config wrangler.jsonc
 
 Sebelum menjalankan perintah, periksa bahwa nama Worker adalah `tb-srb` dan nama database adalah `tb-srb-db`. Migrasi schema sudah diterapkan pada database baru proyek ini. Perintah penerapan harus selalu memakai konfigurasi TB SRB.
 
-Rahasia runtime disimpan melalui `wrangler secret put` atau dashboard Worker TB SRB. `APP_ORIGIN` berisi `https://tokobangunansrb.my.id`. Saat pemeriksaan perpindahan hosting, `STAGING_ORIGIN` mengizinkan alamat sementara Worker secara eksplisit. Jangan memakai wildcard origin. Hapus origin sementara bila pemeriksaan tidak lagi memerlukannya.
+Rahasia runtime disimpan melalui `wrangler secret put` atau dashboard Worker TB SRB. `APP_ORIGIN` berisi `https://tokobangunansrb.my.id`. Produksi hanya mengizinkan domain utama. Jangan memakai wildcard origin. `workers_dev` dinonaktifkan; domain proyek lain tidak diubah.
 
 ## Migrasi data
 
@@ -54,13 +54,13 @@ Script menolak database tujuan yang sudah ada. Untuk migrasi ke D1, ekspor tabel
 
 ## Aktivasi owner
 
-Pemilik membuka tautan aktivasi pribadi dengan token server, lalu mengisi dan mengirim password sendiri. Username awal adalah `admin`. Token aktivasi ditolak setelah kredensial pertama tercatat dan dapat dihapus dari secret Worker setelah aktivasi berhasil.
+Pemilik membuka tautan aktivasi pribadi dengan token server, lalu mengisi dan mengirim password sendiri. Username awal adalah `admin`. Token aktivasi ditolak setelah kredensial pertama tercatat. Secret SETUP_TOKEN telah dihapus dari Worker sesudah aktivasi owner berhasil. Pemasangan baru memerlukan token baru yang disimpan secara privat.
 
 Pemulihan akses owner yang lupa password memerlukan administrator proyek. Akun kasir dapat dibantu oleh owner melalui halaman Password akun. Pemulihan cadangan bisnis tidak mengganti password.
 
 ## Domain
 
-Domain utama dan `www` telah dihubungkan sebagai Custom Domain Worker `tb-srb`. `www` memberi respons 301 menuju domain utama. DNS, HTTPS, halaman login dan penolakan API tanpa sesi telah diperiksa. Login owner serta pemakaian oleh kasir memerlukan aktivasi dan akun pengguna yang sah.
+Domain utama dan `www` telah dihubungkan sebagai Custom Domain Worker `tb-srb`. `www` memberi respons 301 menuju domain utama. DNS, HTTPS, halaman login dan penolakan API tanpa sesi telah diperiksa. Aktivasi owner dan sesi owner pada dashboard serta Pengaturan telah diperiksa. Akun kasir didaftarkan oleh owner sesuai kebutuhan toko.
 
 Domain tetap didaftarkan dan diperpanjang melalui Hostinger. Dua record A hosting lama disimpan di label `arsip-hosting` dengan status DNS only; CNAME lamanya disimpan di `arsip-www`. Label arsip bukan alamat aplikasi baru. Salinan konfigurasi lama dipertahankan untuk pemulihan bila diperlukan.
 

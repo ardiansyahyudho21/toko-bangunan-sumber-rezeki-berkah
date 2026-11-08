@@ -3,7 +3,7 @@ import {authenticated,handleAuth,authJson} from './auth.mjs';
 export default {async fetch(request,bindings){
   const url=new URL(request.url);
   if(bindings.AUTH_PROVIDER!=='supabase')return authJson({error:'Layanan login belum dikonfigurasi.'},503);
-  if(bindings.APP_ORIGIN==='https://tokobangunansrb.my.id'&&url.hostname==='www.tokobangunansrb.my.id')return Response.redirect(bindings.APP_ORIGIN+url.pathname+url.search,301);
+  if(bindings.APP_ORIGIN==='https://tokobangunansrb.my.id'&&(url.hostname==='www.tokobangunansrb.my.id'||(url.hostname==='tokobangunansrb.my.id'&&url.protocol==='http:')))return Response.redirect(bindings.APP_ORIGIN+url.pathname+url.search,301);
   const allowed=[bindings.APP_ORIGIN,bindings.STAGING_ORIGIN].filter(Boolean);
   if(!allowed.includes(url.origin))return authJson({error:'Alamat server tidak sesuai konfigurasi.'},400);
   const env={...bindings,APP_ORIGIN:url.origin,CLIENT_IP:request.headers.get('CF-Connecting-IP')||'unknown',DB:bindings.DB.withSession?bindings.DB.withSession('first-primary'):bindings.DB};

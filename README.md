@@ -20,7 +20,7 @@ Pengujian Node memakai SQLite dan mencakup simulasi respons layanan Supabase. Pe
 
 Panduan konfigurasi tersedia pada [HOSTING.md](HOSTING.md). Nama Worker khusus proyek ini adalah `tb-srb` dan database D1 adalah `tb-srb-db`. Source memakai `wrangler.jsonc` untuk sumber daya TB SRB saja.
 
-Domain **https://tokobangunansrb.my.id** sudah terhubung ke Worker TB SRB melalui HTTPS. Alamat `www` diarahkan ke domain utama. Nameserver Hostinger telah diganti sesuai persetujuan pemilik dan zona Cloudflare aktif. Akun owner aplikasi perlu diaktifkan oleh pemilik dengan password pilihannya sendiri sebelum digunakan.
+Domain **https://tokobangunansrb.my.id** sudah terhubung ke Worker TB SRB melalui HTTPS. Alamat `www` diarahkan ke domain utama. Nameserver Hostinger telah diganti sesuai persetujuan pemilik dan zona Cloudflare aktif. Akun owner telah diaktifkan oleh pemilik dan sesi owner pada domain tersebut telah diperiksa. Alamat sementara Workers dinonaktifkan setelah pemeriksaan perpindahan hosting.
 
 ## Autentikasi dan penyimpanan
 

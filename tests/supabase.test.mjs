@@ -34,6 +34,9 @@ function fixture(t){
 }
 test('Cloudflare + Supabase username login keeps provider secrets and tokens off every client response',async t=>{
   const f=fixture(t);assert.equal((await f.request('/')).status,302);assert.equal((await f.request('/api/bootstrap',null,'',{'oai-authenticated-user-id':'admin','oai-authenticated-user-email':'admin@example.test'})).status,401);
+  for(const origin of ['http://tokobangunansrb.my.id','http://www.tokobangunansrb.my.id','https://www.tokobangunansrb.my.id']){
+    const r=await worker.fetch(new Request(origin+'/kasir.html?mode=test'),{...f.env,APP_ORIGIN:'https://tokobangunansrb.my.id'});assert.equal(r.status,301);assert.equal(r.headers.get('Location'),'https://tokobangunansrb.my.id/kasir.html?mode=test');
+  }
   const owner=await f.setup();const login=await f.login('admin');assert.equal(login.status,200);assert.ok(login.cookie.startsWith('__Host-srb-session='));
   assert.equal((await f.op(owner,'addUser',[{username:'kasir',nama:'Kasir Toko',role:'kasir',password}])).status,200);
   const c=await f.login('kasir'),b=await f.request('/api/bootstrap',null,c.cookie);assert.equal(b.body.session.role,'kasir');assert.equal((await f.op(c.cookie,'addProducts',[[]])).status,403);

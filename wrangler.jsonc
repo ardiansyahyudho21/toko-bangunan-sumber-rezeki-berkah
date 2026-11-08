@@ -3,7 +3,7 @@
   "main": "server/worker.mjs",
   "compatibility_date": "2026-11-08",
   "account_id": "3840be5cb4d0da0f54a3dd06b1d5848f",
-  "workers_dev": true,
+  "workers_dev": false,
   "assets": {
     "directory": "./dist/public",
     "binding": "ASSETS",
@@ -13,8 +13,7 @@
   "vars": {
     "AUTH_PROVIDER": "supabase",
     "SUPABASE_URL": "https://gkijlaqekhsvoklewmgb.supabase.co",
-    "APP_ORIGIN": "https://tokobangunansrb.my.id",
-    "STAGING_ORIGIN": "https://tb-srb.mcdxkeluyurun.workers.dev"
+    "APP_ORIGIN": "https://tokobangunansrb.my.id"
   },
   "d1_databases": [
     {
