@@ -24,7 +24,7 @@ Domain **https://tokobangunansrb.my.id** sudah terhubung ke Worker TB SRB melalu
 
 ## Autentikasi dan penyimpanan
 
-Owner awal memakai username `admin` dan nama tampilan `M.S Ardiansyah. Y`. Aktivasi dilindungi token acak yang disimpan sebagai secret server. Formulir aktivasi meminta pemilik membuat password 15–72 karakter; frasa dengan banyak karakter non-ASCII dapat mencapai batas layanan lebih awal.
+Owner awal memakai username `admin` dan nama tampilan `M.S Ardiansyah. Y`. Aktivasi dilindungi token acak yang disimpan sebagai secret server. Formulir aktivasi meminta pemilik membuat password minimal 6 karakter, mengikuti kebijakan layanan saat ini. Batas atas Supabase adalah 72 byte; karakter non-ASCII dapat memakai lebih dari satu byte.
 
 Supabase menyimpan dan memeriksa password. Backend menyimpan referensi akun Supabase dan sesi aplikasi pada tabel D1 terpisah dari data bisnis. Referensi akun memakai alamat teknis acak di bawah `accounts.tokobangunansrb.my.id`; pengguna tetap masuk memakai username TB SRB. Alamat teknis ini tidak digunakan untuk pengiriman email.
 

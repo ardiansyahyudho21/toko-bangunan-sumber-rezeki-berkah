@@ -4,6 +4,7 @@ import http from 'node:http';
 import {createAppServer} from '../server/http.mjs';
 import {sqliteDatabase} from '../server/sqlite.mjs';
 import {rows,run,digest} from '../server/auth.mjs';
+import {validatePassword} from '../server/passwords.mjs';
 import {importBackup} from '../scripts/import-backup.mjs';
 const password='test-only-owner-password',cashierPassword='test-only-cashier-password',newPassword='test-only-new-password';
 async function fixture(t){
@@ -30,8 +31,10 @@ test('anonymous pages show branded login; forged identity headers and legacy ses
 });
 test('activation needs the secret, rejects weak password and concurrent setup permits exactly one owner',async t=>{
   const f=await fixture(t);assert.equal((await f.request('/api/auth/setup',{token:'wrong',password})).status,403);
-  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'admin123'})).status,422);
-  const results=await Promise.all([f.setup(),f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password})]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'abc12'})).status,422);
+  assert.doesNotThrow(()=>validatePassword('abc123'));assert.doesNotThrow(()=>validatePassword('x'.repeat(72)));assert.doesNotThrow(()=>validatePassword('😀'.repeat(18)));
+  assert.throws(()=>validatePassword('x'.repeat(73)),e=>e.status===422);assert.throws(()=>validatePassword('😀'.repeat(19)),e=>e.status===422);
+  const results=await Promise.all([f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password}),f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password})]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
   assert.equal((await rows(f.DB,'SELECT username FROM auth_credentials')).length,1);
   const cookie=results.find(r=>r.status===200).headers['set-cookie'][0];for(const flag of ['__Host-srb-session=','HttpOnly','Secure','SameSite=Strict','Path=/'])assert.ok(cookie.includes(flag));
   assert.deepEqual((await f.request('/api/auth/status')).body,{ready:true,setupAvailable:false});

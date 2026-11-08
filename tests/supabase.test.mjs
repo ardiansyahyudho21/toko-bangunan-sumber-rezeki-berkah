@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker from '../server/worker.mjs';
 import {sqliteDatabase} from '../server/sqlite.mjs';
 import {rows,run} from '../server/auth.mjs';
-const password='test-only-owner-password',newPassword='test-only-updated-password';
+const password='tb1234',newPassword='test-only-updated-password';
 function fixture(t){
   const DB=sqliteDatabase();t.after(()=>DB.close());const accounts=new Map(),state={fail:false,wrongIdentity:false,onCreate:null,onChange:null};
   const env={DB,AUTH_PROVIDER:'supabase',APP_ORIGIN:'https://toko.test',SUPABASE_URL:'https://tb-srb-test.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-anon-key',SUPABASE_SECRET_KEY:'test-service-key',SETUP_TOKEN:'test-setup-token',ASSETS:{fetch:async()=>new Response('<h1>TB SRB</h1>',{headers:{'Content-Type':'text/html'}})}};

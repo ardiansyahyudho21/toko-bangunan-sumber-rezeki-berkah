@@ -1,8 +1,8 @@
 import {scrypt,randomBytes,timingSafeEqual} from 'node:crypto';
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export function validatePassword(value){
-  if(typeof value!=='string'||[...value].length<15||[...value].length>72)fail(422,'Password harus 15–72 karakter. Gunakan frasa panjang yang mudah Anda ingat.');
-  if(Buffer.byteLength(value)>72)fail(422,'Password terlalu panjang untuk layanan login. Gunakan frasa yang lebih singkat.');
+  if(typeof value!=='string'||[...value].length<6)fail(422,'Password minimal 6 karakter.');
+  if(Buffer.byteLength(value)>72)fail(422,'Password maksimal 72 byte sesuai batas layanan login. Gunakan password yang lebih singkat.');
 }
 let hashing=0;
 async function derive(password,salt){
