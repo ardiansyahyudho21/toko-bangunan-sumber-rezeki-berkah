@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Ringkasan · TB SRB</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/mobile-flow.css">
+<link rel="stylesheet" href="css/ui-refinements.css">
+<link rel="stylesheet" href="css/motion-apple.css">
+<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/operations.css">
+</head>
+<body data-page="index" data-title="Ringkasan" data-roles="owner">
+<main id="page-content">
+<nav class="task-grid mb" aria-label="Pekerjaan utama"><a href="kasir.html"><b>Jual barang</b><span>Buat nota dan terima pembayaran</span></a><a href="stok.html"><b>Barang masuk</b><span>Catat pembelian dari supplier</span></a><a href="produk.html"><b>Cek stok barang</b><span>Cari nama, ukuran, dan sisa stok</span></a><a href="operasional.html"><b>Catat pengeluaran</b><span>Kas masuk, kas keluar, dan retur</span></a></nav>
+<div class="note mb" id="lokasi-note"></div>
+<div class="note warn mb hide" id="backup-note"></div>
+<section class="card mb" aria-label="Pekerjaan yang perlu diperiksa"><div class="card-h"><h2>Perlu diperiksa</h2></div><div class="attention-grid" id="attention-list"></div></section>
+<div class="grid g4 mb">
+  <div class="card kpi"><div class="l">Penjualan Hari Ini <span data-ic="wallet"></span></div><div class="v num" id="k-today">–</div><div class="s" id="k-today-s"></div></div>
+  <div class="card kpi"><div class="l">Penjualan Bulan Ini <span data-ic="trend"></span></div><div class="v num" id="k-month">–</div><div class="s" id="k-month-s"></div></div>
+  <div class="card kpi"><div class="l"><span>Masuk / Terjual Hari Ini <span class="info" tabindex="0" data-tip="Masuk = stok yang dicatat manual di menu Stok. Terjual = barang keluar, otomatis dari kasir."><span data-ic="info" data-s="14"></span></span></span> <span data-ic="swap"></span></div><div class="v io" id="k-io">–</div><div class="s" id="k-io-s"></div></div>
+  <div class="card kpi"><div class="l">Stok Menipis / Habis <span data-ic="alert"></span></div><div class="v" id="k-low" style="color:var(--amber)">–</div><div class="s" id="k-low-s"></div></div>
+</div>
+<div class="grid g-2-1 mb">
+  <section class="card"><div class="card-h"><h2>Penjualan 14 Hari Terakhir</h2><span class="sub hover-only">Arahkan kursor ke batang untuk melihat nilai</span><div class="grow"></div><a class="btn sm" href="laporan.html">Laporan lengkap</a></div><div class="card-b" id="chart"></div></section>
+  <section class="card"><div class="card-h"><h2>Kategori Barang (30 hari)</h2></div><div class="card-b"><div class="sm-t mut" style="margin-bottom:6px;font-weight:700">PALING SERING DIBELI</div><div class="rank" id="top-cat"></div><div class="sm-t mut" style="margin:16px 0 6px;font-weight:700">PALING JARANG DIBELI</div><div class="rank slow" id="slow-cat"></div></div></section>
+</div>
+<div class="grid g2">
+  <section class="card"><div class="card-h"><h2>Nota Terbaru</h2><div class="grow"></div><a class="btn sm" href="riwayat.html">Semua nota</a></div><div class="tbl-wrap"><table><thead><tr><th>No. Nota</th><th>Waktu</th><th>Pelanggan</th><th class="r">Total</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+  <section class="card"><div class="card-h"><h2>Perlu Restok</h2><div class="grow"></div><button class="btn sm" id="btn-restok" type="button">Daftar belanja</button><a class="btn sm" href="stok.html">Input stok masuk</a></div><div class="tbl-wrap"><table><thead><tr><th>Barang</th><th class="r">Stok</th><th class="r">Min.</th><th></th></tr></thead><tbody id="lowlist"></tbody></table></div></section>
+</div>
+</main>
+<script>window.SRB_SERVER_MODE=true;</script>
+<script src="js/core.js"></script>
+<script src="js/ui-refinements.js"></script>
+<script src="js/ease-of-use.js"></script>
+<script src="js/motion-apple.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/operations-core.js"></script>
+<script src="js/server-bridge.js"></script>
+<script src="js/foto-produk.js"></script>
+<script src="js/img.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/operations-ui.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/export.js"></script>
+<script src="js/restok.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

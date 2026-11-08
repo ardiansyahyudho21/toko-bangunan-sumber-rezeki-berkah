@@ -1,0 +1,74 @@
+/* ukuran baca dan target sentuh operasional. */
+.catalog-mode{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-weight:600;font-size:14px}
+.catalog-mode select{width:auto;max-width:100%;min-height:44px}
+.stock-explanation{font-size:14px;line-height:1.6;color:#475569;margin:0 0 16px}
+.picker-region{position:relative;min-width:0;width:100%}
+.product-results{position:relative;max-height:300px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin-top:6px;box-shadow:0 6px 20px #0f172a0b}
+.product-results[hidden]{display:none}
+.product-results button{display:flex;flex-direction:column;gap:5px;text-align:left;width:100%;padding:12px;border:0;border-bottom:1px solid #e2e8f0;background:#fff;cursor:pointer;font:inherit;color:#0f172a;min-height:52px}
+.product-results button:hover,.product-results button:focus-visible{background:#eff6ff;outline:2px solid #2563eb;outline-offset:-2px}
+.product-results span,.product-results p{font-size:13px;line-height:1.5;color:#475569}
+.product-results p{padding:12px}
+.stock-mobile-list{display:none}
+.attention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px}
+.attention-item{display:flex;flex-direction:column;gap:6px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#0f172a}
+.attention-item>b{font-size:28px;color:#1d4ed8}
+.attention-item>strong{font-size:15px}
+.attention-item>span{font-size:13px;line-height:1.5;color:#475569}
+.stock-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:14px;line-height:1.5}
+.stock-line>span{color:#475569;flex:0 0 105px}
+.stock-line>div{min-width:0;text-align:right;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+@media screen and (max-width:600px){
+ .attention-grid{grid-template-columns:1fr}
+ .stock-desktop-table{display:none}
+ .stock-mobile-list{display:grid;gap:12px;padding:12px}
+ .stock-mobile-list .pcell{min-width:0;justify-content:flex-end;flex-wrap:wrap}
+ .btn,.btn.sm,.icon-btn,.step button,.flow-steps button,.pay-m button,#all-categories,#cat-chips .chip,.quick .btn{min-height:44px}
+ .icon-btn,.step button{min-width:44px}
+ .btn,.btn.sm,.flow-steps button,.pay-m button{font-size:14px}
+ .pcard .n,.pcard .pr b{font-size:15px;line-height:1.45}
+ .pcard .sp,.kpi .l,.kpi .s,.sm-t,.record-card small,.record-card .record-kv,#draft-status{font-size:13px;line-height:1.5}
+ .stock-explanation{font-size:13px}
+ .catalog-mode select{width:100%}
+ .catalog-mode{font-size:14px}
+ .cart-stock{line-height:1.6;color:#475569}
+ .flow-heading{align-items:flex-start}
+ body[data-page=kasir] #catalog-panel>.card-h{position:static}
+ .flow-steps{gap:5px}
+}
+@media print{.catalog-mode,.stock-explanation,.product-results,.stock-mobile-list{display:none!important}}
+
+/* feedback stays compact, never piles over the catalog. */
+.catalog-feedback{margin:8px 14px;padding:8px 10px;background:#ecfdf5;color:#065f46;border-radius:8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#toasts{pointer-events:none;max-width:min(320px,calc(100vw - 24px))}
+#toasts .toast{font-size:13px;line-height:1.45;padding:9px 12px;max-width:100%;max-height:100px;overflow:auto;pointer-events:auto}
+@media screen and (max-width:1100px){#hc{display:none!important}}
+@media screen and (max-width:600px){body[data-page=kasir] #toasts{left:auto;right:12px;max-width:min(280px,calc(100vw - 24px))}.catalog-feedback{font-size:13px}}
+@media print{.catalog-feedback{display:none!important}}
+
+/* thumb-friendly navigation, with checkout above the bottom menu. */
+.mobile-bottom-nav,.mobile-menu-overlay{display:none}
+@media screen and (max-width:860px){
+ body:not([data-page=login]){--mobile-nav-space:calc(64px + env(safe-area-inset-bottom,0px))}
+ body:not([data-page=login]) .content{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body[data-page=kasir] .content{padding-bottom:calc(230px + env(safe-area-inset-bottom,0px))}
+ #menu-btn{display:none!important}
+ .mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:70;min-height:var(--mobile-nav-space);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -3px 14px #0f172a08}
+ .mobile-bottom-nav>a,.mobile-bottom-nav>button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:56px;border:0;background:transparent;color:#475569;text-decoration:none;font:inherit;font-size:11px;font-weight:600;border-radius:10px;cursor:pointer}
+ .mobile-bottom-nav .active{color:#004fd6;background:#eff6ff}
+ .mobile-bottom-nav .ic{flex-shrink:0}
+ .mobile-checkout-bar{bottom:calc(var(--mobile-nav-space) + var(--keyboard-offset,0px));border-radius:14px 14px 0 0;padding-bottom:10px}
+ body[data-page=kasir] #toasts{bottom:calc(var(--mobile-nav-space) + 128px + var(--keyboard-offset,0px))}
+ body:not([data-page=kasir]) #toasts{bottom:calc(var(--mobile-nav-space) + 12px)}
+ .mobile-menu-overlay:not([hidden]){display:flex;align-items:flex-end;position:fixed;inset:0;z-index:180;background:#0f172a40}
+ .mobile-menu-overlay[hidden]{display:none}
+ .mobile-menu-sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:56dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -8px 30px #0f172a20}
+ .mobile-menu-sheet>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+ .mobile-menu-sheet h2{font-size:18px;margin:0}
+ .mobile-menu-sheet nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mobile-menu-sheet nav a{display:flex;gap:9px;align-items:center;padding:12px;min-height:52px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;color:#334155;text-decoration:none;overflow-wrap:anywhere}
+ .mobile-menu-sheet nav a.active{color:#004fd6;background:#eff6ff;border-color:#bfdbfe}
+ .mobile-menu-sheet nav .ic{flex-shrink:0}
+}
+@media print{.mobile-bottom-nav,.mobile-menu-overlay{display:none!important}}

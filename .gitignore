@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+*.sqlite*
+.env*
+!.env.example
+*.tar.gz
+*.zip
+
+.dev.vars*
+.wrangler/

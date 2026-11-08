@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {sqliteDatabase} from './sqlite.mjs';
+import {createAppServer} from './http.mjs';
+if(!process.env.APP_ORIGIN||!process.env.SRB_DATA_DIR)throw Error('Isi APP_ORIGIN dan SRB_DATA_DIR (direktori data permanen di luar folder rilis).');
+const directory=path.resolve(process.env.SRB_DATA_DIR);
+fs.mkdirSync(directory,{recursive:true,mode:0o700});
+fs.chmodSync(directory,0o700);
+const db=sqliteDatabase(path.join(directory,'tb-srb.sqlite'));
+fs.chmodSync(path.join(directory,'tb-srb.sqlite'),0o600);
+const server=createAppServer({...process.env,DB:db});
+server.listen(Number(process.env.PORT||3000),process.env.DEV_HTTP==='1'?'127.0.0.1':process.env.BIND_HOST||'127.0.0.1',()=>console.log('Server TB SRB berjalan di '+process.env.APP_ORIGIN));
+const stop=()=>server.close(()=>{db.close();process.exit();});
+process.on('SIGTERM',stop);process.on('SIGINT',stop);

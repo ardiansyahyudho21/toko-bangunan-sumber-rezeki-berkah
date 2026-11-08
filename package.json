@@ -1,0 +1,15 @@
+{
+  "name": "tb-srb",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-cloudflare.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:legacy": "node public/tests/run-tests.js",
+    "dev": "node server/dev.mjs",
+    "start": "node server/start.mjs"
+  }
+}

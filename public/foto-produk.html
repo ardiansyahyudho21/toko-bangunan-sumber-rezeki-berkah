@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kelola Foto Produk · TB SRB</title>
+<link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/mobile-flow.css"><link rel="stylesheet" href="css/foto-produk.css">
+<link rel="stylesheet" href="css/ui-refinements.css">
+<link rel="stylesheet" href="css/motion-apple.css">
+<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/operations.css">
+</head>
+<body data-page="produk" data-title="Kelola Foto Produk" data-roles="owner,kasir">
+<main id="page-content">
+<div class="photo-intro card">
+  <a href="produk.html" class="btn">‹ Katalog Barang</a>
+  <h2>Satu barang, satu nama foto</h2>
+  <p>Cari barang dan pilih foto yang sesuai dari HP atau komputer. Foto pilihan disimpan bersama data toko; JPG juga dapat diunduh sebagai arsip.</p>
+  <details><summary>Cara mengganti foto</summary><ol><li>Pilih <b>Ganti foto</b> pada barang yang sesuai.</li><li>Tekan <b>Pakai &amp; unduh JPG</b>. Foto disimpan di data toko.</li><li>Periksa foto pada katalog. Perangkat lain dapat memuat data terbaru untuk melihat foto yang sama.</li></ol>
+  <p class="mut">Foto unggahan tersimpan di data toko. Simpan unduhan JPG jika memerlukan salinan terpisah. Foto berlabel referensi belum memastikan seluruh varian; cocokkan dengan stok fisik.</p></details>
+</div>
+<div class="card photo-controls">
+  <label>Cari produk<input id="photo-search" type="search" placeholder="Ketik kode, nama atau merek…"></label>
+  <label>Status awal foto<select id="photo-status"><option value="">Semua foto</option><option value="cocok">Cocok dengan rincian</option><option value="referensi">Foto referensi</option><option value="belum">Belum terverifikasi</option><option value="pribadi">Foto sendiri / path pilihan</option></select></label>
+  <p id="photo-count" class="mut" aria-live="polite"></p>
+</div>
+<div id="photo-grid" class="photo-grid"></div>
+<div class="photo-pagination"><button id="photo-prev" class="btn">‹ Sebelumnya</button><span id="photo-page"></span><button id="photo-next" class="btn">Berikutnya ›</button></div>
+<input type="file" id="photo-file" accept="image/*" hidden>
+</main>
+<script>window.SRB_SERVER_MODE=true;</script>
+<script src="js/core.js"></script>
+<script src="js/ui-refinements.js"></script>
+<script src="js/ease-of-use.js"></script>
+<script src="js/motion-apple.js"></script><script src="js/seed.js"></script>
+<script src="js/operations-core.js"></script>
+<script src="js/server-bridge.js"></script><script src="js/foto-produk.js"></script><script src="js/img.js"></script><script src="js/boot.js"></script>
+<script src="js/operations-ui.js"></script><script src="js/kelola-foto.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+{
+  "name": "TB SRB – Material Bangunan dan Kelistrikan",
+  "short_name": "TB SRB",
+  "description": "Pencatatan stok masuk/keluar dan kasir TB SRB",
+  "start_url": "login.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#0f172a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

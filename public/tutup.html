@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Buka / Tutup Kasir · TB SRB</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/mobile-flow.css">
+<link rel="stylesheet" href="css/ui-refinements.css">
+<link rel="stylesheet" href="css/motion-apple.css">
+<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/operations.css">
+</head>
+<body data-page="tutup" data-title="Buka / Tutup Kasir" data-roles="owner,kasir">
+<main id="page-content">
+<section class="card"><div class="card-h"><h2>Buka / Tutup Kasir</h2><span class="sub" id="periode"></span></div>
+  <div class="card-b" style="display:flex;gap:28px;flex-wrap:wrap;border-bottom:1px solid var(--line)">
+    <div><div class="sm-t mut">Penerimaan (nota + cicilan)</div><b id="s-n" style="font-size:18px">0</b></div>
+    <div><div class="sm-t mut">Tunai diterima</div><b id="s-t" style="font-size:18px">Rp 0</b></div>
+    <div><div class="sm-t mut">Transfer</div><b id="s-b" style="font-size:18px">Rp 0</b></div>
+    <div><div class="sm-t mut">QRIS</div><b id="s-q" style="font-size:18px">Rp 0</b></div>
+    <div><div class="sm-t mut">Menunggu bayar</div><b id="s-p" style="font-size:18px">0</b></div>
+  </div>
+  <div class="card-b"><p id="shift-help" class="note mb"></p><p id="cash-adjustments"></p><p id="shift-error" class="ops-error" role="alert"></p><form id="open-form" class="ops-button-row"><label class="f">Modal awal laci (Rp)<input id="open-amount" inputmode="numeric" required placeholder="Contoh: 100.000"></label><button class="btn primary" type="submit">Buka kasir &amp; kunci modal awal</button></form></div>
+  <form class="card-b form-grid" id="f" hidden>
+    <label class="f">Kas awal / modal laci (Rp)<input id="awal" type="number" min="0" step="500" value="0"></label>
+    <label class="f">Uang tunai hasil hitung fisik (Rp)<input id="hitung" type="number" min="0" step="500" required></label>
+    <div class="full note" id="hasil"></div>
+    <label class="f full">Catatan (wajib bila ada selisih)<input id="cat" placeholder="mis. kembalian kurang, salah input"></label>
+    <div class="full"><button class="btn primary" type="submit">Tutup kasir</button></div>
+  </form></section>
+<section class="card"><div class="card-h"><h2>Riwayat Buka / Tutup Kasir</h2></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Waktu tutup</th><th>Kasir</th><th class="r">Kas awal</th><th class="r">Tunai bersih (termasuk kas & retur)</th><th class="r">Hitung fisik</th><th class="r">Selisih</th><th>Catatan</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<script>window.SRB_SERVER_MODE=true;</script>
+<script src="js/core.js"></script>
+<script src="js/ui-refinements.js"></script>
+<script src="js/ease-of-use.js"></script>
+<script src="js/motion-apple.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/operations-core.js"></script>
+<script src="js/server-bridge.js"></script>
+<script src="js/foto-produk.js"></script>
+<script src="js/img.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/operations-ui.js"></script>
+<script src="js/tutup.js"></script>
+</body>
+</html>

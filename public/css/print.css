@@ -1,0 +1,52 @@
+/* TB SRB - tata letak NOTA CETAK.
+ * Ukuran kertas dipilih di Pengaturan > Ukuran Nota:
+ *   80 = printer thermal 80 mm (area cetak ±72 mm)   <- default
+ *   58 = printer thermal 58 mm (area cetak ±48 mm)
+ *   a5 = kertas A5 (148 x 210 mm) untuk printer biasa / faktur besar
+ * Tinggi kertas thermal dihitung otomatis dari isi nota (lihat js/nota.js). */
+#print-area{display:none}
+.nota{background:#fff;color:#000;font-family:"Segoe UI",Arial,Helvetica,sans-serif;box-sizing:border-box}
+.nota *{box-sizing:border-box}
+.nota.t80{width:80mm;padding:4mm 4mm 7mm;font-size:9.5pt;line-height:1.3}
+.nota.t58{width:58mm;padding:3mm 3mm 6mm;font-size:8pt;line-height:1.25}
+.nota .c{text-align:center}
+.nota .nbrand{font-size:1.55em;font-weight:800;letter-spacing:.05em}
+.nota .sub{font-size:.9em}
+.nota hr{border:0;border-top:1px dashed #000;margin:2.2mm 0}
+.nota .kv{display:flex;justify-content:space-between;gap:3mm}
+.nota .kv span:last-child{text-align:right}
+.nota .it{margin-bottom:1.5mm;break-inside:avoid}
+.nota .it .nm{font-weight:600}
+.nota .it .ln{display:flex;justify-content:space-between;gap:2mm}
+.nota .it .ex{font-size:.85em;color:#333}
+.nota .tot{font-size:1.2em;font-weight:800}
+.nota .foot{margin-top:2mm;text-align:center;font-size:.88em}
+
+/* A5 */
+.nota.a5{width:148mm;padding:0;font-size:10pt;line-height:1.4}
+.nota.a5 .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.5mm solid #000;padding-bottom:3mm;margin-bottom:3mm}
+.nota.a5 .nbrand{font-size:20pt;letter-spacing:.03em}
+.nota.a5 .title{text-align:right;white-space:nowrap}.nota.a5 .title b{font-size:15pt;letter-spacing:.05em}
+.nota.a5 .info{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm;margin-bottom:4mm}
+.nota.a5 table{width:100%;border-collapse:collapse;font-size:9.5pt}
+.nota.a5 th{border-top:.3mm solid #000;border-bottom:.3mm solid #000;padding:1.6mm 1.5mm;text-align:left;font-size:9pt}
+.nota.a5 td{padding:1.5mm;border-bottom:.2mm solid #bbb;vertical-align:top}
+.nota.a5 .r{text-align:right}.nota.a5 .ce{text-align:center}
+.nota.a5 .sumbox{margin:4mm 0 0 auto;width:62mm}
+.nota.a5 .sumbox .kv{padding:.7mm 0}
+.nota.a5 .sumbox .tot{border-top:.4mm solid #000;margin-top:1mm;padding-top:1.5mm}
+.nota.a5 .sign{display:flex;justify-content:space-between;margin-top:10mm;text-align:center;font-size:9pt}
+.nota.a5 .sign div{width:40mm;border-top:.2mm solid #000;padding-top:1mm}
+
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important}
+  .nota{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* BON: tiap rangkap merupakan satu dokumen cetak tersendiri. */
+.nota.bon-copy{break-after:page;page-break-after:always;overflow-wrap:anywhere}
+.nota.bon-copy:last-child{break-after:auto;page-break-after:auto}
+.nota .sign{display:flex;justify-content:space-between;margin-top:8mm;font-size:.9em}
+.nota.a5.bon-copy{padding:5mm}

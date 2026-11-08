@@ -1,0 +1,77 @@
+/* compatibility bridge; server owns persistence, identity and business writes. */
+(function(S){
+  'use strict';
+  let data=null,session=null,revision=0,baseline=null,lastError='',busy=false;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const fallback=()=>({v:4,demo:false,products:[],users:[],suppliers:[],tx:[],masuk:[],koreksi:[],shift:[],cash:[],returns:[],openShifts:[],audit:[],settings:S.defaultSettings()});
+  function install(r){if(!r.data)return;data=r.data;baseline=clone(data);session=r.session;revision=r.revision;}
+  function request(path,body){
+    const x=new XMLHttpRequest();x.open(body?'POST':'GET',path,false);x.setRequestHeader('X-SRB-Request','app');
+    if(body)x.setRequestHeader('Content-Type','application/json');
+    try{x.send(body?JSON.stringify(body):null);}catch{throw Error('Koneksi server terputus. Periksa riwayat sebelum mengulangi; permintaan yang sama memakai identitas tetap.');}
+    let r;try{r=JSON.parse(x.responseText);}catch{throw Error('Server tidak mengirim jawaban aplikasi. Muat ulang setelah masuk.');}
+    install(r);
+    if(x.status<200||x.status>=300){lastError=r.error||'Permintaan ditolak.';throw Error(lastError);}
+    return r;
+  }
+  try{install(request('/api/bootstrap'));}catch(e){lastError=e.message;data=fallback();baseline=clone(data);}
+  function notify(){window.dispatchEvent(new Event('srb:update'));}
+  function rpc(operation,args){
+    if(busy)throw Error('Tunggu penyimpanan sebelumnya.');
+    const credentialOperation=operation==='addUser';
+    const key=credentialOperation?'': 'srb.pending:'+session?.username+':'+operation+':'+JSON.stringify(args);
+    let requestId;if(!credentialOperation)try{requestId=sessionStorage.getItem(key);}catch{}
+    requestId=requestId||crypto.randomUUID();if(!credentialOperation)try{sessionStorage.setItem(key,requestId);}catch{}
+    busy=true;
+    try{const r=request('/api/operation',{operation,args,revision,requestId});try{sessionStorage.removeItem(key);}catch{}notify();return r.result;}
+    catch(e){if(data)notify();throw e;}finally{busy=false;}
+  }
+  S.serverMode=true;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
+  S.login=()=>{location.href='/login.html';};S.loginLock=()=>0;
+  S.logout=()=>{request('/api/auth/logout',{});location.href='/login.html';};
+  S.P=id=>data.products.find(p=>p.id===id);
+  S.db.get=()=>data;
+  S.db.reload=()=>{install(request('/api/bootstrap'));};
+  S.db.corrupt=()=>null;
+  S.db.save=()=>{
+    const patch={products:[]};
+    for(const p of data.products){const old=baseline.products.find(x=>x.id===p.id);if(!old)throw Error('Gunakan Tambah Barang untuk membuat barang.');if(JSON.stringify(p)!==JSON.stringify(old)){const v={id:p.id};for(const k of ['nama','sku','kategori','merk','jenis','ukuran','motif','satuan','isi_dus','luas_dus','ket','harga_beli','harga_jual','min','rak','foto','aktif'])if(JSON.stringify(p[k])!==JSON.stringify(old[k]))v[k]=p[k];patch.products.push(v);}}
+    if(JSON.stringify(data.settings)!==JSON.stringify(baseline.settings))patch.settings=data.settings;
+    try{rpc('patch',[patch]);}catch(e){data=clone(baseline);throw e;}
+  };
+  S.db.reset=mode=>rpc('reset',[mode]);
+  S.db.exportJSON=()=>{if(!S.isOwner())throw Error('Hanya owner yang boleh mengunduh cadangan.');return JSON.stringify(request('/api/backup'));};
+  S.db.importJSON=txt=>rpc('restore',[txt]);
+  const validate=S.validateDB;
+  S.validateDB=o=>{const value=clone(/^tbsrb-server(?:-v\d+)?$/.test(o?.format||'')?o.data:o);if(value?.users)value.users.forEach(u=>u.hash='credential-managed');return validate(value);};
+  S.db.snapshot=()=>false;
+  S.db.snapshotInfo=()=>{try{return request('/api/snapshot-info').snapshot;}catch{return null;}};
+  S.db.restoreSnapshot=()=>rpc('restoreSnapshot',[]);
+  S.setFoto=url=>{rpc('profile',[url||'']);S.refreshAvatar();};
+  S.setNama=nama=>rpc('profile',[{nama}]);
+  S.me=()=>data.users.find(u=>u.username===session?.username);
+  S.addUser=o=>rpc('addUser',[o]);
+  for(const name of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','addStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive'])S[name]=(...args)=>rpc(name,args);
+  S.assertWritable=()=>{if(!session)throw Error('Masuk terlebih dahulu.');if(!navigator.onLine)throw Error('Koneksi internet diperlukan untuk menyimpan.');};
+  S.writerState=()=>({allowed:!!session,reason:'Masuk dan hubungkan ke server.'});
+  S.backupNow=()=>{
+    const txt=S.db.exportJSON(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='backup-tb-srb-'+S.dayKey(Date.now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    // Record the request time only; the browser cannot prove the file was retained.
+    S.settings().lastBackup=Date.now();try{S.db.save();}catch(e){S.toast('Cadangan diminta, tetapi waktu unduhan belum tersimpan: '+e.message,'err');}
+  };
+  const boot=S.start;
+  S.start=()=>{
+    if(!session&&document.body.dataset.page!=='login'){location.replace('/login.html');S.ok=false;return false;}
+    return boot();
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!session)return;
+    const account=document.createElement('a');account.href='/akun.html';account.className='btn sm';account.textContent='Password akun';
+    const banner=document.createElement('div');banner.className='note';banner.id='server-status';banner.setAttribute('role','status');banner.style.cssText='margin:10px 18px';banner.textContent='Terhubung ke database server · '+session.nama+' ';banner.append(account);
+    (document.querySelector('#content')||document.body).prepend(banner);
+    window.addEventListener('offline',()=>{banner.textContent='Koneksi terputus. Penyimpanan transaksi memerlukan server.';banner.classList.add('warn');});
+    window.addEventListener('online',()=>{banner.textContent='Koneksi tersedia kembali. Muat ulang untuk memeriksa data terbaru.';});
+    const check=async()=>{try{const r=await fetch('/api/revision',{cache:'no-store'});if(r.status===401||r.status===403){banner.textContent='Akses berubah. Muat ulang atau masuk kembali.';return;}if(r.ok&&(await r.json()).revision!==revision){banner.innerHTML='Data berubah di perangkat lain. <button class="btn sm" type="button">Muat terbaru</button>';banner.querySelector('button').onclick=()=>location.reload();}}catch{}};
+    setInterval(check,15000);
+  });
+})(window.SRB);
