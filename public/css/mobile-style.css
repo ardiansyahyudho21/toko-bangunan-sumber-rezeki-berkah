@@ -17,3 +17,15 @@
 @media screen and (max-width:600px){
  body[data-page=index] #server-status,body[data-page=index] .storage-note{display:none}
 }
+/* Kontras mobile: permukaan terpisah dan aksen grafit tanpa kilau. */
+@media screen and (max-width:600px){
+ body{--bg:#ececef;--card:#fff;--ink:#232327;--mut:#54545e;--line:#d5d5dc;--blue:#3e3e45;--blue-d:#232327;--blue-l:#e9e9ee;--sh:0 1px 3px #23232708;background:var(--bg);color:var(--ink)}
+ .main{background:var(--bg)}.topbar{background:#fafafa!important;border-bottom-color:#d5d5dc}
+ .card,.record-card,.stock-mobile-list>article,.mobile-search,.mobile-menu>a{background:#fff;border-color:#d5d5dc;box-shadow:0 1px 3px #23232708}
+ .mobile-menu strong,.mobile-search label,.card h2,.record-card h3{color:#232327}.mobile-menu span,.attention-item>span,.mut,.sm-t.mut{color:#54545e}.mobile-menu>a>i{background:#ececf1;color:#3e3e45}.mobile-menu a>b{color:#63636e}
+ .mobile-hero{background:#3e3e45;box-shadow:none;color:#fff}.mobile-hero>span{color:#ededf1}.mobile-hero>a{background:#52525c;border-color:#92929d;color:#fff;box-shadow:none}
+ .btn.primary,.btn.danger{background:#3e3e45;border-color:#3e3e45;color:#fff;box-shadow:none}.btn:not(.primary):not(.danger){background:#fff;color:#303036;border-color:#b6b6c0;box-shadow:none}
+ input,select,textarea{background:#fff;color:#232327;border-color:#9a9aa6}input::placeholder,textarea::placeholder{color:#63636e;opacity:1}
+ .attention-item{background:#f5f5f8;border-color:#d5d5dc}.attention-item>strong{color:#232327}.attention-item>b{background:#3e3e45;color:#fff}.mobile-role{background:#e4e4ea;border-color:#c9c9d2;color:#303036}
+ .note,.note.warn,.storage-note{background:#e9e9ef;border-color:#c9c9d2;color:#3e3e45}.mobile-menu>a:active{background:#ececf1}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #63636e;outline-offset:3px}
+}

@@ -52,3 +52,6 @@
 .lg-eye .e-off,.lg-eye.on .e-on{opacity:0;transform:scale(.6)}
 .lg-eye.on .e-off{opacity:1;transform:none}
 .lg-eye:focus-visible{outline:2px solid #3e3e45;outline-offset:1px}
+@media(max-width:600px){
+ .lg,.lg-main{background:#ececef}.lg-card{background:#fff;border:1px solid #d5d5dc;border-radius:18px;padding:22px 18px}.lg-card input[type=text],.lg-card input[type=password]{background:#fff;border-color:#9a9aa6;color:#232327}.lg-note,.lg-sub{color:#54545e}.lg-btn{background:#3e3e45;color:#fff;box-shadow:none}.lg-hero{background:#3e3e45}.lg-hero::before,.lg-hero::after{display:none}
+}
