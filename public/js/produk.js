@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id), owner = SRB.isOwner(), PER = 30;
   let page = 0, q = '', kat = '', sts = '';
   const f = new URLSearchParams(location.search).get('f'); if (f) { sts = f; $('sts').value = f; }
+  q = new URLSearchParams(location.search).get('q') || ''; $('q').value = q;
   function fillKat() {
     if (kat && !SRB.KATEGORI.includes(kat)) { kat = ''; }
     $('kat').innerHTML = '<option value="">Semua kategori</option>' + SRB.KATEGORI.map(k => '<option' + (k === kat ? ' selected' : '') + '>' + SRB.esc(k) + '</option>').join('');

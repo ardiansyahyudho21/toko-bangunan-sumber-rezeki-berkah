@@ -24,3 +24,7 @@ UAT, uji beban, printer fisik, perangkat toko, pemulihan produksi menyeluruh dan
 ## Repositori dalam paket
 
 Bundle Git merekam snapshot sumber saat pemindahan hosting. Identitas commit `TB SRB <source@localhost>` adalah label teknis proyek. Snapshot ini tidak membuktikan pembagian kontribusi mahasiswa, kegiatan sprint atau review pembimbing. Bukti proses tersebut harus berasal dari kegiatan yang benar-benar dilaksanakan.
+
+## Pemeriksaan tampilan mobile
+
+Tampilan beranda memakai kartu ringkasan, pencarian barang dan sembilan menu dengan penjelasan singkat. Pemeriksaan browser pada lebar 360 dan 390 px tidak menemukan luapan horizontal halaman. Pencarian Semen dari beranda membuka katalog dengan enam hasil sesuai pencocokan nama/kategori. Pada lebar desktop 1710 px, menu tambahan mobile tersembunyi dan susunan desktop dipertahankan. Perubahan ini tidak mengubah perhitungan transaksi, jumlah stok, foto, atau autentikasi.
