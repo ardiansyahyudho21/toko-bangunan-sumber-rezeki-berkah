@@ -42,7 +42,7 @@ Cookie sesi bersifat HttpOnly, Secure dan SameSite Strict, dengan masa berlaku m
 
 Tidak ada pendaftaran publik. Owner menambahkan akun melalui Pengaturan. Cadangan JSON bisnis tidak membawa password, referensi kredensial atau token sesi. Reset/pemulihan data bisnis mempertahankan hak akses akun yang telah terdaftar.
 
-Worker tidak berjalan tanpa secret `SETUP_TOKEN`. Pemulihan owner: akun `admin` hasil migrasi dari Supabase (hash lama berawalan `supabase:`) membuat password baru lewat halaman aktivasi dengan `SETUP_TOKEN`; akun kasir direset owner lewat halaman Password akun. Identitas dari header browser atau localStorage tidak memberikan akses server. Backend memeriksa peran, harga, stok, idempotensi dan konflik perubahan data.
+Secret `SETUP_TOKEN` hanya dibutuhkan untuk aktivasi atau pemulihan owner dan boleh dihapus setelah aktivasi. Pemulihan owner: akun `admin` hasil migrasi dari Supabase (hash lama berawalan `supabase:`) membuat password baru lewat halaman aktivasi dengan `SETUP_TOKEN`; akun kasir direset owner lewat halaman Password akun. Identitas dari header browser atau localStorage tidak memberikan akses server. Backend memeriksa peran, harga, stok, idempotensi dan konflik perubahan data.
 
 ## Batas layanan
 
