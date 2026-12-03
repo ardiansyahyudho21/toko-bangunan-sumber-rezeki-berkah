@@ -2,7 +2,7 @@
 
 Aplikasi operasional toko bangunan milik M.S Ardiansyah. Y. Fitur meliputi kasir, katalog, persediaan, BON, kas/retur, shift, laporan, foto produk dan cadangan data.
 
-Alamat tujuan tetap **https://tokobangunansrb.my.id**. Aplikasi disiapkan pada Cloudflare Workers, data toko pada D1, dan password disimpan sebagai hash PBKDF2 pada D1. Pengguna memasukkan username dan password melalui halaman TB SRB.
+Alamat aplikasi sementara **https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev** (domain `tokobangunansrb.my.id` belum dipakai). Aplikasi disiapkan pada Cloudflare Workers, data toko pada D1, dan password disimpan sebagai hash PBKDF2 pada D1. Pengguna memasukkan username dan password melalui halaman TB SRB.
 
 ## Dokumentasi Proyek Software
 

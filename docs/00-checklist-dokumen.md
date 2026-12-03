@@ -13,7 +13,7 @@ Status per 2026-12-04. Centang sendiri setelah dokumen tersedia dan disahkan.
 | 7 | Log Review Sprint ditandatangani | `06-log-review-sprint.md` | ☐ |
 | 8 | Log Penggunaan AI | `05-log-penggunaan-ai.md` | ☐ (verifikasi belum diisi) |
 | 9 | Laporan pengujian dan hasil UAT | `HASIL_PENGUJIAN.md` (UAT belum dilakukan) | ☐ |
-| 10 | Produk terdeploy | https://tokobangunansrb.my.id | ☑ |
+| 10 | Produk terdeploy | https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev | ☑ |
 | 11 | Buku Panduan Penggunaan Aplikasi | `04-buku-panduan-penggunaan.md` | ☐ |
 | 12 | Laporan Akhir disahkan | `03-laporan-akhir.md` | ☐ |
 | 13 | Peer Assessment (jika tim) | Diserahkan langsung ke dosen | ☐ |

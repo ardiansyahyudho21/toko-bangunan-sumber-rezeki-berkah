@@ -11,8 +11,7 @@
     "html_handling": "none"
   },
   "vars": {
-    "APP_ORIGIN": "https://tokobangunansrb.my.id",
-    "STAGING_ORIGIN": "https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev"
+    "APP_ORIGIN": "https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev"
   },
   "d1_databases": [
     {
@@ -20,16 +19,6 @@
       "database_name": "tb-srb-db",
       "database_id": "a62f28f8-c7df-4585-ad62-7c19b8ccec4d",
       "migrations_dir": "drizzle"
-    }
-  ],
-  "routes": [
-    {
-      "pattern": "tokobangunansrb.my.id",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.tokobangunansrb.my.id",
-      "custom_domain": true
     }
   ]
 }
