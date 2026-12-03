@@ -32,7 +32,8 @@ test('anonymous pages show branded login; forged identity headers and legacy ses
 test('activation needs the secret, rejects weak password and concurrent setup permits exactly one owner',async t=>{
   const f=await fixture(t);assert.equal((await f.request('/api/auth/setup',{token:'wrong',password})).status,403);
   assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'abc12'})).status,422);
-  assert.doesNotThrow(()=>validatePassword('abc123'));assert.doesNotThrow(()=>validatePassword('x'.repeat(72)));assert.doesNotThrow(()=>validatePassword('😀'.repeat(18)));
+  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'admin123'})).status,422);
+  assert.throws(()=>validatePassword('abc1234'),e=>e.status===422);assert.throws(()=>validatePassword('Admin123'),e=>e.status===422);assert.throws(()=>validatePassword('budi.kasir','Budi.Kasir'),e=>e.status===422);assert.doesNotThrow(()=>validatePassword('abc12345x'));assert.doesNotThrow(()=>validatePassword('x'.repeat(72)));assert.doesNotThrow(()=>validatePassword('😀'.repeat(18)));
   assert.throws(()=>validatePassword('x'.repeat(73)),e=>e.status===422);assert.throws(()=>validatePassword('😀'.repeat(19)),e=>e.status===422);
   const results=await Promise.all([f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password}),f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password})]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
   assert.equal((await rows(f.DB,'SELECT username FROM auth_credentials')).length,1);
@@ -46,7 +47,7 @@ test('login verifies server hashes; logout revokes its token and enforces origin
   const r=await f.login('ADMIN',password);assert.equal(r.status,200);assert.equal((await f.request('/api/bootstrap',null,r.cookie)).status,200);
   assert.equal((await f.request('/api/auth/logout',{},r.cookie,{Origin:'https://evil.test'})).status,403);
   assert.equal((await f.request('/api/auth/logout',{},r.cookie)).status,200);assert.equal((await f.request('/api/bootstrap',null,r.cookie)).status,401);
-  const credentials=await rows(f.DB,'SELECT * FROM auth_credentials');assert.ok(credentials[0].password_hash.startsWith('scrypt:32768:8:3:'));assert.ok(!JSON.stringify(credentials).includes(password));
+  const credentials=await rows(f.DB,'SELECT * FROM auth_credentials');assert.ok(credentials[0].password_hash.startsWith('pbkdf2:sha256:100000:'));assert.ok(!JSON.stringify(credentials).includes(password));
 });
 test('cashier credentials, owner authorization, server stock, deactivation and reactivation work together',async t=>{
   const f=await fixture(t),owner=(await f.setup()).cookie;
@@ -69,7 +70,7 @@ test('backup, reset and restore cannot replace credentials or elevate a cashier'
   const f=await fixture(t),owner=(await f.setup()).cookie;
   await f.op(owner,'addUser',[{username:'kasir',nama:'Kasir',role:'kasir',password:cashierPassword}]);
   const before=await rows(f.DB,'SELECT * FROM auth_credentials');const backup=(await f.request('/api/backup',null,owner)).body;
-  for(const text of ['password_hash','scrypt:','auth_sessions','credential-managed'])assert.ok(!JSON.stringify(backup).includes(text));
+  for(const text of ['password_hash','pbkdf2:','auth_sessions','credential-managed'])assert.ok(!JSON.stringify(backup).includes(text));
   backup.data.users.find(u=>u.username==='kasir').role='owner';backup.data.members=[{subject:'local:kasir',username:'kasir',role:'owner',active:true}];
   await f.op(owner,'reset',['bersih']);const restored=await f.op(owner,'restore',[JSON.stringify(backup)]);assert.equal(restored.status,200,restored.text);assert.deepEqual(await rows(f.DB,'SELECT * FROM auth_credentials'),before);
   const cashier=await f.login('kasir',cashierPassword);assert.equal((await f.request('/api/bootstrap',null,cashier.cookie)).body.session.role,'kasir');
@@ -100,4 +101,18 @@ test('cashier cannot reset another password; owner reset requires the owner pass
   assert.equal((await f.request('/api/auth/password',{username:'kasir',currentPassword:cashierPassword,password:newPassword},owner)).status,401);
   assert.equal((await f.request('/api/auth/password',{username:'kasir',currentPassword:password,password:newPassword},owner)).status,200);
   assert.equal((await f.request('/api/bootstrap',null,c)).status,401);assert.equal((await f.login('kasir',newPassword)).status,200);assert.equal((await f.request('/api/bootstrap',null,owner)).status,200);
+});
+
+test('migrated admin with a legacy supabase hash recovers with the setup token, other accounts are reset by the owner',async t=>{
+  const f=await fixture(t);await f.setup();
+  await f.DB.batch([f.DB.prepare("UPDATE auth_credentials SET password_hash='supabase:00000000-0000-4000-8000-000000000000:00000000-0000-4000-8000-000000000001@accounts.example.test' WHERE username='admin'")]);
+  assert.equal((await f.login('admin',password)).status,401);
+  assert.deepEqual((await f.request('/api/auth/status')).body,{ready:false,setupAvailable:true});
+  assert.equal((await f.request('/api/auth/setup',{token:'wrong',password:newPassword})).status,403);
+  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'admin123'})).status,422);
+  const recovered=await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:newPassword});assert.equal(recovered.status,200,recovered.text);
+  assert.equal((await f.login('admin',password)).status,401);
+  assert.equal((await f.login('admin',newPassword)).status,200);
+  assert.equal((await f.request('/api/auth/status')).body.ready,true);
+  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password})).status,409);
 });

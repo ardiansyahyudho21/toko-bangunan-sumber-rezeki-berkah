@@ -1,12 +1,11 @@
 # Hosting TB SRB pada Cloudflare
 
-Domain tetap **tokobangunansrb.my.id** dan terdaftar di Hostinger. Cloudflare menyediakan Worker aplikasi dan database D1. Supabase menyediakan layanan pemeriksaan password.
+Domain tetap **tokobangunansrb.my.id** dan terdaftar di Hostinger. Cloudflare menyediakan Worker aplikasi dan database D1.
 
 ## Sumber daya khusus TB SRB
 
 - Worker: `tb-srb`.
 - D1: `tb-srb-db`, binding `DB`.
-- Proyek Supabase: `TB SRB`.
 - Alamat sementara Workers dinonaktifkan setelah aktivasi domain.
 - Domain tujuan: `https://tokobangunansrb.my.id`.
 
@@ -14,17 +13,15 @@ Pengaturan proyek Cloudflare lain tidak diganti. Nameserver Cloudflare untuk dom
 
 ## Berkas konfigurasi
 
-`wrangler.jsonc` berisi nama Worker, akun tujuan, database TB SRB, binding aset dan URL proyek Supabase. Berkas ini tidak berisi API key atau password. `wrangler.example.jsonc` menjadi contoh struktur untuk pemasangan ulang dengan sumber daya baru.
+`wrangler.jsonc` berisi nama Worker, akun tujuan, database TB SRB, dan binding aset. Berkas ini tidak berisi API key atau password. `wrangler.example.jsonc` menjadi contoh struktur untuk pemasangan ulang dengan sumber daya baru.
 
 Nilai berikut disimpan sebagai secret Worker:
 
 ```text
-SUPABASE_PUBLISHABLE_KEY
-SUPABASE_SECRET_KEY
 SETUP_TOKEN
 ```
 
-Gunakan publishable key dan secret key baru milik proyek Supabase TB SRB. Backend mengirimkannya pada header `apikey`. Jangan menaruh secret key di JavaScript browser, arsip source, Git atau dokumentasi publik.
+Buat `SETUP_TOKEN` acak yang panjang. Jangan menaruhnya di JavaScript browser, arsip source, Git atau dokumentasi publik.
 
 ## Build dan penerapan
 
@@ -74,6 +71,6 @@ Unduh cadangan JSON bisnis dari Pengaturan secara berkala. Untuk ekspor D1 lengk
 wrangler d1 export DB --remote --config wrangler.jsonc --output cadangan-tb-srb.sql
 ```
 
-Simpan ekspor secara privat. Data D1 memuat informasi bisnis, referensi akun dan hash token sesi. Kredensial terolah pengguna berada pada proyek Supabase, sehingga salinan D1 tidak menjadi cadangan seluruh layanan autentikasi.
+Simpan ekspor secara privat. Data D1 memuat informasi bisnis, hash password dan hash token sesi, sehingga ekspor D1 mencakup seluruh data autentikasi.
 
-Pantau pemakaian Workers dan D1 pada akun Cloudflare serta status proyek Supabase. Paket gratis memiliki kuota dan Supabase dapat menjeda proyek tidak aktif. Source ini belum membuktikan SLA atau kapasitas beban toko. Persetujuan penggunaan tetap memerlukan UAT dan pemeriksaan perangkat sebenarnya.
+Pantau pemakaian Workers dan D1 pada akun Cloudflare Paket gratis memiliki kuota dan batas CPU 10 ms per permintaan; login perlu dipantau setelah penerapan. Source ini belum membuktikan SLA atau kapasitas beban toko. Persetujuan penggunaan tetap memerlukan UAT dan pemeriksaan perangkat sebenarnya.

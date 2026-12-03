@@ -210,7 +210,15 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
         nd = JSON.parse(JSON.stringify(cur)); nd.tx = []; nd.masuk = []; nd.koreksi = []; nd.shift = []; nd.cash = []; nd.returns = []; nd.openShifts = []; nd.audit = []; nd.products.forEach(p => { p.stok = 0; });
       } else {
         nd = SRB.seed(mode === 'bersih' ? 'bersih' : undefined);
-        if (okCur) { nd.users = cur.users; nd.settings = cur.settings; }
+        if (okCur) {
+          nd.users = cur.users;
+          nd.settings = cur.settings;
+          const usernames = new Set(cur.users.map(user => user.username));
+          const owner = cur.users.find(user => user.role === 'owner') || cur.users[0];
+          for (const note of nd.tx) {
+            if (!usernames.has(note.kasir)) note.kasir = owner.username;
+          }
+        }
       }
       SRB.migrate(nd);
       put(JSON.stringify(nd));
@@ -381,7 +389,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     if (!/^[a-z0-9_.]{3,20}$/.test(un)) throw new Error('Username 3–20 karakter: huruf kecil, angka, titik, garis bawah');
     if (!nama) throw new Error('Nama wajib diisi');
     if (!['owner', 'kasir'].includes(o.role)) throw new Error('Peran tidak valid');
-    if (String(o.password || '').length < 6) throw new Error('Password minimal 6 karakter');
+    if (String(o.password || '').length < 8) throw new Error('Password minimal 8 karakter');
     if (db.users.some(u => u.username === un)) throw new Error('Username sudah dipakai');
     db.users.push({ username: un, nama, role: o.role, hash: SRB.hash(o.password), aktif: true });
     SRB.db.save();
@@ -681,6 +689,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     SRB.txBetween(from, to).forEach(x => { const amounts = SRB.lineAmounts(x); x.items.forEach((l, i) => { const s = st.get(l[0]); if (s) { s.nota++; s.qty = SRB.round2(s.qty + l[1]); s.omzet += amounts[i]; } }); });
     return [...st.values()].filter(s => s.p.aktif !== false || s.nota > 0).sort((a, b) => b.nota - a.nota || b.omzet - a.omzet);
   };
+  SRB.pendingPayments = () => SRB.db.get().tx.filter(x => !x.batal && ['B','Q'].includes(x.metode) && x.lunas === false);
   SRB.lowStock = () => SRB.db.get().products.filter(p => p.aktif !== false && p.stok <= p.min).sort((a, b) => (a.stok / (a.min || 1)) - (b.stok / (b.min || 1)));
   SRB.csv = (rows, name) => {
     const body = rows.map(r => r.map(v => '"' + (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" : '') + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
@@ -713,6 +722,8 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
     info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
     bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+    power: '<path d="M12 2v10M18.4 5.6a9 9 0 1 1-12.8 0"/>',
     wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
     inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
   };
@@ -781,7 +792,10 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     for (let v = 0; v <= top + 0.0001; v += step) { const y = T + (H - T - B) * (1 - v / top); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" class="grid"/><text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end" class="axis">' + short(v) + '</text>'; }
     const every = Math.ceil(data.length / 14);
     data.forEach((x, i) => { const h = (H - T - B) * (x.value / top), bx = L + i * bw + g / 2, by = H - B - h; s += '<g class="col" data-hc="bar" data-i="' + i + '"><rect class="hit" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '"/><rect style="--i:' + i + '" x="' + bx + '" y="' + by + '" width="' + Math.max(2, bw - g) + '" height="' + Math.max(0, h) + '" rx="3" class="bar' + (opt.last && i === data.length - 1 ? ' cur' : '') + '"/></g>'; if (i % every === 0) s += '<text x="' + (bx + (bw - g) / 2) + '" y="' + (H - 10) + '" text-anchor="middle" class="axis">' + SRB.esc(x.label) + '</text>'; });
-    el.innerHTML = s + '</svg>'; el._chart = { data, fmt };
+    const recent = data.slice(-7);
+    const mobile = recent.map(x => '<li><span>' + SRB.esc(x.label) + '</span><meter min="0" max="' + max + '" value="' + x.value + '" aria-label="Penjualan ' + SRB.esc(x.label) + '"></meter><b>' + SRB.esc(fmt(x.value)) + '</b></li>').join('');
+    el.innerHTML = s + '</svg><ul class="audit-chart" aria-label="Tujuh periode terakhir">' + mobile + '</ul>';
+    el._chart = { data, fmt };
     function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(r || 1))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
     function short(v) { return v >= 1e9 ? (v / 1e9) + ' M' : v >= 1e6 ? (v / 1e6) + ' jt' : v >= 1e3 ? (v / 1e3) + ' rb' : String(v); }
   };
@@ -826,7 +840,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     if (o.dup !== false) { const key = SRB.productKey(x), dup = SRB.db.get().products.find(q => q.id !== o.id && SRB.productKey(q) === key); if (dup) return 'Barang yang sama (nama, merk, jenis, ukuran, motif) sudah ada: ' + dup.sku; }
     return null;
   };
-  /* Tambah banyak barang sekaligus (dipakai tombol Tambah Barang & Impor CSV). Gagal simpan -> semua dibatalkan. */
+  /* Tambah banyak barang sekaligus (dipakai tombol Tambah Barang & Import Excel). Gagal simpan -> semua dibatalkan. */
   SRB.addProducts = list => {
     if (!SRB.isOwner()) throw new Error('Hanya owner yang boleh menambah barang');
     const db = SRB.db.get(), added = [], skus = new Set(db.products.map(q => q.sku)), ids = new Set(db.products.map(q => q.id)), cnt = new Map();
@@ -894,19 +908,19 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   const HC = { prov: {}, opt: {} };
   SRB.hc = { register(type, fn, opt) { HC.prov[type] = fn; HC.opt[type] = opt || {}; }, hide() { hcHideNow(); } };
   let hcEl = null, hcCur = null, hcShow = 0, hcHide = 0;
-  const hcOK = () => !!(w.matchMedia && w.matchMedia('(hover:hover) and (pointer:fine) and (min-width:1101px)').matches);
+  const hcOK = () => !!(w.matchMedia && w.matchMedia('(hover:hover) and (pointer:fine)').matches);
   function hcFind(el) {
     if (!el || !el.closest) return null;
     const t = el.closest('[data-hc],[data-tip],img.thumb,img[data-product-photo]'); if (!t || (hcEl && hcEl.contains(t))) return null;
     return { el: t, type: t.dataset.hc || (t.dataset.tip != null ? 'tip' : 'thumb') };
   }
   function hcDisplay(f) {
-    if (!hcOK()) { hcHideNow(); return; }
+    if (!hcOK() && f.type !== 'tip') { hcHideNow(); return; }
     const fn = HC.prov[f.type], o = HC.opt[f.type] || {}; if (!fn || !d.contains(f.el)) return;
     const html = fn(f.el); if (!html) return;
     if (!hcEl) {
       hcEl = d.createElement('div'); hcEl.id = 'hc'; d.body.appendChild(hcEl);
-      hcEl.addEventListener('click', e => { if (e.target.closest('[data-hc-act="logout"]')) SRB.logout(); });
+      hcEl.addEventListener('click', e => { if (e.target.closest('[data-hc-act="logout"]') && w.confirm('Keluar dari TB SRB?')) SRB.logout(); });
     }
     const wasOn = hcEl.classList.contains('on');
     hcEl.innerHTML = html; hcEl.className = 'hc hc-' + f.type + (o.interactive ? ' inter' : '') + (wasOn ? ' on' : '');
@@ -933,7 +947,12 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   });
   d.addEventListener('mousedown', e => { if (!(hcEl && hcEl.contains(e.target))) hcHideNow(); }, true);
   d.addEventListener('keydown', e => { if (e.key === 'Escape') hcHideNow(); });
-  d.addEventListener('focusin', e => { if (!hcOK()) return; const f = hcFind(e.target); if (f && (f.type === 'tip' || f.type === 'thumb')) { clearTimeout(hcShow); hcDisplay(f); } });
+  d.addEventListener('focusin', e => { const f = hcFind(e.target); if (f && (f.type === 'tip' || f.type === 'thumb')) { clearTimeout(hcShow); hcDisplay(f); } });
+  d.addEventListener('click', e => {
+    if (hcOK()) return;
+    const tip = e.target.closest('[data-tip]');
+    if (tip) hcDisplay({ el: tip, type: 'tip' });
+  });
   d.addEventListener('focusout', e => { if (hcCur && hcCur === e.target) hcHideNow(); });
   w.addEventListener('scroll', hcHideNow, true);
   w.addEventListener('resize', hcHideNow);
@@ -968,12 +987,12 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   const NAV = [
     { k: 'index', href: 'index.html', ic: 'grid', t: 'Ringkasan', roles: ['owner'] },
     { k: 'kasir', href: 'kasir.html', ic: 'cart', t: 'Kasir', roles: ['owner', 'kasir'] },
-    { k: 'bon', href: 'bon.html', ic: 'file', t: 'BON / Piutang', roles: ['owner', 'kasir'] },
+    { k: 'bon', href: 'bon.html', ic: 'user', t: 'BON / Piutang', roles: ['owner', 'kasir'] },
     { k: 'operasional', href: 'operasional.html', ic: 'wallet', t: 'Kas & Retur', roles: ['owner', 'kasir'] },
-    { k: 'tutup', href: 'tutup.html', ic: 'wallet', t: 'Buka / Tutup Kasir', roles: ['owner', 'kasir'] },
+    { k: 'tutup', href: 'tutup.html', ic: 'power', t: 'Buka / Tutup Kasir', roles: ['owner', 'kasir'] },
     { k: 'riwayat', href: 'riwayat.html', ic: 'file', t: 'Riwayat Nota', roles: ['owner', 'kasir'] },
     { k: 'produk', href: 'produk.html', ic: 'box', t: 'Katalog Barang', roles: ['owner', 'kasir'] },
-    { k: 'stok', href: 'stok.html', ic: 'swap', t: 'Stok Masuk & Keluar', roles: ['owner'] },
+    { k: 'stok', href: 'stok.html', ic: 'swap', t: 'Stok', roles: ['owner'] },
     { k: 'laporan', href: 'laporan.html', ic: 'chart', t: 'Laporan Penjualan', roles: ['owner'] },
     { k: 'pengaturan', href: 'pengaturan.html', ic: 'sliders', t: 'Pengaturan', roles: ['owner'] }
   ];
@@ -989,11 +1008,11 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     const shell = d.createElement('div'); shell.className = 'shell';
     shell.innerHTML =
       '<aside class="sidebar" id="sidebar"><div class="brand"><div class="logo"><img src="assets/logo-srb.png" alt="Logo TB SRB"></div><div class="brand-t"><strong>' + SRB.esc(st.toko.nama) + '</strong><span>' + SRB.esc(st.toko.subjudul) + '</span></div></div>' +
-      '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '</span></div></div>' +
+      '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '<small class="warehouse-city">Kota Cirebon</small></span></div></div>' +
       '<nav>' + NAV.filter(n => n.roles.includes(s.role)).map(n => '<a href="' + n.href + '" class="' + (n.k === page ? 'active' : '') + '">' + SRB.icon(n.ic, 19) + '<span>' + n.t + '</span></a>').join('') + '</nav>' +
       '<div class="side-foot"><span class="dot"></span> Data tersimpan otomatis<small>Login: ' + SRB.esc(s.nama) + '</small></div></aside>' +
       '<div class="main"><header class="topbar"><button class="icon-btn only-mobile" id="menu-btn" aria-label="Menu">' + SRB.icon('menu', 22) + '</button><h1>' + SRB.esc(body.dataset.title || '') + '</h1><div class="grow"></div>' +
-      '<span class="clock" id="clock"></span><div class="bell-wrap"><a class="bell" id="bell" href="produk.html?f=menipis" aria-label="Stok menipis">' + SRB.icon('bell', 20) + '<b id="bell-n" hidden>0</b></a><div class="bell-pop" id="bell-pop"><div class="bell-card"></div></div></div>' +
+      '<span class="clock" id="clock"></span><div class="bell-wrap"><button type="button" class="bell" id="bell" aria-label="Notifikasi toko" aria-expanded="false" aria-controls="bell-pop">' + SRB.icon('bell', 20) + '<b id="bell-n" hidden>0</b></button><div class="bell-pop" id="bell-pop" hidden><div class="bell-card"></div></div></div>' +
       '<div class="who" data-hc="user"><strong>' + SRB.esc(s.nama) + '</strong><span>' + (s.role === 'owner' ? 'OWNER' : 'KASIR') + '</span></div><span class="avatar" id="who-av"></span><button class="btn ghost sm" id="logout-btn" aria-label="Keluar" title="Keluar">' + SRB.icon('logout', 16) + '<span class="logout-label">Keluar</span></button></header><main class="content" id="content"></main></div>';
     body.insertBefore(shell, pc); shell.querySelector('#content').appendChild(pc);
     if (SRB.mountMobileNav) SRB.mountMobileNav(NAV, s.role, page);
@@ -1002,20 +1021,38 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
       shell.querySelector('.topbar h1').insertAdjacentHTML('afterend', '<' + tag + ' class="demo-badge"' + (own ? ' href="pengaturan.html#zona"' : '') + ' title="Barang dan nota di aplikasi ini adalah data contoh (fiktif)"><span class="dl">DATA CONTOH</span><span class="ds">DEMO</span></' + tag + '>');
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });   // minta browser tidak menghapus data otomatis
-    d.getElementById('logout-btn').addEventListener('click', SRB.logout);
+    d.getElementById('logout-btn').addEventListener('click', () => { if (w.confirm('Keluar dari TB SRB?')) SRB.logout(); });
     SRB.refreshAvatar();
     d.getElementById('menu-btn').addEventListener('click', () => d.getElementById('sidebar').classList.toggle('open'));
-    const tick = () => { const n = new Date(); d.getElementById('clock').textContent = HARI[n.getDay()] + ', ' + SRB.fmtDate(n) + ' · ' + SRB.fmtTime(n); };
+    const tick = () => { const n = new Date(); d.getElementById('clock').textContent = HARI[n.getDay()] + ', ' + SRB.fmtDate(n) + ' · ' + SRB.fmtTime(n) + ':' + p2(n.getSeconds()); };
+    const bellButton = d.getElementById('bell');
+    const bellPanel = d.getElementById('bell-pop');
+    function setNotifications(open) {
+      bellPanel.hidden = !open;
+      bellButton.setAttribute('aria-expanded', String(open));
+    }
+    bellButton.addEventListener('click', () => setNotifications(bellPanel.hidden));
+    d.addEventListener('click', e => {
+      if (!e.target.closest('.bell-wrap')) setNotifications(false);
+    });
+    d.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !bellPanel.hidden) {
+        setNotifications(false);
+        bellButton.focus();
+      }
+    });
     const bell = () => {
-      const low = SRB.lowStock(), n = low.length, b = d.getElementById('bell-n'), habis = low.filter(p => p.stok <= 0).length;
-      b.hidden = !n; b.textContent = n;
-      // isi kartu yang muncul saat kursor di atas lonceng
-      d.querySelector('#bell-pop .bell-card').innerHTML = !n ? '<div class="bp-h"><b>Stok menipis</b></div><div class="bp-empty">Semua stok aman 👍</div>' :
-        '<div class="bp-h"><b>Stok menipis</b><span class="badge amber">' + n + ' barang</span>' + (habis ? '<span class="badge red">' + habis + ' habis</span>' : '') + '</div>' +
-        low.slice(0, 5).map(p => '<div class="bp-i"><div class="bp-n"><b>' + SRB.esc(p.nama) + '</b><small>' + SRB.esc(p.rak || '') + ' · min. ' + SRB.num(p.min) + '</small></div><div class="bp-s' + (p.stok <= 0 ? ' zero' : '') + '"><b class="num">' + SRB.num(p.stok) + '</b> ' + SRB.esc(p.satuan) + '</div></div>').join('') +
-        '<a class="bp-f" href="produk.html?f=menipis">' + (n > 5 ? 'Lihat ' + (n - 5) + ' barang lainnya' : 'Lihat semua') + ' →</a>';
+      const low = SRB.lowStock().length;
+      const pending = SRB.pendingPayments().length;
+      const count = d.getElementById('bell-n');
+      count.hidden = !(low + pending);
+      count.textContent = low + pending;
+      bellPanel.querySelector('.bell-card').innerHTML =
+        '<div class="bp-h"><b>Perlu diperiksa</b></div>' +
+        '<a class="bp-f" href="riwayat.html?status=pending">' + pending + ' pembayaran belum dikonfirmasi</a>' +
+        '<a class="bp-f" href="produk.html?f=menipis">' + low + ' barang habis atau menipis</a>';
     };
-    tick(); bell(); setInterval(tick, 20000); w.addEventListener('srb:update', bell);
+    tick(); bell(); setInterval(tick, 1000); w.addEventListener('srb:update', bell);
     SRB.hc.register('user', () => {
       const me = SRB.session(); if (!me) return '';
       const mins = Math.max(0, Math.round((Date.now() - (me.t || Date.now())) / 60000)), dur = mins >= 60 ? Math.floor(mins / 60) + ' jam ' + (mins % 60) + ' menit' : mins + ' menit';
@@ -1354,7 +1391,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     const linked=(x,by)=>x.shiftId===undefined||(open.has(x.shiftId)&&open.get(x.shiftId).username===by);
     for(const x of o.tx){if(!linked(x,x.kasir)||(x.lunasInfo&&!linked(x.lunasInfo,x.lunasInfo.by))||(x.metode==='BON'&&x.bon.payments.some(p=>!linked(p,p.by))))return 'Referensi shift pembayaran tidak valid';}
     if((o.cash||[]).some(c=>!linked(c,c.by))||(o.shift||[]).some(s=>!linked(s,s.kasir)))return 'Referensi shift kas tidak valid';
-    for(const a of o.audit||[])if(!validTime(a.t)||!Array.isArray(a.changes)||!a.changes.every(c=>c&&typeof c.jenis==='string'&&typeof c.ref==='string')||typeof a.by!=='string'||(a.by&&!users.has(a.by)))return 'Jejak perubahan rusak';
+    for(const a of o.audit||[])if(!validTime(a.t)||!Array.isArray(a.changes)||!a.changes.every(c=>c&&typeof c.jenis==='string'&&typeof c.ref==='string')||typeof a.by!=='string'||(a.by&&!users.has(a.by)))return 'Riwayat perubahan rusak';
     return null;
   };
   S.activeShift = username => S.db.get().openShifts.find(x=>x.username===(username||(S.session()||{}).username)&&!x.closedAt);

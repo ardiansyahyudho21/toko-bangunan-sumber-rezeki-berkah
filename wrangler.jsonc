@@ -2,8 +2,8 @@
   "name": "tb-srb",
   "main": "server/worker.mjs",
   "compatibility_date": "2026-11-08",
-  "account_id": "3840be5cb4d0da0f54a3dd06b1d5848f",
-  "workers_dev": false,
+  "account_id": "9a7176b980d5c1d1b2d014de13c302eb",
+  "workers_dev": true,
   "assets": {
     "directory": "./dist/public",
     "binding": "ASSETS",
@@ -11,26 +11,15 @@
     "html_handling": "none"
   },
   "vars": {
-    "AUTH_PROVIDER": "supabase",
-    "SUPABASE_URL": "https://gkijlaqekhsvoklewmgb.supabase.co",
-    "APP_ORIGIN": "https://tokobangunansrb.my.id"
+    "APP_ORIGIN": "https://tokobangunansrb.my.id",
+    "STAGING_ORIGIN": "https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "tb-srb-db",
-      "database_id": "43e04e9d-4aa6-4ed5-a578-b9b01d69071a",
+      "database_id": "a62f28f8-c7df-4585-ad62-7c19b8ccec4d",
       "migrations_dir": "drizzle"
-    }
-  ],
-  "routes": [
-    {
-      "pattern": "tokobangunansrb.my.id",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.tokobangunansrb.my.id",
-      "custom_domain": true
     }
   ]
 }

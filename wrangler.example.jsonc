@@ -11,8 +11,6 @@
     "html_handling": "none"
   },
   "vars": {
-    "AUTH_PROVIDER": "supabase",
-    "SUPABASE_URL": "https://ISI_PROJECT_TB_SRB.supabase.co",
     "APP_ORIGIN": "https://tb-srb.mcdxkeluyurun.workers.dev"
   },
   "d1_databases": [{

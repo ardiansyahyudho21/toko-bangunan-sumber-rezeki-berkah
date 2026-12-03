@@ -104,7 +104,7 @@ export async function handleApi(request,env,trustedIdentity){
       const u=args[0]||{},username=String(u.username||'').trim().toLowerCase();
       if(!/^[a-z0-9_.]{3,20}$/.test(username)||typeof u.nama!=='string'||!u.nama.trim()||u.nama.length>100||!['owner','kasir'].includes(u.role))fail(422,'Username, nama, atau peran tidak valid.');
       await limit(db,'add-user:'+actor.username,10);
-      validatePassword(u.password);
+      validatePassword(u.password,username);
       const historical=S.db.get().users.find(x=>x.username===username);
       if(historical&&!next.members.some(x=>x.username===username)){
         Object.assign(historical,{nama:u.nama.trim(),role:u.role,aktif:true,hash:'credential-managed'});S.db.save();
