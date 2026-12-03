@@ -22,3 +22,6 @@ input::placeholder,textarea::placeholder{color:#64646d;opacity:1}
  .mobile-menu strong,.mobile-brand strong{color:#202023}.mobile-brand span{color:#57575e}
  .btn:not(.primary):not(.danger){background:#fff;color:#242426;border-color:#b4b4bd}
 }
+
+/* Keterangan tambahan */
+.storage-note:not(.writer-warning), .stock-explanation, .kbd-hint, #lokasi-note, #nota-tip, .simple-help { display: none !important; }

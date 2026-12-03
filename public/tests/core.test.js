@@ -31,7 +31,7 @@ const ownerU=S.db.get().users.find(u=>u.role==='owner').username;
 t('login owner',!!S.login(ownerU,'admin123'));
 t('tambah akun kasir',thr(()=>S.addUser({username:'kasir2',nama:'Budi',role:'kasir',password:'rahasia1'}))===null);
 t('username ganda ditolak',/sudah dipakai/.test(thr(()=>S.addUser({username:'kasir2',nama:'X',role:'kasir',password:'rahasia1'}))));
-t('password pendek ditolak',/minimal 6/.test(thr(()=>S.addUser({username:'kasir3',nama:'X',role:'kasir',password:'123'}))));
+t('password pendek ditolak',/minimal 8/.test(thr(()=>S.addUser({username:'kasir3',nama:'X',role:'kasir',password:'123'}))));
 t('tidak bisa nonaktifkan diri sendiri',/sedang dipakai/.test(thr(()=>S.setUserActive(ownerU,false))));
 t('login kasir2',!!S.login('kasir2','rahasia1'));
 t('kasir tak boleh tambah akun',/owner/.test(thr(()=>S.addUser({username:'k4',nama:'X',role:'kasir',password:'rahasia1'}))));

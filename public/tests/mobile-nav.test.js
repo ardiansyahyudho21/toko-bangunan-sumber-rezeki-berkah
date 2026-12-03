@@ -6,7 +6,7 @@ vm.runInContext(core.slice(start,end)+'\nthis.items=NAV;',box);
 vm.runInContext(fs.readFileSync(__dirname+'/../js/ease-of-use.js','utf8'),box);
 const keys=items=>Array.from(items,n=>n.k);
 const owner=SRB.mobileNavItems(box.items,'owner'),cashier=SRB.mobileNavItems(box.items,'kasir');
-assert.deepEqual(keys(owner.primary),['index','kasir','stok','produk']);
+assert.deepEqual(keys(owner.primary),['index','stok','kasir','produk']);
 assert.deepEqual(keys(cashier.primary),['kasir','riwayat','produk','bon']);
 assert.deepEqual(keys(cashier.more),['operasional','tutup']);
 for(const [role,nav] of [['owner',owner],['kasir',cashier]]) {

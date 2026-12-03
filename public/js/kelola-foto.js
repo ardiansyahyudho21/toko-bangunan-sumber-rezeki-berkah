@@ -10,7 +10,7 @@
     const tokens = SRB.tokens($('photo-search').value), filter = $('photo-status').value;
     const all = SRB.db.get().products.filter(p => SRB.matchProduct(p, tokens) && (!filter || status(p) === filter));
     const pages = Math.max(1, Math.ceil(all.length / PER)); page = Math.max(0, Math.min(page, pages - 1));
-    $('photo-count').textContent = all.length + ' barang ditemukan. Daftar sumber dan status awal tersedia di FOTO-PRODUK/DAFTAR-FOTO.csv.';
+    $('photo-count').textContent = all.length + ' barang ditemukan.';
     $('photo-grid').innerHTML = all.slice(page * PER, (page + 1) * PER).map(p => {
       const r = SRB.photoRecord(p), s = status(p);
       return '<article class="card photo-item"><img data-product-photo loading="lazy" src="' + SRB.esc(SRB.img(p)) + '" alt="Foto ' + SRB.esc(p.nama) + '"><span class="badge ' + (s === 'cocok' || s === 'pribadi' ? 'green' : 'gray') + '">' + labels[s] + '</span><h3>' + SRB.esc(p.nama) + '</h3><b>' + SRB.esc(p.sku) + '</b><code class="filename">' + SRB.esc(SRB.photoFilename(p)) + '</code><p class="sm-t mut">' + SRB.esc(p.foto ? 'Foto unggahan atau path pilihan Anda diprioritaskan.' : (r ? r.note : 'Gunakan foto barang yang sesuai dengan merek, model dan ukuran.')) + '</p>' + (r && r.source ? '<p><a target="_blank" rel="noopener noreferrer" href="' + SRB.esc(r.source) + '">Lihat sumber foto</a></p>' : '') + (owner ? '<div class="actions"><button class="btn primary" data-upload="' + SRB.esc(p.id) + '">Ganti foto</button><button class="btn" data-folder="' + SRB.esc(p.id) + '">Pakai berkas folder</button></div>' : '') + '</article>';

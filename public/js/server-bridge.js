@@ -66,12 +66,13 @@
   };
   document.addEventListener('DOMContentLoaded',()=>{
     if(!session)return;
-    const account=document.createElement('a');account.href='/akun.html';account.className='btn sm';account.textContent='Password akun';
-    const banner=document.createElement('div');banner.className='note';banner.id='server-status';banner.setAttribute('role','status');banner.style.cssText='margin:10px 18px';banner.textContent='Terhubung ke database server · '+session.nama+' ';banner.append(account);
+    const banner=document.createElement('div');banner.className='note';banner.id='server-status';banner.setAttribute('role','status');banner.style.cssText='margin:10px 18px';banner.textContent='Masuk sebagai '+session.nama;
+    banner.hidden=document.body.dataset.page!=='pengaturan';
+    const reveal=()=>{banner.hidden=false;banner.classList.add('warn');};
     (document.querySelector('#content')||document.body).prepend(banner);
-    window.addEventListener('offline',()=>{banner.textContent='Koneksi terputus. Penyimpanan transaksi memerlukan server.';banner.classList.add('warn');});
-    window.addEventListener('online',()=>{banner.textContent='Koneksi tersedia kembali. Muat ulang untuk memeriksa data terbaru.';});
-    const check=async()=>{try{const r=await fetch('/api/revision',{cache:'no-store'});if(r.status===401||r.status===403){banner.textContent='Akses berubah. Muat ulang atau masuk kembali.';return;}if(r.ok&&(await r.json()).revision!==revision){banner.innerHTML='Data berubah di perangkat lain. <button class="btn sm" type="button">Muat terbaru</button>';banner.querySelector('button').onclick=()=>location.reload();}}catch{}};
+    window.addEventListener('offline',()=>{reveal();banner.textContent='Koneksi terputus. Penyimpanan transaksi memerlukan server.';banner.classList.add('warn');});
+    window.addEventListener('online',()=>{reveal();banner.textContent='Koneksi tersedia kembali. Muat ulang untuk memeriksa data terbaru.';});
+    const check=async()=>{try{const r=await fetch('/api/revision',{cache:'no-store'});if(r.status===401||r.status===403){reveal();banner.textContent='Akses berubah. Muat ulang atau masuk kembali.';return;}if(r.ok&&(await r.json()).revision!==revision){reveal();banner.innerHTML='Data berubah di perangkat lain. <button class="btn sm" type="button">Muat terbaru</button>';banner.querySelector('button').onclick=()=>location.reload();}}catch{}};
     setInterval(check,15000);
   });
 })(window.SRB);

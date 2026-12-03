@@ -38,13 +38,13 @@
   let first = true; // animasi 'tumbuh' & hitung-naik penuh hanya saat halaman pertama dibuka
   function render() {
     const current = SRB.db.get();
-    const pending = current.tx.filter(x => !x.batal && ['B','Q'].includes(x.metode) && x.lunas === false).length;
+    const pending = SRB.pendingPayments().length;
     const late = current.tx.filter(x => x.metode === 'BON' && SRB.bonStatus(x) === 'TERLAMBAT').length;
     const empty = current.products.filter(p => p.aktif !== false && p.stok <= 0).length;
     $('attention-list').innerHTML = [
-      ['riwayat.html', pending, 'Pembayaran belum dikonfirmasi', 'Periksa dana masuk dan konfirmasi nota'],
+      ['riwayat.html?status=pending', pending, 'Pembayaran belum dikonfirmasi', 'Periksa dana masuk dan konfirmasi nota'],
       ['bon.html', late, 'BON lewat jatuh tempo', 'Buka daftar BON dan periksa tagihan'],
-      ['produk.html', empty, 'Barang habis', 'Periksa stok dan siapkan belanja ulang']
+      ['produk.html?f=habis', empty, 'Barang habis', 'Periksa stok dan siapkan belanja ulang']
     ].map(([href, count, title, help]) => '<a class="attention-item" href="' + href + '"><b>' + count + '</b><strong>' + title + '</strong><span>' + help + '</span></a>').join('');
     const now = Date.now(), t0 = SRB.startOfDay(now), y0 = SRB.addDays(t0, -1), m0 = SRB.startOfMonth(now), pm0 = SRB.addMonths(m0, -1);
     const today = SRB.sumTx(SRB.txBetween(t0, now + 1)), yest = SRB.sumTx(SRB.txBetween(y0, t0));
@@ -55,8 +55,8 @@
     $('k-month-s').innerHTML = mon.n + ' nota · ' + SRB.BLN_PANJANG[new Date(now).getMonth()] + (pmon.omzet ? ' · bulan lalu ' + SRB.rp(pmon.omzet) : '');
     const db = SRB.db.get(), masukHari = db.masuk.filter(m => !m.batal && m.t >= t0), keluarHari = db.tx.filter(x => !x.batal && x.t >= t0);
     const keluarQty = keluarHari.reduce((a, x) => a + x.items.length, 0);
-    $('k-io').innerHTML = '<div><span class="up">▲ Masuk</span> · ' + masukHari.length + ' jenis barang</div><div><span class="down">▼ Terjual</span> · ' + keluarQty + ' jenis barang</div>';
-    $('k-io-s').textContent = keluarHari.length + ' nota hari ini';
+    $('k-io').innerHTML = '<div><span class="up">▲ Masuk</span> · ' + masukHari.length + ' jenis barang</div><div><span>Terjual</span> · ' + keluarQty + ' jenis barang</div>';
+    $('k-io-s').textContent = today.n + ' nota dihitung' + (keluarHari.length > today.n ? ' · ' + (keluarHari.length - today.n) + ' menunggu konfirmasi' : '');
     const low = SRB.lowStock(), habis = low.filter(p => p.stok <= 0).length;
     SRB.countUp($('k-low'), low.length, n => n + ' barang', 500);
     $('k-low-s').textContent = habis ? habis + ' habis total · ' + (low.length - habis) + ' menipis' : 'Di bawah batas minimum stok';
@@ -66,7 +66,7 @@
     const cs = SRB.categoryStats(SRB.addDays(t0, -29), now + 1), max = cs[0] ? cs[0].nota : 1;
     rank($('top-cat'), cs.slice(0, 5), max, first); rank($('slow-cat'), cs.slice(-5).reverse(), max, first);
     $('recent').innerHTML = db.tx.filter(x => !x.batal).slice(-8).reverse().map(x => '<tr><td class="nowrap"><b class="hc-link" data-hc="nota" data-no="' + SRB.esc(x.no) + '">' + SRB.esc(x.no) + '</b></td><td class="nowrap">' + SRB.fmtDT(x.t) + '</td><td>' + SRB.esc(x.pelanggan) + '</td><td class="r num">' + SRB.rp(x.total) + '</td></tr>').join('') || '<tr><td colspan="4" class="empty">Belum ada transaksi</td></tr>';
-    $('lowlist').innerHTML = low.slice(0, 8).map(p => '<tr><td><div class="pcell"><img class="thumb" src="' + SRB.img(p) + '" alt=""><div><b>' + SRB.esc(p.nama) + '</b><small>' + SRB.esc(p.rak) + '</small></div></div></td><td class="r num"><b>' + SRB.num(p.stok) + '</b> ' + SRB.esc(p.satuan) + '</td><td class="r num">' + p.min + '</td><td>' + SRB.stockBadge(p) + '</td></tr>').join('') || '<tr><td colspan="4" class="empty">Semua stok aman 👍</td></tr>';
+    $('lowlist').innerHTML = low.slice(0, 8).map(p => '<tr><td><div class="pcell"><img class="thumb" src="' + SRB.img(p) + '" alt=""><div><b>' + SRB.esc(p.nama) + '</b><small>' + SRB.esc(p.rak) + '</small></div></div></td><td class="r num"><b>' + SRB.num(p.stok) + '</b> ' + SRB.esc(p.satuan) + '</td><td class="r num">' + p.min + '</td><td>' + SRB.stockBadge(p) + '</td></tr>').join('') || '<tr><td colspan="4" class="empty">Semua stok aman ' + SRB.icon('check', 16) + '</td></tr>';
   }
   window.addEventListener('srb:update', () => { render(); renderBackup(); });
   render(); renderBackup(); first = false;

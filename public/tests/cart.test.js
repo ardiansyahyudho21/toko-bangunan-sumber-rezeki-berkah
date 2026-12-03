@@ -20,7 +20,7 @@ ${extracted}
 window.testCart={p,addToCart,setQty,removeLine,renderCart,renderList,restoreDraft,resetForm,availableStock,getCart:()=>cart,getStep:()=>step,setDesktop:()=>{mobile.matches=false}};
 `,sandbox);
 const T=sandbox.testCart,S=sandbox.SRB,p=T.p;let n=0;function test(name,fn){fn();n++;console.log('PASS '+name)}
-test('click opens cart and shows reduced stock before committing sale',()=>{T.addToCart(p.id);assert.equal(T.getStep(),'keranjang');assert.equal(T.getCart()[0].qty,1);assert.equal(T.availableStock(p),2);assert.equal(p.stok,3);assert.match(el('cart-items').innerHTML,/Tersedia: <b>2 kaleng/);assert.match(el('plist').innerHTML,/Sisa stok 2/)});
+test('click stays in the catalog and shows reduced stock before committing sale',()=>{T.addToCart(p.id);assert.equal(T.getStep(),'barang');assert.equal(T.getCart()[0].qty,1);assert.equal(T.availableStock(p),2);assert.equal(p.stok,3);assert.match(el('cart-items').innerHTML,/Tersedia: <b>2 kaleng/);assert.match(el('plist').innerHTML,/Sisa stok 2/)});
 test('quantity changes immediately update stock',()=>{T.setQty(0,2);assert.equal(T.availableStock(p),1);assert.match(el('plist').innerHTML,/Sisa stok 1/)});
 test('stock limit prevents overselling and disables exhausted card',()=>{T.setQty(0,99);assert.equal(T.getCart()[0].qty,3);assert.equal(T.availableStock(p),0);assert.match(el('plist').innerHTML,/ disabled/);T.addToCart(p.id);assert.equal(T.getCart()[0].qty,3)});
 test('remove releases all selected stock',()=>{T.removeLine(p.id);assert.equal(T.getCart().length,0);assert.equal(T.availableStock(p),3);assert(!el('plist').innerHTML.includes(' disabled'))});
@@ -29,6 +29,5 @@ test('restored draft subtracts visible stock only once',()=>{store['test.cart']=
 test('checkout commits exactly once then cart resets against new stock',()=>{S.checkout({items:[{pid:p.id,qty:2}],metode:'T',bayar:20000});T.resetForm();assert.equal(p.stok,1);assert.equal(T.availableStock(p),1);assert.equal(T.getCart().length,0)});
 test('fractional stock has no rounding residue',()=>{p.stok=1.5;p.satuan='meter';T.addToCart(p.id);T.addToCart(p.id);assert.equal(T.getCart()[0].qty,1.5);assert.equal(T.availableStock(p),0);T.setQty(0,1.25);assert.equal(T.availableStock(p),.25);T.resetForm();assert.equal(T.availableStock(p),1.5)});
 test('restock or external reduction clamps cart and never shows negative availability',()=>{T.addToCart(p.id);p.stok=.5;T.renderCart();assert.equal(T.getCart()[0].qty,.5);assert.equal(T.availableStock(p),0);p.stok=2;T.renderCart();assert.equal(T.availableStock(p),1.5);T.resetForm()});
-test('stay in catalog mode keeps the current step',()=>{T.resetForm();el('add-mode').value='stay';T.addToCart(p.id);assert.equal(T.getStep(),'barang');assert(T.getCart().length);T.resetForm();el('add-mode').value='cart'});
-test('desktop click brings cart into view',()=>{T.setDesktop();T.addToCart(p.id);assert.equal(el('cart-panel').scrolled,true);assert.equal(el('cart-panel').focused,true)});
+test('desktop adds stock to the cart without moving focus or scrolling',()=>{T.setDesktop();T.addToCart(p.id);assert.equal(T.getStep(),'barang');assert.equal(T.getCart()[0].qty,1);assert(!el('cart-panel').scrolled);assert(!el('cart-panel').focused)});
 console.log(n+' tes keranjang dan stok lulus, 0 gagal');

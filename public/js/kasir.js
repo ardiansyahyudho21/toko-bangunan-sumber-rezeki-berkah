@@ -4,9 +4,6 @@
   if (!SRB.ok) return;
   const $ = id => document.getElementById(id);
   const st = SRB.settings();
-  const modeKey = 'tbsrb.addMode.' + (SRB.session() || {}).username;
-  try { $('add-mode').value = localStorage.getItem(modeKey) === 'stay' ? 'stay' : 'cart'; } catch (_) {}
-  $('add-mode').addEventListener('change', () => { try { localStorage.setItem(modeKey, $('add-mode').value); } catch (_) {} });
   const mobile = window.matchMedia('(max-width:1100px)');
   const pageSize = () => mobile.matches ? 12 : 48;
   let step = 'barang', draftPaused = false, draftWarning = false;
@@ -61,7 +58,7 @@
     const all = filtered(), list = all.slice(0, shown);
     $('plist').innerHTML = list.length ? list.map(p => {
       const remaining = availableStock(p), picked = selectedQty(p.id), out = remaining <= 0, dus = SRB.dusInfo(p);
-      return '<button type="button" aria-label="' + SRB.esc((out ? (p.stok > 0 ? 'Semua stok di keranjang: ' : 'Stok habis: ') : 'Tambah ') + p.nama) + '"' + (out ? ' disabled' : '') + ' class="pcard' + (out ? ' out' : '') + '" data-id="' + p.id + '" data-hc="pcard"><img data-product-photo src="' + SRB.esc(SRB.img(p)) + '" alt="" loading="lazy"><div class="pi"><div class="n">' + SRB.esc(p.nama) + '</div>' + SRB.photoBadge(p) + '<div class="sp">' + SRB.esc(dus || SRB.productSpec(p)) + '</div><div class="pr"><b class="num">' + SRB.rp(p.harga_jual) + ' <small class="mut" style="font-weight:500">/' + SRB.esc(p.satuan) + '</small></b><span class="sm-t" style="' + (out ? 'color:var(--red);font-weight:700' : remaining <= p.min ? 'color:var(--amber);font-weight:600' : 'color:var(--mut)') + '">' + (out ? (picked ? 'Sisa stok 0' : 'Habis') : 'Sisa stok ' + SRB.num(remaining)) + '</span></div><span class="product-add">' + (out ? (picked ? 'Semua stok di keranjang' : 'Stok habis') : '+ Tambah') + '</span></div></button>';
+      return '<button type="button" aria-label="' + SRB.esc((out ? (p.stok > 0 ? 'Semua stok di keranjang: ' : 'Stok habis: ') : 'Tambah ') + p.nama) + '"' + (out ? ' disabled' : '') + ' class="pcard' + (out ? ' out' : '') + '" data-id="' + p.id + '" data-hc="pcard"><img data-product-photo src="' + SRB.esc(SRB.img(p)) + '" alt="" loading="lazy"><div class="pi"><div class="n">' + SRB.esc(p.nama) + '</div>' + '<div class="sp">' + SRB.esc(dus || SRB.productSpec(p)) + '</div><div class="pr"><b class="num">' + SRB.rp(p.harga_jual) + ' <small class="mut" style="font-weight:500">/' + SRB.esc(p.satuan) + '</small></b><span class="sm-t" style="' + (out ? 'color:var(--red);font-weight:700' : remaining <= p.min ? 'color:var(--amber);font-weight:600' : 'color:var(--mut)') + '">' + (out ? (picked ? 'Sisa stok 0' : 'Habis') : 'Sisa stok ' + SRB.num(remaining)) + '</span></div><span class="product-add">' + (out ? (picked ? 'Semua stok di keranjang' : 'Stok habis') : '+ Tambah') + '</span></div></button>';
     }).join('') : '<div class="empty" style="grid-column:1/-1">Barang tidak ditemukan.</div>';
     $('plist-info').textContent = 'Menampilkan ' + list.length + ' dari ' + all.length + ' barang';
     $('more').classList.toggle('hide', all.length <= shown);
@@ -83,15 +80,7 @@
     else if (line) line.qty = want; else cart.push({ pid, qty: want });
     renderCart();
     SRB.hc.hide();
-    if ($('add-mode').value === 'stay') {
-      $('catalog-feedback').textContent = p.nama + ' · ' + SRB.num(selectedQty(pid)) + ' ' + p.satuan + ' di keranjang';
-      return;
-    }
-    goStep('keranjang');
-    if (!mobile.matches) {
-      const panel = document.querySelector('.cart');
-      if (panel) { panel.scrollIntoView({ block: 'nearest', behavior: SRB.reduceMotion() ? 'instant' : 'smooth' }); panel.tabIndex = -1; panel.focus({ preventScroll: true }); }
-    }
+    $('catalog-feedback').textContent = p.nama + ' · ' + SRB.num(selectedQty(pid)) + ' ' + p.satuan + ' di keranjang';
   }
   function setQty(i, v) {
     const l = cart[i], p = SRB.P(l.pid); v = SRB.qtyNorm(p, v);
@@ -169,10 +158,9 @@
   function saveDraft() {
     if (draftPaused) return;
     try {
-      if (!cart.length) { localStorage.removeItem(draftKey); $('draft-status').textContent = ''; return; }
+      if (!cart.length) { localStorage.removeItem(draftKey); return; }
       localStorage.setItem(draftKey, JSON.stringify({v:1,t:Date.now(),cart,metode,state:Object.assign({},state,{konfirmasi:false}),step,fields:Object.fromEntries(['pelanggan','diskon','ongkir','alamat','radius'].map(id => [id,$(id).value])),kirim:$('kirim').checked}));
-      $('draft-status').textContent = 'Draf tersimpan';
-    } catch(e) { $('draft-status').textContent = 'Draf belum tersimpan'; if (!draftWarning) { draftWarning = true; SRB.toast('Penyimpanan draf tidak tersedia. Jangan tutup halaman sebelum transaksi selesai.', 'err'); } }
+    } catch(e) { if (!draftWarning) { draftWarning = true; SRB.toast('Penyimpanan draf tidak tersedia. Jangan tutup halaman sebelum transaksi selesai.', 'err'); } }
   }
   function restoreDraft() {
     let o; try { o = JSON.parse(localStorage.getItem(draftKey)); } catch(e) { return; }
@@ -188,12 +176,10 @@
     $('kirim').checked = !!o.kirim; $('kirim-box').classList.toggle('hide',!o.kirim);
     step = ['barang','keranjang','bayar'].includes(o.step) ? o.step : 'barang';
     document.querySelectorAll('#pay-m button').forEach(b => b.classList.toggle('on',b.dataset.m === metode));
-    if (cart.length) { $('draft-notice').hidden = false; $('draft-notice').textContent = 'Draf transaksi dilanjutkan. Harga dan stok diperiksa ulang. Untuk transfer / QRIS, periksa kembali dana yang masuk.'; }
   }
   function syncFlow(t) {
     t = t || totals();
     document.body.dataset.checkoutStep = step;
-    document.querySelectorAll('[data-step]').forEach(b => { b.classList.toggle('on',b.dataset.step === step); b.setAttribute('aria-current',b.dataset.step === step ? 'step' : 'false'); b.disabled = !cart.length && b.dataset.step !== 'barang'; });
     $('mobile-step-title').textContent = {barang:'Pilih barang',keranjang:'Periksa keranjang',bayar:'Pembayaran'}[step];
     $('mobile-count').textContent = cart.length ? cart.length + ' jenis barang' : 'Pilih barang dahulu';
     $('mobile-total').textContent = SRB.rp(t.total);
@@ -201,9 +187,9 @@
     $('mobile-next').disabled = !cart.length || t.total<=0;
     $('mobile-back').hidden = step === 'barang';
     $('mobile-next').hidden = step === 'bayar';
-    const slot = mobile.matches && step === 'bayar' ? $('mobile-submit-slot') : $('desktop-submit-slot');
+    const slot = $('desktop-submit-slot');
     if ($('pay').parentElement !== slot) slot.appendChild($('pay'));
-    $('mobile-submit-slot').hidden = step !== 'bayar';
+
     saveDraft();
   }
   function goStep(next) {
@@ -213,12 +199,18 @@
     if (SRB.motionStage) SRB.motionStage(previousStep, next);
     if (mobile.matches) { document.activeElement.blur(); window.scrollTo({top:0,behavior:'instant'}); $('mobile-step-title').focus({preventScroll:true}); }
   }
-  document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => goStep(b.dataset.step));
   $('mobile-next').onclick = () => goStep(step === 'barang' ? 'keranjang' : 'bayar');
+  $('pay-back').onclick = () => goStep('keranjang');
   $('mobile-back').onclick = () => goStep(step === 'bayar' ? 'keranjang' : 'barang');
   $('to-list').onclick = () => { goStep('barang'); if (!mobile.matches) $('q').focus(); };
   const resized = () => { shown = Math.max(pageSize(),Math.min(shown,filtered().length)); renderList(); syncFlow(); };
   if (mobile.addEventListener) mobile.addEventListener('change',resized); else mobile.addListener(resized);
+  const checkoutBar = document.querySelector('.mobile-checkout-bar');
+  if (checkoutBar && window.ResizeObserver) {
+    new ResizeObserver(() => {
+      document.body.style.setProperty('--checkout-reserve', checkoutBar.offsetHeight + 'px');
+    }).observe(checkoutBar);
+  }
   if (window.visualViewport) {
     const viewportChanged = () => document.documentElement.style.setProperty('--keyboard-offset',Math.max(0,window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop)+'px');
     window.visualViewport.addEventListener('resize',viewportChanged); window.visualViewport.addEventListener('scroll',viewportChanged); viewportChanged();
@@ -318,7 +310,7 @@
     } catch (e) { draftPaused = false; SRB.toast(e.message, 'err'); renderList(); renderCart(); }
   });
   function resetForm() {
-    step = 'barang'; $('draft-notice').hidden = true; $('draft-status').textContent = '';
+    step = 'barang';
     cart = []; removing.clear(); state.bayar = 0; state.konfirmasi = false; state.ref = ''; state.bonAwal = 0; state.bonTel = ''; state.bonRef = ''; state.bonMetode = 'T';
     $('pelanggan').value = ''; $('diskon').value = 0; $('kirim').checked = false; $('kirim-box').classList.add('hide'); $('ongkir').value = 0; $('alamat').value = '';
     renderPayDetail(); renderCart();

@@ -70,7 +70,7 @@
     body.querySelector('#e-file').addEventListener('change', async e => { const fl = e.target.files[0]; if (!fl) return; try { foto = await SRB.resizeImage(fl, 360); body.querySelector('#e-path').value = ''; body.querySelector('#e-img').src = foto; } catch (_) { SRB.toast('Gambar tidak dapat dibaca', 'err'); } });
     body.querySelector('#e-nofoto').addEventListener('click', () => { foto = ''; body.querySelector('#e-path').value = ''; body.querySelector('#e-img').src = SRB.img(Object.assign({}, o, { foto: '' })); });
   }
-  /* ---------- Impor CSV ---------- */
+  /* ---------- Import Excel ---------- */
   if (!owner) { $('imp-wrap').classList.add('hide'); $('imp-tpl').classList.add('hide'); }
   const ALIAS = { nama: 'nama', namabarang: 'nama', barang: 'nama', kategori: 'kategori', merk: 'merk', merek: 'merk', jenis: 'jenis', varian: 'jenis', ukuran: 'ukuran', motif: 'motif', warna: 'motif', satuan: 'satuan', hargabeli: 'harga_beli', hb: 'harga_beli', modal: 'harga_beli', hargajual: 'harga_jual', hj: 'harga_jual', harga: 'harga_jual', stok: 'stok', stokawal: 'stok', min: 'min', minimum: 'min', stokminimum: 'min', rak: 'rak', lokasirak: 'rak', ket: 'ket', keterangan: 'ket', kode: 'sku', sku: 'sku', isidus: 'isi_dus', luasdus: 'luas_dus' };
   $('imp-tpl').addEventListener('click', () => SRB.csv([
@@ -84,7 +84,7 @@
     if (rows.length < 2) return SRB.toast('File kosong atau hanya berisi judul kolom', 'err');
     if (rows.length > 5001) return SRB.toast('Maksimal 5.000 baris per impor. Pecah filenya.', 'err');
     const idx = {}; rows[0].forEach((h, i) => { const k = ALIAS[String(h).toLowerCase().replace(/[^a-z0-9]/g, '')]; if (k && idx[k] == null) idx[k] = i; });
-    if (idx.nama == null || idx.harga_jual == null) return SRB.toast('Baris pertama harus berisi judul kolom, minimal "nama" dan "harga_jual". Unduh Template CSV untuk contoh.', 'err');
+    if (idx.nama == null || idx.harga_jual == null) return SRB.toast('Baris pertama harus berisi judul kolom, minimal "nama" dan "harga_jual". Unduh Template Excel untuk contoh.', 'err');
     const ok = [], bad = [], seen = new Set(), seenSku = new Set(), kats = new Map(SRB.KATEGORI.map(k => [k.toLowerCase(), k]));
     rows.slice(1).forEach((r, n) => {
       const line = n + 2, get = k => idx[k] == null || r[idx[k]] == null ? '' : String(r[idx[k]]).trim(), errs = [];

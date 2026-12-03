@@ -14,14 +14,17 @@
 <link rel="stylesheet" href="css/mobile-flow.css">
 <link rel="stylesheet" href="css/ui-refinements.css">
 <link rel="stylesheet" href="css/motion-apple.css">
-<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/ease-of-use.css?v=mobile-dock">
 <link rel="stylesheet" href="css/operations.css">
 <link rel="stylesheet" href="css/mobile-style.css">
 <link rel="stylesheet" href="css/black-theme.css">
 <link rel="stylesheet" href="css/mobile-simple.css">
+<link rel="stylesheet" href="css/themes.css?palette=dock-motion">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/mobile-audit.css?v=stock-menu">
 </head>
 <body data-page="operasional" data-title="Kas &amp; Retur" data-roles="owner,kasir"><main id="page-content">
-<nav class="ops-tabs" aria-label="Pencatatan toko"><a href="#kas">Kas</a><a href="#retur" data-owner-only>Retur</a><a href="#jejak" data-owner-only>Jejak</a></nav>
+<nav class="ops-tabs" aria-label="Pencatatan toko"><a href="#kas">Kas</a><a href="#retur" data-owner-only>Retur</a><a href="#jejak" data-owner-only>Riwayat perubahan</a></nav>
 <section id="ops-kas" class="ops-section card"><div class="card-h"><h2>Kas masuk / keluar</h2><a href="tutup.html" class="btn sm">Buka / Tutup Kasir</a></div><div class="card-b">
 <details class="ops-help"><summary>Cara mencatat kas</summary><p class="note mb">Catat uang yang benar-benar sudah masuk atau keluar. Penjualan dan cicilan sudah tercatat otomatis; jangan dicatat lagi di sini. Kasir melihat catatannya sendiri. Owner dapat melihat semua catatan.</p></details>
 <div id="cash-summary" class="ops-totals mb"></div>
@@ -32,20 +35,20 @@
 <form id="return-find" class="ops-button-row mb"><label class="f" style="flex:1">Nomor nota<input id="return-no" required placeholder="Contoh: SRB-261023-0001"></label><button class="btn" type="submit">Cari nota</button></form>
 <p id="return-find-error" role="alert" class="ops-error"></p><form id="return-form" hidden><div id="return-customer" class="note"></div><div id="return-lines"></div><div class="return-total" id="return-total" role="status"></div><div class="form-grid"><label class="f">Metode pengembalian<select id="return-method"><option value="T">Tunai dari laci saya</option><option value="B">Transfer</option><option value="Q">QRIS</option></select></label><label class="f">Referensi pengembalian<input id="return-ref" maxlength="120" placeholder="Wajib untuk transfer / QRIS"></label><label class="f full">Alasan retur<input id="return-reason" required minlength="3" maxlength="200" placeholder="Contoh: ukuran tidak sesuai"></label></div><label class="ops-check"><input id="return-confirm" type="checkbox" required> Saya sudah menerima barang dan mengembalikan dana kepada pelanggan. Tombol ini mencatat pengembalian, bukan mengirim uang otomatis.</label><p id="return-error" role="alert" class="ops-error"></p><button class="btn danger" type="submit">Simpan retur &amp; catat pengembalian dana</button></form>
 <h3 style="margin-top:24px">Riwayat retur</h3><div id="return-list" class="ops-list"></div><button class="btn" type="button" id="return-more">Tampilkan lebih banyak</button></div></section>
-<section id="ops-jejak" class="ops-section card" hidden><div class="card-h"><h2>Jejak perubahan</h2><button class="btn sm" type="button" id="audit-export">Unduh CSV</button></div><div class="card-b"><p class="note mb">Mencatat perubahan sejak versi ini digunakan. Jejak ini tersimpan di browser bersama data toko; belum merupakan catatan server yang tahan manipulasi.</p><div id="audit-list" class="ops-list"></div><button class="btn" id="audit-more" type="button">Tampilkan lebih banyak</button></div></section>
+<section id="ops-jejak" class="ops-section card" hidden><div class="card-h"><h2>Riwayat perubahan</h2><button class="btn sm" type="button" id="audit-export">Unduh CSV</button></div><div class="card-b"><div id="audit-list" class="ops-list"></div><button class="btn" id="audit-more" type="button">Tampilkan lebih banyak</button></div></section>
 </main><script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
+<script src="js/core.js?v=stock-menu"></script>
 <script src="js/ui-refinements.js"></script>
-<script src="js/ease-of-use.js"></script>
+<script src="js/ease-of-use.js?v=profile-settings"></script>
 <script src="js/motion-apple.js"></script>
 <script src="js/seed.js"></script>
 <script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
+<script src="js/server-bridge.js?v=mobile-audit"></script>
 <script src="js/foto-produk.js"></script>
 <script src="js/img.js"></script>
 <script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
+<script src="js/operations-ui.js?v=stock-menu"></script>
 <script src="js/operations.js"></script>
-<script src="js/mobile-style.js"></script>
-<script src="js/mobile-simple.js"></script>
+<script src="js/mobile-style.js?v=mobile-audit"></script>
+<script src="js/mobile-simple.js?v=stock-menu"></script>
 </body></html>

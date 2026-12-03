@@ -8,9 +8,37 @@
  if(window.visualViewport){const keyboard=()=>{document.body.dataset.keyboardOpen=String(window.innerHeight-window.visualViewport.height>150);};window.visualViewport.addEventListener('resize',keyboard);keyboard();}
  // Put the error next to the form and focus it so it remains visible above the mobile keyboard.
  S.formMessage=(el,message)=>{el.textContent=message;if(message){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'instant'});}};
+ if(document.body.dataset.page==='operasional') {
+  for (const prefix of ['cash', 'return']) {
+    const method = document.getElementById(prefix + '-method');
+    const reference = document.getElementById(prefix + '-ref');
+    if (!method || !reference) continue;
+    const syncReference = () => {
+      const cash = method.value === 'T';
+      reference.closest('label').hidden = cash;
+      reference.disabled = cash;
+    };
+    method.addEventListener('change', syncReference);
+    method.form.addEventListener('reset', () => queueMicrotask(syncReference));
+    syncReference();
+  }
+ }
  if(document.body.dataset.page==='kasir'){
-  const bar=document.createElement('div');bar.className='shift-state';const message=document.createElement('span'),a=document.createElement('a');a.href='tutup.html';a.className='btn sm';a.textContent='Buka / Tutup Kasir';bar.append(message,a);$('page-content')?.prepend(bar);if(!bar.isConnected)note.after(bar);
-  const update=()=>{const active=S.activeShift();message.textContent=active?'Kasir dibuka · Modal awal '+S.rp(active.awal):'Belum buka kasir. Catat modal awal sebelum menerima uang tunai.';};window.addEventListener('srb:update',update);update();
+  const bar = document.createElement('div');
+  bar.className = 'shift-state';
+  const link = document.createElement('a');
+  link.className = 'btn shift-indicator';
+  bar.append(link);
+  $('mobile-step-title').before(bar);
+  const update = () => {
+    const active = Boolean(S.activeShift());
+    link.dataset.active = String(active);
+    link.textContent = active ? 'Kasir aktif' : 'Kasir belum dibuka';
+    link.href = active ? 'tutup.html' : 'tutup.html?dari=kasir';
+    link.setAttribute('aria-label', active ? 'Kasir aktif, buka pengaturan kasir' : 'Kasir belum dibuka, aktifkan kasir');
+  };
+  window.addEventListener('srb:update', update);
+  update();
  }
  if(document.body.dataset.page==='stok'){
   const q=$('f-q'),hb=$('f-hb'),pInput=$('f-p');

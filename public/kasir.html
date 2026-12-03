@@ -14,27 +14,26 @@
 <link rel="stylesheet" href="css/mobile-flow.css">
 <link rel="stylesheet" href="css/ui-refinements.css">
 <link rel="stylesheet" href="css/motion-apple.css">
-<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/ease-of-use.css?v=mobile-dock">
 <link rel="stylesheet" href="css/operations.css">
 <link rel="stylesheet" href="css/mobile-style.css">
 <link rel="stylesheet" href="css/black-theme.css">
 <link rel="stylesheet" href="css/mobile-simple.css">
+<link rel="stylesheet" href="css/themes.css?palette=dock-motion">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/mobile-audit.css?v=shift-switch">
 </head>
 <body data-page="kasir" data-title="Kasir" data-roles="owner,kasir">
 <main id="page-content">
 <section class="mobile-flow-head" aria-label="Tahap transaksi">
-  <div class="flow-heading"><h2 id="mobile-step-title" tabindex="-1">Pilih barang</h2><span id="draft-status" role="status"></span></div>
-  <nav class="flow-steps"><button type="button" data-step="barang">1. Barang</button><button type="button" data-step="keranjang">2. Keranjang</button><button type="button" data-step="bayar">3. Bayar</button></nav>
+  <div class="flow-heading"><h2 id="mobile-step-title" tabindex="-1">Pilih barang</h2></div>
 </section>
-<div id="draft-notice" class="note mb" hidden></div>
-<label class="catalog-mode">Setelah menambah barang
-<select id="add-mode"><option value="cart">Langsung ke keranjang</option><option value="stay">Tetap di daftar barang</option></select></label>
 <p class="stock-explanation">Stok tersedia mengikuti isi keranjang. Stok tercatat berubah setelah transaksi disimpan.</p>
 <div class="pos">
   <section class="card" id="catalog-panel">
     <div class="card-h">
       <div class="toolbar" style="flex:1">
-        <div class="search" data-tip="Ketik kode barang lalu tekan Enter untuk langsung memasukkannya ke keranjang."><span data-ic="search"></span><input id="q" type="search" placeholder="Cari barang / ketik kode + Enter" autocomplete="off"></div>
+        <div class="search" data-tip="Ketik kode barang lalu tekan Enter untuk langsung memasukkannya ke keranjang."><span data-ic="search"></span><input id="q" type="search" placeholder="Cari barang / kode barang" autocomplete="off"></div>
       </div>
     </div>
     <div class="card-b" style="padding-bottom:0"><div class="kbd-hint hover-only">Pintasan: <kbd>/</kbd> cari barang · <kbd>F2</kbd> uang diterima · <kbd>Enter</kbd> bayar</div><div class="category-picker"><div class="chips" id="cat-chips"></div><button type="button" class="btn sm" id="all-categories">Semua kategori</button></div></div>
@@ -56,7 +55,7 @@
           <div class="row"><label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" id="kirim"> Kirim ke alamat (ongkir)</label><b class="num" id="s-ongkir">Rp 0</b></div>
           <div id="kirim-box" class="hide" style="display:flex;flex-direction:column;gap:7px">
             <select id="radius"></select>
-            <div class="sm-t mut hint-line">Pilih radius untuk mengisi ongkir otomatis. Angkanya tetap bisa diubah.</div>
+
             <div class="row"><span class="mut sm-t">Ongkir (Rp)</span><input id="ongkir" type="number" min="0" step="1000" value="0"></div>
             <input id="alamat" placeholder="Alamat pengiriman">
           </div>
@@ -67,7 +66,7 @@
         <div class="row total"><span>TOTAL</span><span class="num" id="s-total">Rp 0</span></div>
       </div>
       <div class="sum cart-pay">
-        <h2 class="payment-heading">Pembayaran</h2><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on">Tunai</button><button type="button" data-m="B">Transfer</button><button type="button" data-m="Q">QRIS</button><button type="button" data-m="BON">BON</button></div>
+        <button type="button" id="pay-back" class="btn payment-back">Kembali ke keranjang</button><h2 class="payment-heading">Pembayaran</h2><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on">Tunai</button><button type="button" data-m="B">Transfer</button><button type="button" data-m="Q">QRIS</button><button type="button" data-m="BON">BON</button></div>
         <details id="customer-options"><summary>Nama pelanggan (opsional)</summary><div id="customer-section"><label class="f"><span id="customer-label">Nama pelanggan (opsional)</span><input id="pelanggan" placeholder="Umum" autocomplete="off" maxlength="120"></label></div></details><div id="pay-detail"></div><p id="payment-help" class="payment-help" role="status" aria-live="polite"></p>
         <div id="desktop-submit-slot"><button class="btn primary lg" id="pay" type="button" disabled>Bayar &amp; Simpan Transaksi</button></div>
       </div>
@@ -76,24 +75,24 @@
 </div>
 <footer class="mobile-checkout-bar" aria-label="Lanjutkan transaksi">
   <div class="checkout-summary"><span id="mobile-count">Belum ada barang</span><b id="mobile-total">Rp 0</b></div>
-  <div class="checkout-actions"><button type="button" class="btn" id="mobile-back">Kembali</button><button type="button" class="btn primary" id="mobile-next">Lihat keranjang</button><div id="mobile-submit-slot"></div></div>
+  <div class="checkout-actions"><button type="button" class="btn" id="mobile-back">Kembali</button><button type="button" class="btn primary" id="mobile-next">Lihat keranjang</button></div>
 </footer>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
+<script src="js/core.js?v=stock-menu"></script>
 <script src="js/ui-refinements.js"></script>
-<script src="js/ease-of-use.js"></script>
+<script src="js/ease-of-use.js?v=profile-settings"></script>
 <script src="js/motion-apple.js"></script>
 <script src="js/seed.js"></script>
 <script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
+<script src="js/server-bridge.js?v=mobile-audit"></script>
 <script src="js/foto-produk.js"></script>
 <script src="js/img.js"></script>
 <script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
+<script src="js/operations-ui.js?v=shift-switch"></script>
 <script src="js/nota.js"></script>
-<script src="js/kasir.js"></script>
-<script src="js/mobile-style.js"></script>
-<script src="js/mobile-simple.js"></script>
+<script src="js/kasir.js?v=stock-menu"></script>
+<script src="js/mobile-style.js?v=mobile-audit"></script>
+<script src="js/mobile-simple.js?v=stock-menu"></script>
 </body>
 </html>

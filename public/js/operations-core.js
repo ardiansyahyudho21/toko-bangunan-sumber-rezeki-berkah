@@ -65,7 +65,7 @@
     const linked=(x,by)=>x.shiftId===undefined||(open.has(x.shiftId)&&open.get(x.shiftId).username===by);
     for(const x of o.tx){if(!linked(x,x.kasir)||(x.lunasInfo&&!linked(x.lunasInfo,x.lunasInfo.by))||(x.metode==='BON'&&x.bon.payments.some(p=>!linked(p,p.by))))return 'Referensi shift pembayaran tidak valid';}
     if((o.cash||[]).some(c=>!linked(c,c.by))||(o.shift||[]).some(s=>!linked(s,s.kasir)))return 'Referensi shift kas tidak valid';
-    for(const a of o.audit||[])if(!validTime(a.t)||!Array.isArray(a.changes)||!a.changes.every(c=>c&&typeof c.jenis==='string'&&typeof c.ref==='string')||typeof a.by!=='string'||(a.by&&!users.has(a.by)))return 'Jejak perubahan rusak';
+    for(const a of o.audit||[])if(!validTime(a.t)||!Array.isArray(a.changes)||!a.changes.every(c=>c&&typeof c.jenis==='string'&&typeof c.ref==='string')||typeof a.by!=='string'||(a.by&&!users.has(a.by)))return 'Riwayat perubahan rusak';
     return null;
   };
   S.activeShift = username => S.db.get().openShifts.find(x=>x.username===(username||(S.session()||{}).username)&&!x.closedAt);

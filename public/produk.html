@@ -14,23 +14,26 @@
 <link rel="stylesheet" href="css/mobile-flow.css">
 <link rel="stylesheet" href="css/ui-refinements.css">
 <link rel="stylesheet" href="css/motion-apple.css">
-<link rel="stylesheet" href="css/ease-of-use.css">
+<link rel="stylesheet" href="css/ease-of-use.css?v=mobile-dock">
 <link rel="stylesheet" href="css/operations.css">
 <link rel="stylesheet" href="css/mobile-style.css">
 <link rel="stylesheet" href="css/black-theme.css">
 <link rel="stylesheet" href="css/mobile-simple.css">
+<link rel="stylesheet" href="css/themes.css?palette=dock-motion">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/mobile-audit.css?v=stock-menu">
 </head>
 <body data-page="produk" data-title="Katalog Barang" data-roles="owner,kasir">
 <main id="page-content">
 <div class="card">
   <div class="card-h">
     <div class="toolbar" style="flex:1">
-      <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Cari nama, merk, ukuran, motif, atau kode…"></div>
+      <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Cari nama atau kode"></div>
       <select id="kat"><option value="">Semua kategori</option></select>
-      <select id="sts"><option value="">Semua status stok</option><option value="menipis">Menipis</option><option value="habis">Habis</option><option value="nonaktif">Nonaktif</option></select>
+      <select id="sts"><option value="">Semua status</option><option value="menipis">Menipis</option><option value="habis">Habis</option><option value="nonaktif">Nonaktif</option></select>
       <button class="btn green" id="xlsx" type="button" data-tip="Mengunduh semua barang sesuai pencarian dan filter di layar"><span data-ic="download" data-s="16"></span> Excel</button>
-      <label class="btn" id="imp-wrap" style="cursor:pointer" data-tip="Tambah banyak barang sekaligus dari file CSV (di Excel: Simpan sebagai CSV). Unduh Template CSV untuk contoh kolom."><input type="file" id="imp-file" accept=".csv,.txt,text/csv" hidden><span data-ic="inbox" data-s="16"></span> Impor CSV</label>
-      <button class="btn" id="imp-tpl" type="button" data-tip="Unduh contoh file CSV yang bisa diisi di Excel">Template CSV</button>
+      <label class="btn" id="imp-wrap" style="cursor:pointer" data-tip="Tambah banyak barang sekaligus dari file CSV (di Excel: Simpan sebagai CSV). Unduh Template Excel untuk contoh kolom."><input type="file" id="imp-file" accept=".csv,.txt,text/csv" hidden><span data-ic="inbox" data-s="16"></span> Import Excel</label>
+      <button class="btn" id="imp-tpl" type="button" data-tip="Unduh contoh file CSV yang bisa diisi di Excel">Template Excel</button>
       <a class="btn" href="foto-produk.html">Kelola Foto</a>
       <button class="btn primary" id="add" type="button"><span data-ic="plus" data-s="16"></span> Tambah Barang</button>
     </div>
@@ -40,21 +43,21 @@
 </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
+<script src="js/core.js?v=stock-menu"></script>
 <script src="js/ui-refinements.js"></script>
-<script src="js/ease-of-use.js"></script>
+<script src="js/ease-of-use.js?v=profile-settings"></script>
 <script src="js/motion-apple.js"></script>
 <script src="js/seed.js"></script>
 <script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
+<script src="js/server-bridge.js?v=mobile-audit"></script>
 <script src="js/foto-produk.js"></script>
 <script src="js/img.js"></script>
 <script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
+<script src="js/operations-ui.js?v=stock-menu"></script>
 <script src="js/xlsx.js"></script>
 <script src="js/export.js"></script>
 <script src="js/produk.js"></script>
-<script src="js/mobile-style.js"></script>
-<script src="js/mobile-simple.js"></script>
+<script src="js/mobile-style.js?v=mobile-audit"></script>
+<script src="js/mobile-simple.js?v=stock-menu"></script>
 </body>
 </html>

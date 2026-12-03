@@ -100,6 +100,28 @@
     $('sec-mutasi').classList.toggle('hide', b.dataset.v !== 'mutasi'); $('sec-rekap').classList.toggle('hide', b.dataset.v !== 'rekap');
   });
 
+  const stockMenu = $('stock-menu');
+  stockMenu.addEventListener('click', event => {
+    const button = event.target.closest('[data-stock-view]');
+    if (!button) return;
+    const view = button.dataset.stockView;
+    stockMenu.hidden = true;
+    $('stock-content').hidden = false;
+    $('stock-in').hidden = view !== 'in';
+    $('stock-history').hidden = view === 'in';
+    if (view !== 'in') {
+      document.querySelector('#view-tabs [data-v="mutasi"]').click();
+      document.querySelector(view === 'out' ? '#tabs [data-j="keluar"]' : '#tabs [data-j=""]').click();
+    }
+    $('stock-back').focus({ preventScroll: true });
+  });
+  $('stock-back').addEventListener('click', () => {
+    $('stock-content').hidden = true;
+    stockMenu.hidden = false;
+    stockMenu.querySelector('button').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
+
   /* ---------- Rekap stok masuk vs terjual ---------- */
   let rpage = 0; const RP = 20; let rekapCache = [];
   ['rq', 'rr'].forEach(id => $(id).addEventListener('input', () => { rpage = 0; renderR(); }));

@@ -692,7 +692,7 @@ window.SRB.PHOTO_CATALOG = [
     "file": "grn-004-granit-60x60-indogress-marmer-statuario.jpg",
     "signature": "grn-004|granit 60x60 indogress marmer statuario|granit|indogress|granit tile|60x60 cm|marmer statuario|dus",
     "status": "referensi",
-    "note": "Foto referensi dari Granite Tile Indogress Titanio Statuario - Glazed Polished - 60x60 Bayar Tempo & Pengiriman Cepat ✅. Seri, ukuran, warna atau kemasan belum seluruhnya terverifikasi; cocokkan dengan stok fisik.",
+    "note": "Foto referensi dari Granite Tile Indogress Titanio Statuario - Glazed Polished - 60x60 Bayar Tempo & Pengiriman Cepat. Seri, ukuran, warna atau kemasan belum seluruhnya terverifikasi; cocokkan dengan stok fisik.",
     "source": "https://juraganmaterial.id/produk/granite-tile-indogress-titanio-statuario-glazed-polished-60x60-v7ax",
     "imageSource": "https://img.juraganmaterial.id/unsafe/fit-in/350x350/filters:format(webp):quality(80)/https://juraganmaterial.id/static/product/additional-0-granitIndogress60x60TitanioStatuarioGlazedPolished-6095.jpg",
     "checked": "2026-10-23"
