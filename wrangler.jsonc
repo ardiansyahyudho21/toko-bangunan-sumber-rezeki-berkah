@@ -21,5 +21,15 @@
       "database_id": "a62f28f8-c7df-4585-ad62-7c19b8ccec4d",
       "migrations_dir": "drizzle"
     }
+  ],
+  "routes": [
+    {
+      "pattern": "tokobangunansrb.my.id",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.tokobangunansrb.my.id",
+      "custom_domain": true
+    }
   ]
 }
