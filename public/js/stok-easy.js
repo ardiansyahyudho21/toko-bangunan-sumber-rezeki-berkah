@@ -160,7 +160,11 @@
     menu.hidden = true; content.hidden = false; $('stock-in').hidden = true; $('stock-history').hidden = true; ret.hidden = true;
     $('rk-body').hidden = true; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.remove('on')); scrollTo(0, 0);
   }, true);
-  $('stock-back').addEventListener('click', () => { rk.hidden = true; });
+  // Di dalam rekap: Kembali dulu ke pilihan rekap, baru ke menu utama
+  $('stock-back').addEventListener('click', e => {
+    if (!rk.hidden && !$('rk-body').hidden) { e.stopImmediatePropagation(); e.preventDefault(); $('rk-body').hidden = true; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.remove('on')); scrollTo(0, 0); return; }
+    rk.hidden = true;
+  }, true);
   window.addEventListener('srb:update', () => { if (!rk.hidden && rkMode) renderRk(); });
 
   // Sell In: alur jelas. 1) catat barang datang  2) langsung terlihat di "Baru dicatat"  3) semua riwayat di bawah

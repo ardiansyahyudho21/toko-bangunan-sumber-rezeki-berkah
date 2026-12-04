@@ -458,7 +458,8 @@
 
   /* Nota Transfer/QRIS yang belum dikonfirmasi berstatus lunas=false: stok sudah berkurang, tetapi belum dihitung di omzet/laporan. */
   SRB.counted = x => !x.batal && (x.metode === 'BON' || x.lunas !== false);
-  SRB.confirmPayment = (no, ref) => {
+  SRB.confirmPayment = (no, ref, bukti) => {
+    if (bukti != null && bukti !== '' && (typeof bukti !== 'string' || bukti.length > 220000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bukti))) throw new Error('Foto bukti terlalu besar atau bukan gambar');
     const tx = SRB.db.get().tx.find(x => x.no === no);
     if (!tx) throw new Error('Nota tidak ditemukan');
     if (tx.batal) throw new Error('Nota sudah dibatalkan');
@@ -466,7 +467,7 @@
     if (tx.lunas !== false) throw new Error('Nota ini sudah lunas');
     if (String(ref || '').trim().length < 4) throw new Error('Referensi pembayaran wajib diisi (min. 4 karakter)');
     const s = SRB.session() || {};
-    tx.lunas = true; tx.bayar = tx.total; tx.ref = String(ref).trim(); tx.lunasInfo = { t: Date.now(), by: s.username || '' };
+    tx.lunas = true; tx.bayar = tx.total; tx.ref = String(ref).trim(); tx.lunasInfo = { t: Date.now(), by: s.username || '' }; if (bukti) tx.bukti = bukti;
     const active = SRB.db.get().openShifts.find(a => a.username === s.username && !a.closedAt);
     if (active) tx.lunasInfo.shiftId = active.id;
     SRB.db.save(); return tx;

@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="css/themes.css?palette=dock-motion">
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/mobile-audit.css?v=stok-kembali">
-<link rel="stylesheet" href="css/tbsrb-ui.css?v=56">
+<link rel="stylesheet" href="css/tbsrb-ui.css?v=58">
 </head>
 <body data-page="bon" data-title="BON / Piutang" data-roles="owner,kasir"><main id="page-content">
 <details class="note bon-help" style="margin-bottom:12px"><summary>Ketentuan pembayaran BON</summary><p>Maksimal <b>4 pembayaran per nota</b>, termasuk pembayaran awal. Jatuh tempo <b>satu bulan kalender</b> sejak transaksi. Pembayaran ke-4 wajib lunas. Pembayaran terlambat tetap bisa diterima dengan catatan.</p></details>
 <div class="card"><div class="card-h"><div class="toolbar"><input type="search" id="bon-q" placeholder="Cari nota, pelanggan, nomor HP" aria-label="Cari BON"><select id="bon-filter" aria-label="Status BON"><option value="open">Belum lunas</option><option value="late">Terlambat</option><option value="paid">Lunas</option><option value="all">Semua</option></select><details class="mobile-tools"><summary>Lainnya</summary><div class="record-options"><button class="btn" id="bon-csv">Unduh daftar BON (CSV)</button><button class="btn" id="bon-config">Atur rangkap nota</button></div></details></div></div><div class="card-b" id="bon-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="bon-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Nota / Pelanggan</th><th>Jatuh tempo</th><th>Total</th><th>Sudah dibayar</th><th>Sisa BON</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead><tbody id="bon-rows"></tbody></table></div><div class="card-b sm-t mut">Ringkasan mengikuti filter. Nominal uang diterima dan sisa piutang terpisah dari nilai penjualan. Riwayat BON tersimpan bersama cadangan data toko.</div></div>
 </main><script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js?v=icons"></script>
+<script src="js/core.js?v=bukti"></script>
 <script src="js/ui-refinements.js"></script>
 <script src="js/ease-of-use.js?v=barang-stok"></script>
 <script src="js/motion-apple.js"></script><script src="js/seed.js"></script>
@@ -26,4 +26,4 @@
 <script src="js/img.js"></script><script src="js/boot.js"></script>
 <script src="js/operations-ui.js?v=no-backup-note"></script><script src="js/nota.js"></script><script src="js/bon.js?v=kwitansi"></script><script src="js/mobile-style.js?v=mobile-audit"></script>
 <script src="js/mobile-simple.js?v=barang-stok"></script>
-<script src="js/btn-icons.js?v=2"></script></body></html>
+<script src="js/btn-icons.js?v=3"></script></body></html>
