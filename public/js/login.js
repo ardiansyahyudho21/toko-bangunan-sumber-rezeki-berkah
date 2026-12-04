@@ -24,12 +24,15 @@
     toggle.textContent = visible ? 'Sembunyikan password' : 'Lihat password';
     toggle.setAttribute('aria-pressed', String(visible));
   });
+  let as='kasir';const card=document.querySelector('.lg-card');
+  document.querySelectorAll('.lg-role-b').forEach(b=>b.addEventListener('click',()=>{as=b.dataset.as;document.querySelectorAll('.lg-role-b').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(on));});const w=as==='owner'?'owner':'kasir';document.getElementById('lg-u-l').textContent='Username '+w;document.getElementById('lg-p-l').textContent='Password '+w;button.textContent='Masuk';err.classList.add('hide');card.dataset.step='isi';document.getElementById('lg-who').textContent=as==='owner'?'Masuk sebagai Owner':'Masuk sebagai Kasir';form.elements.username.focus();}));
+  document.getElementById('lg-back').addEventListener('click',()=>{card.dataset.step='pilih';err.classList.add('hide');form.elements.password.value='';});
   const form=document.getElementById('login-form'),err=document.getElementById('err'),button=form.querySelector('[type=submit]');
   const error=message=>{err.textContent=message;err.classList.remove('hide');};
   try{const r=await fetch('/api/bootstrap',{cache:'no-store'});if(r.ok){const b=await r.json();location.replace(b.session.role==='owner'?'/index.html':'/kasir.html');return;}}catch{error('Server belum terhubung. Periksa koneksi Anda.');}
   form.addEventListener('submit',async event=>{
     event.preventDefault();button.disabled=true;button.textContent='Memeriksa…';err.classList.add('hide');
-    try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);form.elements.password.value='';location.replace('/');}
-    catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');button.disabled=false;button.textContent='Masuk →';}
+    try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value,as})});const body=await r.json();if(!r.ok)throw Error(body.error);form.elements.password.value='';location.replace('/');}
+    catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');button.disabled=false;button.textContent='Masuk';}
   });
 })();

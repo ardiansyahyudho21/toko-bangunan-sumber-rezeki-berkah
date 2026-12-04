@@ -24,7 +24,7 @@
   if (form && type) {
     const KEPERLUAN = {
       out: ['Bayar listrik', 'Beli bensin / solar', 'Makan & minum karyawan'],
-      in: ['Tambah uang di laci', 'Pengembalian retur']
+      in: ['Tambah uang kembalian ke laci', 'Modal tambahan dari pemilik', 'Pembayaran di luar nota']
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];
     const wrap = el('div', 'easy-cash full');
@@ -45,9 +45,9 @@
     function hintM() {
       const out = type.value !== 'in', m = method.value, ref = $('cash-ref');
       const H = {
-        T: out ? 'Uang diambil dari laci kasir. Kolom bukti tidak perlu diisi.' : 'Uang dimasukkan ke laci kasir. Kolom bukti tidak perlu diisi.',
-        B: out ? 'Toko mentransfer dari rekening. Isi bukti di bawah supaya bisa dicocokkan dengan mutasi bank.' : 'Uang masuk lewat transfer ke rekening toko. Isi bukti di bawah supaya bisa dicocokkan dengan mutasi bank.',
-        Q: out ? 'Toko membayar dengan scan QRIS. Isi bukti di bawah dari struk QRIS.' : 'Uang masuk lewat QRIS toko. Isi bukti di bawah dari notifikasi QRIS.'
+        T: out ? 'Uang diambil dari laci kasir yang sedang buka. Saat Tutup Kasir, uang tunai seharusnya ikut berkurang.' : 'Uang dimasukkan ke laci kasir yang sedang buka. Otomatis tercatat di Buka / Tutup Kasir sebagai "Kas masuk tunai", jadi uang tunai seharusnya di laci ikut bertambah.',
+        B: out ? 'Toko mentransfer dari rekening. Tidak mengubah uang di laci. Isi bukti di bawah.' : 'Uang masuk ke rekening toko, tidak masuk laci kasir. Isi bukti di bawah supaya bisa dicocokkan dengan mutasi bank.',
+        Q: out ? 'Toko membayar dengan scan QRIS. Tidak mengubah uang di laci. Isi bukti di bawah.' : 'Uang masuk lewat QRIS toko, tidak masuk laci kasir. Isi bukti di bawah dari notifikasi QRIS.'
       };
       mHint.textContent = H[m] || '';
       ref.closest('label').firstChild.textContent = m === 'B' ? 'Bukti transfer (wajib) ' : 'Bukti QRIS (wajib) ';
@@ -61,7 +61,7 @@
       if (!list.length) { $('cash-step2-q').textContent = 'Uang dari mana? Ketik sendiri'; return; }
       needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: type.value === 'in' ? 'Ketik sendiri' : 'Lainnya (ketik sendiri)' }]), it => {
         if (it.value === '__lain') { setVal(note, ''); note.placeholder = type.value === 'in' ? 'Tulis asal uangnya, misalnya: modal dari pemilik' : 'Tulis keperluannya, misalnya: beli sapu'; note.focus(); }
-        else setVal(note, it.value);
+        else { setVal(note, it.value); if (/laci/i.test(it.value)) { setVal(method, 'T'); mark(methodBox, 'T'); hintM(); } }
       }));
       $('cash-step2-q').textContent = type.value === 'in' ? 'Uang dari mana?' : 'Untuk keperluan apa?';
     }
@@ -69,7 +69,10 @@
     labelOf(type).hidden = true; labelOf(method).hidden = true;
     labelOf(amount).firstChild.textContent = 'Nominal (Rp) ';
     labelOf(note).firstChild.textContent = 'Keterangan (otomatis terisi, boleh ditambah) ';
-    wrap.append(panel(1, 'Pilih jenisnya', typeBox),
+    const shiftNote = el('p', 'choice-hint cash-shift');
+    const shiftTick = () => { const a = S.activeShift(S.session().username); shiftNote.innerHTML = a ? S.icon('check', 14) + ' Kasir sedang buka sejak ' + S.esc(S.fmtDT(a.openedAt)) + '. Uang tunai yang dicatat di sini masuk ke laci kasir ini.' : S.icon('alert', 14) + ' Kasir belum dibuka. <a href="tutup.html">Buka kasir dulu</a> sebelum mencatat uang.'; shiftNote.classList.toggle('off', !a); };
+    shiftTick(); window.addEventListener('srb:update', shiftTick);
+    wrap.append(panel(1, 'Pilih jenisnya', shiftNote, typeBox),
       panel(2, '<span id="cash-step2-q">Untuk keperluan apa?</span>', needWrap, labelOf(note)),
       panel(3, 'Berapa rupiah? Ketuk atau ketik sendiri', nomBox, labelOf(amount)),
       panel(4, 'Dibayar / diterima pakai apa?', methodBox, mHint, labelOf($('cash-ref'))));
@@ -150,9 +153,8 @@
     const ic = d => '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></span>';
     const CARDS = [
       { h: 'kas', t: 'Uang masuk / keluar', d: 'Catat uang toko di luar penjualan: bayar listrik, beli bensin, tambah uang ke laci.', i: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>' },
-      { h: 'retur', t: 'Retur barang', d: 'Pelanggan mengembalikan barang dari nota yang sudah dibayar.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', owner: 1 },
+      { h: 'retur', t: 'Retur penjualan', d: 'Pelanggan mengembalikan barang dari nota yang sudah dibayar.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', owner: 1 },
       { h: 'jejak', t: 'Riwayat perubahan', d: 'Lihat siapa mengubah apa dan kapan di aplikasi.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', owner: 1 }
-      ,{ href: 'tutup.html', t: 'Buka / Tutup Kasir', d: 'Isi modal laci sebelum jualan, hitung uang laci setelah selesai.', i: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>', id: 'oc-kasir' }
     ].filter(c => !c.owner || owner);
     const wrapC = el('section', 'card ops-choice');
     wrapC.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mencatat apa?</p><div class="kasir-cards">' +
@@ -164,11 +166,9 @@
     const today = () => {
       const from = S.startOfDay(Date.now()), cash = S.db.get().cash.filter(c => owner || c.by === me);
       const td = cash.filter(c => c.t >= from), sum = t => td.filter(c => c.type === t).reduce((a, c) => a + c.amount, 0);
-      const a = S.activeShift(me);
-      $('oc-kasir').textContent = a ? 'Kasir sedang buka sejak ' + S.fmtDT(a.openedAt).split(' ').pop() : 'Kasir belum dibuka';
       const tile = (l, v, sub, cls) => '<div class="ops-stat ' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
       const nIn = td.filter(c => c.type === 'in').length, nOut = td.filter(c => c.type === 'out').length, nRf = td.filter(c => c.type === 'refund').length;
-      $('oc-stats').innerHTML = tile('Uang masuk', S.rp(sum('in')), nIn + ' catatan', 'in') + tile('Uang keluar', S.rp(sum('out')), nOut + ' catatan', 'out') + tile('Dana retur', S.rp(sum('refund')), nRf + ' retur', 'rf') + tile('Status kasir', a ? 'Buka' : 'Tutup', a ? 'Modal ' + S.rp(a.awal) : 'Buka dulu sebelum jualan', a ? 'on' : '');
+      $('oc-stats').innerHTML = tile('Uang masuk', S.rp(sum('in')), nIn + ' catatan', 'in') + tile('Uang keluar', S.rp(sum('out')), nOut + ' catatan', 'out') + tile('Dana retur', S.rp(sum('refund')), nRf + ' retur', 'rf') + tile('Selisih hari ini', S.rp(sum('in') - sum('out') - sum('refund')), 'Masuk − keluar − retur', 'on');
       const lab = { in: 'Uang masuk', out: 'Uang keluar', refund: 'Dana retur' };
       const rec = cash.slice(-6).reverse();
       $('oc-recent').innerHTML = rec.length ? rec.map(c => '<div class="ops-rec ' + c.type + '"><div><b>' + S.esc(c.note || lab[c.type] || c.type) + '</b><small>' + (lab[c.type] || c.type) + ' · ' + S.metodeLabel(c.method) + ' · ' + S.fmtDT(c.t) + (owner ? ' · ' + S.esc(c.by) : '') + '</small></div><b class="amt">' + (c.type === 'in' ? '+' : '−') + S.rp(c.amount) + '</b></div>').join('') : '<p class="empty">Belum ada catatan uang.</p>';

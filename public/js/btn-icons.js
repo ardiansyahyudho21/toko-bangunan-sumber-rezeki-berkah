@@ -3,7 +3,7 @@
 (function (S) {
   'use strict';
   if (!S || !S.icon) return;
-  const back = '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  const back = '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
   const RULES = [
     [/kembali|^←/i, 'back'],
     [/whatsapp/i, 'wa'],
@@ -44,7 +44,7 @@
     if (b.matches(SKIP) || b.querySelector('svg, img')) return;
     const txt = b.textContent.trim(); if (!txt || txt.length < 3 || /^[‹›«»<>+\-−]$/.test(txt)) return;
     const r = RULES.find(([re]) => re.test(txt)); if (!r) return;
-    if (r[1] === 'back') { b.innerHTML = back + S.esc(txt.replace(/^←\s*/, '')); return; }
+    if (r[1] === 'back') { if (b.closest('.modal-f')) { b.insertAdjacentHTML('afterbegin', back); return; } const lbl = txt.replace(/^←\s*/, ''); b.innerHTML = back; b.classList.add('back-ic'); b.setAttribute('aria-label', lbl); b.title = lbl; return; }
     if (r[1] === 'undo') { b.insertAdjacentHTML('afterbegin', '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'); return; }
     if (r[1] === 'more') { b.insertAdjacentHTML('afterbegin', '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'); return; }
     if (r[1] === 'wa') { b.insertAdjacentHTML('afterbegin', '<img src="assets/whatsapp.png" alt="" width="20" height="20" class="wa-ic">'); return; }

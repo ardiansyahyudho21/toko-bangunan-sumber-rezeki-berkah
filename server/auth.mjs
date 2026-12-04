@@ -94,6 +94,8 @@ export async function handleAuth(request,env,initialize){
       let access=await readAccess(env.DB,'local:'+username);
       if(valid&&username==='admin'&&!access&&!await readStore(env.DB)){await initialize(localIdentity('admin'));access=await readAccess(env.DB,'local:'+username);}
       if(!valid||!access)fail(401,'Username atau password tidak sesuai, atau akun tidak aktif.');
+      const role=access.member.role||access.user.role;
+      if(['owner','kasir'].includes(body.as)&&body.as!==role)fail(403,body.as==='owner'?'Akun ini bukan akun owner. Pilih "Masuk sebagai Kasir".':'Akun ini akun owner. Pilih "Masuk sebagai Owner".');
       return authJson({ok:true},200,{'Set-Cookie':await newSession(env,username,credential.epoch)});
     }
     if(path==='/api/auth/password'){

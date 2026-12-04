@@ -23,7 +23,7 @@
     let requestId;if(!credentialOperation)try{requestId=sessionStorage.getItem(key);}catch{}
     requestId=requestId||crypto.randomUUID();if(!credentialOperation)try{sessionStorage.setItem(key,requestId);}catch{}
     busy=true;
-    try{const r=request('/api/operation',{operation,args,revision,requestId});try{sessionStorage.removeItem(key);}catch{}notify();return r.result;}
+    try{const r=request('/api/operation',{operation,args,revision,requestId});try{sessionStorage.removeItem(key);}catch{}S.saveCount=(S.saveCount||0)+1;notify();return r.result;}
     catch(e){if(data)notify();throw e;}finally{busy=false;}
   }
   S.serverMode=true;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
