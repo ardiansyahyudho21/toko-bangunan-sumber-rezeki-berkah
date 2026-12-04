@@ -988,7 +988,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     { k: 'index', href: 'index.html', ic: 'grid', t: 'Ringkasan', roles: ['owner'] },
     { k: 'kasir', href: 'kasir.html', ic: 'cart', t: 'Kasir', roles: ['owner', 'kasir'] },
     { k: 'bon', href: 'bon.html', ic: 'user', t: 'BON / Piutang', roles: ['owner', 'kasir'] },
-    { k: 'operasional', href: 'operasional.html', ic: 'wallet', t: 'Kas & Retur', roles: ['owner', 'kasir'] },
+    { k: 'operasional', href: 'operasional.html', ic: 'wallet', t: 'Uang Toko & Retur', roles: ['owner', 'kasir'] },
     { k: 'tutup', href: 'tutup.html', ic: 'power', t: 'Buka / Tutup Kasir', roles: ['owner', 'kasir'] },
     { k: 'riwayat', href: 'riwayat.html', ic: 'file', t: 'Riwayat Nota', roles: ['owner', 'kasir'] },
     { k: 'produk', href: 'produk.html', ic: 'box', t: 'Katalog Barang', roles: ['owner', 'kasir'] },
@@ -1008,7 +1008,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     const shell = d.createElement('div'); shell.className = 'shell';
     shell.innerHTML =
       '<aside class="sidebar" id="sidebar"><div class="brand"><div class="logo" id="sb-pin" role="button" tabindex="0" aria-pressed="false" aria-label="Sematkan bilah sisi" title="Sematkan bilah sisi"><img src="assets/logo-srb.png" alt="Logo TB SRB"></div><div class="brand-t"><strong>' + SRB.esc(st.toko.nama) + '</strong><span>' + SRB.esc(st.toko.subjudul) + '</span></div></div>' +
-      '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '<small class="warehouse-city">Kota Cirebon</small></span></div></div>' +
+      '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '<small class="warehouse-city" title="' + SRB.esc(st.toko.alamat || '') + '">' + SRB.esc(st.toko.alamat || 'Alamat gudang belum diisi') + '</small></span></div></div>' +
       '<nav>' + NAV.filter(n => n.roles.includes(s.role)).map(n => '<a href="' + n.href + '" class="' + (n.k === page ? 'active' : '') + '" aria-label="' + n.t + '">' + SRB.icon(n.ic, 19) + '<span>' + n.t + '</span></a>').join('') + '</nav>' +
       '<div class="side-foot"><span class="dot"></span> Data tersimpan otomatis<small>Login: ' + SRB.esc(s.nama) + '</small></div></aside>' +
       '<div class="main"><header class="topbar"><button class="icon-btn only-mobile" id="menu-btn" aria-label="Menu">' + SRB.icon('menu', 22) + '</button><h1>' + SRB.esc(body.dataset.title || '') + '</h1><div class="grow"></div>' +

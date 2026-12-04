@@ -515,3 +515,29 @@ html[data-theme] body .content{max-width:none!important;width:100%}
 /* Tombol tab (Laporan, Stok) mengikuti sistem tombol: sudut 10 px, tebal 600, tinggi 34 px */
 html[data-theme] body .tabs button,html[data-theme] body .ops-tabs a{border-radius:10px!important;font-weight:600!important;min-height:34px}
 html[data-theme] body .tabs button.on,html[data-theme] body .ops-tabs a.on{font-weight:600!important}
+
+/* Kasir: judul "Nama pelanggan (opsional)" cukup sekali (di ringkasan lipatan). Label di dalam hanya tampil saat BON (wajib). */
+body:not([data-payment-method=BON]) #customer-label{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+
+/* Penambah jumlah (− 1 +): satu bingkai untuk seluruh grup, tombol dan angka sama tinggi & simetris.
+   Selektor dibuat sekuat aturan input umum agar angka tidak mendapat kotak sendiri. */
+html[data-theme] body .step{display:inline-grid!important;grid-template-columns:40px 52px 40px;align-items:stretch;height:40px;padding:0!important;gap:0!important;border:1px solid var(--line,#e6e9f0)!important;border-radius:12px!important;background:#fff!important;overflow:hidden}
+html[data-theme] body .step button{width:40px!important;height:100%!important;min-width:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;display:grid;place-items:center;padding:0!important;margin:0!important}
+html[data-theme] body .step button:hover{background:var(--blue-l,#eef3ff)!important}
+html[data-theme] body .step input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){width:52px!important;height:100%!important;min-height:0!important;border:0!important;border-left:1px solid var(--line,#e6e9f0)!important;border-right:1px solid var(--line,#e6e9f0)!important;border-radius:0!important;background:transparent!important;padding:0!important;margin:0!important;text-align:center;font-weight:700;font-size:15px;box-shadow:none!important;-moz-appearance:textfield}
+html[data-theme] body .step input::-webkit-outer-spin-button,html[data-theme] body .step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media (pointer:coarse){html[data-theme] body .step{grid-template-columns:44px 56px 44px;height:44px}html[data-theme] body .step button{width:44px!important}html[data-theme] body .step input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){width:56px!important}}
+/* Baris keranjang: info stok tidak lagi terpotong di samping penambah jumlah; penambah & subtotal di baris sendiri. */
+html[data-theme] body .cart-items .ci{grid-template-columns:minmax(0,1fr)!important}
+html[data-theme] body .cart-items .ci>*{grid-column:1/-1!important;min-width:0}
+html[data-theme] body .cart-items .ci>div:last-child{margin-top:6px}
+
+/* Lokasi Gudang: alamat lengkap boleh dua baris; mode ringkas (rail) = kotak ikon persegi, ikon tepat di tengah. */
+html[data-theme] body .sidebar .loc .warehouse-city{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35;margin-top:2px}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc{width:48px!important;height:48px!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc label,html.sb-rail[data-theme] body .sidebar:not(.peek) .loc span{display:none!important}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc>div{display:grid!important;place-items:center!important;width:100%;height:100%;padding:0!important;margin:0!important;gap:0!important}
+/* Stok: pilihan periode sama tinggi dengan tombol Excel di sebelahnya. */
+html[data-theme] body #mr,html[data-theme] body #mxlsx{height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important}
+html[data-theme] body #mxlsx{display:inline-flex;align-items:center}
+.ops-intro{line-height:1.7}

@@ -12,7 +12,7 @@
     const rows = build();
     if (!rows.length) { SRB.toast('Semua stok masih aman, tidak ada yang perlu dibeli', 'ok'); return; }
     const body = document.createElement('div');
-    body.innerHTML = '<div class="sm-t mut" style="margin-bottom:8px">' + rows.length + ' barang di bawah stok minimum. Jumlah beli sudah disarankan (isi sampai 2× stok minimum atau sebanyak terjual 30 hari terakhir, mana yang lebih besar) dan bisa Anda ubah; isi 0 untuk melewatkan.</div>' +
+    body.innerHTML = '<div class="sm-t mut" style="margin-bottom:8px">' + rows.length + ' barang di bawah stok minimum. <b>Kirim lewat WhatsApp</b> membuka WhatsApp berisi daftar barang dan jumlah belinya, tinggal pilih kontak supplier lalu kirim. Jumlah beli sudah disarankan (isi sampai 2× stok minimum atau sebanyak terjual 30 hari terakhir, mana yang lebih besar) dan bisa Anda ubah; isi 0 untuk melewatkan.</div>' +
       '<div class="tbl-wrap"><table><thead><tr><th>Barang</th><th class="r">Stok</th><th class="r">Min.</th><th class="r">Terjual 30 hr</th><th class="r">Beli</th></tr></thead><tbody>' +
       rows.map((r, i) => '<tr><td><b>' + SRB.esc(r.p.nama) + '</b><div class="sm-t mut">' + SRB.esc(r.p.sku) + (r.p.rak ? ' · ' + SRB.esc(r.p.rak) : '') + '</div></td><td class="r num">' + SRB.num(r.p.stok) + '</td><td class="r num">' + SRB.num(r.p.min) + '</td><td class="r num">' + SRB.num(r.s30) + '</td><td class="r nowrap"><input type="number" min="0" step="1" value="' + r.qty + '" data-i="' + i + '" style="width:80px;text-align:right;padding:6px 8px"> <span class="sm-t mut">' + SRB.esc(r.p.satuan) + '</span></td></tr>').join('') + '</tbody></table></div>';
     const pick = () => rows.map((r, i) => ({ r, qty: toNum(body.querySelector('input[data-i="' + i + '"]').value) })).filter(x => x.qty > 0);
@@ -29,9 +29,11 @@
         w.document.write('<!doctype html><meta charset="utf-8"><title>Daftar belanja</title><style>body{font:14px Arial,sans-serif;padding:24px;color:#111}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:14px}td,th{border:1px solid #888;padding:6px 9px;text-align:left}th{background:#eee}.r{text-align:right}</style><h2>Daftar Belanja · ' + SRB.esc(toko) + '</h2><div>' + SRB.esc(tgl) + '</div><table><thead><tr><th>No</th><th>Barang</th><th>Kode</th><th class="r">Stok</th><th class="r">Beli</th></tr></thead><tbody>' + l.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + SRB.esc(x.r.p.nama) + '</td><td>' + SRB.esc(x.r.p.sku) + '</td><td class="r">' + SRB.num(x.r.p.stok) + '</td><td class="r"><b>' + SRB.num(x.qty) + ' ' + SRB.esc(x.r.p.satuan) + '</b></td></tr>').join('') + '</tbody></table>');
         w.document.close(); w.focus(); setTimeout(() => w.print(), 250); return false;
       } },
-      { label: 'Salin untuk WhatsApp', cls: 'primary', close: false, onClick() {
+      { label: 'Kirim lewat WhatsApp', cls: 'primary', close: false, onClick() {
         const l = pick(); if (!need(l)) return false; const t = text();
-        const done = () => SRB.toast('Daftar belanja disalin. Tempel di WhatsApp.', 'ok');
+        // Buka WhatsApp dengan teks daftar belanja sudah terisi; pengguna tinggal memilih kontak supplier lalu Kirim.
+        window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+        const done = () => SRB.toast('WhatsApp dibuka. Pilih kontak supplier lalu tekan Kirim. Teks juga sudah tersalin bila perlu ditempel manual.', 'ok');
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => SRB.toast('Gagal menyalin', 'err'));
         else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { SRB.toast('Gagal menyalin', 'err'); } ta.remove(); }
         return false;

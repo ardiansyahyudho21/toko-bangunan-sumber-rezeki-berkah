@@ -1,6 +1,6 @@
 (()=>{'use strict';if(!window.SRB?.ok)return;
 const page=document.body.dataset.page,media=matchMedia('(max-width:600px)');let dispose=()=>{};
-const names={index:'Beranda',produk:'Barang',stok:'Stok',bon:'Piutang pelanggan',riwayat:'Riwayat penjualan',operasional:'Kas & Retur',tutup:'Buka / Tutup Kasir',laporan:'Laporan penjualan',pengaturan:'Pengaturan toko',kasir:'Kasir penjualan'};
+const names={index:'Beranda',produk:'Barang',stok:'Stok',bon:'Piutang pelanggan',riwayat:'Riwayat penjualan',operasional:'Uang Toko & Retur',tutup:'Buka / Tutup Kasir',laporan:'Laporan penjualan',pengaturan:'Pengaturan toko',kasir:'Kasir penjualan'};
 function mount(){dispose();if(!media.matches)return;const undo=[],added=[],watchers=[];const place=(node,parent)=>{if(!node)return;const marker=document.createComment('posisi elemen');node.before(marker);parent.append(node);undo.push(()=>marker.replaceWith(node));};
 const add=(tag,cls,parent)=>{const el=document.createElement(tag);el.className=cls;parent.append(el);added.push(el);return el;};
 const label=document.querySelector('.mobile-brand span');const oldTitle=label?.textContent;if(label)label.textContent=names[page]||oldTitle;
