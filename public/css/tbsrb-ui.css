@@ -865,3 +865,17 @@ html[data-theme] body #chart rect.bar{fill:#66B2FF!important}
 html[data-theme] body #chart rect.bar.cur{fill:#007FFF!important}
 @media (min-width:1100px){html[data-theme] body .dash-kpi .l{white-space:normal!important;overflow:visible!important;line-height:1.35}html[data-theme] body .dash-kpi .io,html[data-theme] body .dash-kpi .io *{white-space:normal!important;overflow:visible!important}html[data-theme] body .dash-kpi>.card{overflow:hidden}}
 @media (min-width:1100px) and (max-width:1599px){html[data-theme] body .dash-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media (min-width:1100px){html[data-theme] body .dash-kpi .v{font-size:22px!important;white-space:nowrap}}
+/* Penanda Kasir aktif: sakelar dan tulisan diberi jarak, ukuran rapi */
+html[data-theme] body .shift-state a.shift-indicator{display:inline-flex!important;align-items:center;gap:10px!important;min-height:40px;padding:0 16px 0 12px!important;border-radius:999px!important;border:1px solid transparent;font-size:14px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap}
+html[data-theme] body .shift-indicator::before{width:30px;height:18px;border-radius:999px;background:radial-gradient(circle at 9px center,#fff 6px,transparent 6.5px),currentColor}
+html[data-theme] body .shift-indicator[data-active="true"]::before{background:radial-gradient(circle at 21px center,#fff 6px,transparent 6.5px),currentColor}
+html[data-theme] body .shift-state a.shift-indicator[data-active="true"]{background:#E6F3FF!important;color:#007FFF!important;border-color:#CFE5FF!important}
+html[data-theme] body .shift-state a.shift-indicator[data-active="false"]{background:#fff1f0!important;color:#b91c1c!important;border-color:#fecaca!important}
+/* Tombol aksi di kartu (BON, nota): sama besar, tulisan satu baris */
+html[data-theme] body .record-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+html[data-theme] body .record-actions .btn{min-height:44px;padding:0 10px!important;font-size:13.5px!important;white-space:nowrap;justify-content:center}
+html[data-theme] body .record-actions .btn .ic{flex:none}
+html[data-theme] body .record-head{align-items:center!important}
+@media (max-width:420px){html[data-theme] body .record-actions{grid-template-columns:1fr 1fr}html[data-theme] body .record-actions .btn{font-size:13px!important;padding:0 6px!important;gap:6px}html[data-theme] body .record-actions .btn .ic{width:15px;height:15px}}
+html[data-theme] body #server-status{margin:0 0 14px!important}
+@media (max-width:420px){html[data-theme] body .record-actions{grid-template-columns:minmax(0,1fr)!important}html[data-theme] body .record-actions .btn{font-size:14px!important}}html[data-theme] body .record-actions{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}html[data-theme] body .record-actions .btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
