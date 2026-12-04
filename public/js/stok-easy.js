@@ -18,12 +18,16 @@
   menu.className = 'stock-menu card stock-cards';
   menu.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mengurus apa?</p><div class="kasir-cards">' +
     CARDS.map(c => (c.href ? '<a class="kasir-card" href="' + c.href + '">' : '<button type="button" class="kasir-card" data-stock-view="' + c.v + '">') + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small>' + (c.id ? '<em id="' + c.id + '"></em>' : '') + (c.href ? '</a>' : '</button>')).join('') +
-    '</div></div><div class="card-b ops-today"><p class="kasir-q">Kondisi stok</p><div class="ops-stats stock-health" id="sc-health"></div><button type="button" class="wa-restok" id="sc-wa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg><span><b>Pesan restok ke supplier lewat WhatsApp</b><small id="sc-wa-sub">Pilih barang yang menipis atau habis, lalu kirim daftarnya.</small></span></button></div><div class="card-b ops-today"><p class="kasir-q">Hari ini</p><div class="ops-stats" id="sc-stats"></div></div>';
+    '</div></div><div class="card-b ops-today"><p class="kasir-q">Kondisi stok</p><div class="ops-stats stock-health" id="sc-health"></div></div><div class="card-b ops-today"><p class="kasir-q">Hari ini</p><div class="ops-stats" id="sc-stats"></div></div>';
 
   // Bagian Retur
   const ret = document.createElement('section');
   ret.className = 'card'; ret.id = 'stock-retur'; ret.hidden = true;
-  ret.innerHTML = '<div class="card-h"><h2>Retur barang</h2><div class="grow"></div><select id="sr-days" aria-label="Periode retur" style="width:auto"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="0">Semua</option></select></div>' +
+  ret.innerHTML = '<div class="card-h"><h2>Retur dari pelanggan</h2><div class="grow"></div><select id="sr-days" aria-label="Periode retur" style="width:auto"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="0">Semua</option></select></div>' +
+    '<div class="card-b"><div class="rt-explain"><p><b>Apa itu retur?</b> Pelanggan sudah membeli dan membayar barang, lalu <b>mengembalikan barangnya ke toko</b> (misalnya ukuran tidak cocok, salah ambil, atau rusak). Toko menerima barangnya dan mengembalikan uangnya.</p>' +
+    '<ol class="rt-steps"><li><b>Pelanggan datang</b> membawa barang dan nota pembelian.</li><li><b>Cek kondisi barang.</b> Masih bagus = <i class="badge green">Masuk stok lagi</i> (stok bertambah dan bisa dijual lagi). Rusak = <i class="badge red">Rusak</i> (tidak menambah stok).</li><li><b>Kembalikan uangnya</b> (tunai, transfer, atau QRIS), lalu catat di tombol di bawah.</li></ol>' +
+    '<a class="btn primary rt-new" href="operasional.html#retur">Catat retur baru</a></div>' +
+    '<p class="kasir-q" style="margin:18px 0 8px">Daftar barang yang sudah dikembalikan pelanggan</p><div id="sr-list"></div></div>';
     '<div class="card-b"><p class="choice-hint">Barang yang dikembalikan pelanggan. <b>Layak jual</b> otomatis masuk stok lagi; <b>rusak</b> tidak menambah stok. Untuk mencatat retur baru, buka <a href="operasional.html#retur">Uang Toko &amp; Retur → Retur barang</a>.</p><div id="sr-list"></div></div>';
   content.appendChild(ret);
 
@@ -33,8 +37,8 @@
     $('sr-list').innerHTML = list.length ? list.map(r => {
       const tx = db.tx.find(x => x.no === r.no);
       const lines = r.lines.map(l => { const it = tx && tx.items[l.index], p = it && S.P(it[0]); return '<li><span>' + S.esc(p ? p.nama : '-') + '</span><b>' + S.num(l.qty) + ' ' + S.esc(p ? p.satuan : '') + '</b><i class="badge ' + (l.condition === 'good' ? 'green">Masuk stok lagi' : 'red">Rusak') + '</i></li>'; }).join('');
-      return '<article class="ret-item"><header><div><b>' + S.esc(tx && tx.pelanggan || 'Umum') + '</b><small>' + S.esc(r.no) + ' · ' + S.fmtDT(r.t) + '</small></div><b>' + S.rp(r.amount) + '</b></header><ul>' + lines + '</ul><p>Alasan: ' + S.esc(r.reason) + '</p></article>';
-    }).join('') : '<p class="empty">Belum ada retur pada periode ini.</p>';
+      return '<article class="ret-item"><header><div><small>Dikembalikan oleh</small><b>' + S.esc(tx && tx.pelanggan || 'Umum') + '</b><small>Nota ' + S.esc(r.no) + ' · diretur ' + S.fmtDT(r.t) + '</small></div><div class="r"><small>Uang dikembalikan</small><b>' + S.rp(r.amount) + '</b></div></header><p class="rt-lbl">Barang yang dikembalikan:</p><ul>' + lines + '</ul><p>Alasan: ' + S.esc(r.reason) + '</p></article>';
+    }).join('') : '<p class="empty">Belum ada pelanggan yang mengembalikan barang pada periode ini.</p>';
   };
   $('sr-days').addEventListener('change', renderRetur);
 
@@ -49,7 +53,6 @@
     const habis = ps0.filter(p => p.stok <= 0).length, tipis = ps0.filter(p => p.stok > 0 && p.stok <= p.min).length, aman = tot - habis - tipis;
     const pct = n => tot ? Math.round(n * 100 / tot) : 0;
     const hl = (l, n, sub, cls, href) => '<a class="ops-stat ' + cls + '" href="' + href + '"><span>' + l + '</span><b>' + S.num(n) + ' <small class="of">dari ' + S.num(tot) + '</small></b><i class="bar"><i style="width:' + pct(n) + '%"></i></i><small>' + pct(n) + '% · ' + sub + '</small></a>';
-    $('sc-wa-sub').textContent = (habis + tipis) ? (habis + tipis) + ' barang perlu dipesan (' + tipis + ' menipis, ' + habis + ' habis). Ketuk untuk memilih dan mengirim daftarnya.' : 'Semua stok aman. Tetap bisa dipakai untuk memesan barang lain.';
     $('sc-health').innerHTML = hl('Aman', aman, 'stok di atas batas minimum', 'in', 'produk.html') + hl('Menipis', tipis, 'segera restok', 'warn', 'produk.html?f=menipis') + hl('Habis', habis, 'stok 0, tidak bisa dijual', 'out', 'produk.html?f=habis');
     const ps = S.db.get().products.filter(p => p.aktif !== false);
     $('sc-all').textContent = S.num(ps.length) + ' barang aktif';
@@ -58,7 +61,6 @@
     $('sc-retur').textContent = 'Hari ini: ' + rt.length + ' retur';
   };
 
-  $('sc-wa').addEventListener('click', () => $('btn-restok').click());
   // Kartu Retur ditangani di sini; kartu lain diteruskan ke stok.js.
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-stock-view]'); if (!b) return;
@@ -68,17 +70,61 @@
     menu.hidden = true; content.hidden = false; $('stock-in').hidden = true; $('stock-history').hidden = true;
     renderRetur(); $('stock-back').focus({ preventScroll: true }); scrollTo(0, 0);
   }, true);
+  // Fokus per kartu: Sell In hanya Sell In, Sell Out hanya Sell Out.
+  const TITLE = { in: 'Semua riwayat Sell In', out: 'Sell Out (barang terjual)', history: 'Riwayat lengkap: Sell In, Sell Out, koreksi' };
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-stock-view]'); if (!b) return;
+    const v = b.dataset.stockView; content.dataset.mode = v;
+    setTimeout(() => {
+      if (v === 'in') $('stock-history').hidden = true;
+      if (v === 'out') {
+        $('stock-history').hidden = false;
+        document.querySelector('#view-tabs [data-v="mutasi"]').click();
+        document.querySelector('#tabs [data-j="' + (v === 'in' ? 'masuk' : 'keluar') + '"]').click();
+      }
+      if (v === 'history') document.querySelector('#tabs [data-j=""]').click();
+      const mh = document.querySelector('#sec-mutasi h2'); if (mh && TITLE[v]) mh.textContent = TITLE[v];
+    }, 0);
+  });
   $('stock-back').textContent = '← Kembali';
   $('stock-back').addEventListener('click', () => { ret.hidden = true; stats(); });
 
   // Nama-nama di dalam halaman
   const h = document.querySelector('#stock-in h2'); if (h) h.textContent = 'Sell In (barang masuk dari supplier)';
-  const sv = document.querySelector('#f button[type=submit]'); if (sv) sv.textContent = 'Simpan Sell In';
+  const sv = document.querySelector('#f button[type=submit]'); if (sv) sv.innerHTML = S.icon('save', 16) + 'Simpan Sell In';
+  const br = $('btn-restok'); if (br) {
+    br.innerHTML = S.icon('list', 16) + 'Daftar belanja restok';
+    const wa = document.createElement('button'); wa.type = 'button'; wa.className = 'btn sm wa-btn'; wa.id = 'btn-wa-restok';
+    wa.innerHTML = '<img src="assets/whatsapp.png" alt="" width="20" height="20" class="wa-ic">Pesan ke supplier';
+    wa.title = 'Pilih barang yang menipis atau habis, lalu kirim daftarnya lewat WhatsApp';
+    wa.onclick = () => br.click(); br.before(wa);
+  }
+  const kr = $('koreksi'); if (kr) kr.innerHTML = S.icon('clipboard', 16) + 'Cocokkan stok fisik';
   const tl = { masuk: 'Sell In', keluar: 'Sell Out (terjual)' };
   document.querySelectorAll('#tabs [data-j]').forEach(b => { if (tl[b.dataset.j]) b.textContent = tl[b.dataset.j]; });
   const vt = document.querySelector('#view-tabs [data-v="mutasi"]'); if (vt) vt.innerHTML = 'Riwayat <small>(Sell In &amp; Sell Out)</small>';
-  const mh = document.querySelector('#sec-mutasi h2'); if (mh) mh.textContent = 'Riwayat Sell In & Sell Out';
   const rh = document.querySelector('#sec-rekap h2'); if (rh) rh.textContent = 'Rekap Sell In vs Sell Out per Barang';
+
+  // Sell In: alur jelas. 1) catat barang datang  2) langsung terlihat di "Baru dicatat"  3) semua riwayat di bawah
+  const si = document.createElement('section'); si.className = 'card si-recent'; si.id = 'si-recent';
+  si.innerHTML = '<div class="card-h"><h2>Riwayat Sell In</h2></div>' +
+    '<div class="card-b"><div class="rt-explain si-explain"><p><b>Apa itu Sell In?</b> Catatan <b>barang yang datang dari supplier</b> ke toko. Setiap Sell In yang disimpan otomatis <b>menambah stok</b> barang itu, dan kasir langsung bisa menjualnya.</p>' +
+    '<ol class="rt-steps"><li>Barang datang, isi formulir di atas lalu tekan <b>Simpan Sell In</b>.</li><li>Catatannya langsung muncul <b>paling atas</b> di daftar ini, dengan bingkai hijau.</li><li>Salah catat? Tekan <b>Batalkan</b> pada catatan itu, dan stoknya dikurangi lagi.</li></ol></div>' +
+    '<div id="si-list" style="margin-top:14px"></div><button type="button" class="btn ghost" id="si-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div>';
+  const sin = $('stock-in'); if (sin) sin.append(si);
+  let lastTop = null;
+  let siN = 10;
+  const renderSi = (flash) => {
+    const all = S.ledger().filter(e => e.jenis === 'masuk').reverse(), ev = all.slice(0, siN);
+    $('si-more').hidden = all.length <= siN;
+    $('si-list').innerHTML = ev.length ? ev.map((e, i) => { const p = S.P(e.pid); return '<article class="si-item' + (flash && i === 0 ? ' new' : '') + (e.batal ? ' void' : '') + '"><span class="si-q">+' + S.num(e.qty) + '<small>' + S.esc(p ? p.satuan : '') + '</small></span><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(e.t) + ' · ' + S.esc(e.ket || '-') + '</small><small>Stok sekarang: <b>' + S.num(p ? p.stok : 0) + '</b>' + (e.batal ? ' · <i class="badge red">Dibatalkan</i>' : '') + '</small></div>' + (e.batal ? '' : '<button type="button" class="btn sm ghost si-void" data-si-void="' + S.esc(e.id) + '" data-no-icon>Batalkan</button>') + '</article>'; }).join('') : '<p class="empty">Belum ada Sell In. Isi formulir di atas saat barang datang.</p>';
+    lastTop = ev[0] && ev[0].id;
+  };
+  $('si-more').onclick = () => { siN += 10; renderSi(false); };
+  $('si-list').addEventListener('click', e => { const b = e.target.closest('[data-si-void]'); if (!b) return; const t = document.createElement('i'); t.dataset.void = b.dataset.siVoid; $('sec-mutasi').append(t); t.click(); t.remove(); });
+  const step1 = document.querySelector('#stock-in .card-h'); if (step1) step1.insertAdjacentHTML('afterend', '<p class="choice-hint si-hint" style="margin:0 16px">Barang datang dari supplier? Pilih barang, isi jumlah, lalu tekan <b>Simpan Sell In</b>. Hasilnya langsung muncul di <b>Riwayat Sell In</b> di bawah formulir.</p>');
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-stock-view="in"]'); if (b) renderSi(false); });
+  window.addEventListener('srb:update', () => { if (content.dataset.mode === 'in' && !content.hidden) { const before = lastTop; renderSi(false); if (lastTop && lastTop !== before) { renderSi(true); si.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } });
 
   window.addEventListener('srb:update', () => { stats(); if (!ret.hidden) renderRetur(); });
   stats();

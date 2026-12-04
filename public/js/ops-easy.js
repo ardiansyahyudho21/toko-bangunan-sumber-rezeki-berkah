@@ -88,10 +88,13 @@
       '<div class="return-pick" id="return-pick" role="list"></div>' +
       '<p class="sm-t mut" style="margin:6px 0 0">Hanya nota lunas 30 hari terakhir yang bukan BON. Nota lebih lama: ketik nomornya di bawah.</p>';
     find.before(box); box.append(find);
+    const RCPT = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';
+    const CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
     const renderPick = () => {
       const q = $('return-pick-q').value.trim().toLowerCase(), from = S.addDays(S.startOfDay(Date.now()), -29);
       const list = S.db.get().tx.filter(t => !t.batal && t.lunas && t.metode !== 'BON' && t.t >= from && (!q || t.no.toLowerCase().includes(q) || (t.pelanggan || '').toLowerCase().includes(q))).slice(-40).reverse().slice(0, 12);
-      $('return-pick').innerHTML = list.map(t => '<button type="button" role="listitem" class="return-pick-i" data-no="' + S.esc(t.no) + '"><b>' + S.esc(t.pelanggan || 'Umum') + '</b><span>' + S.esc(t.no) + ' · ' + S.fmtDT(t.t) + '</span><span>' + t.items.length + ' barang · ' + S.rp(t.total) + '</span></button>').join('') || '<p class="empty">Tidak ada nota yang cocok.</p>';
+      const cur = $('return-no').value;
+      $('return-pick').innerHTML = list.map(t => '<button type="button" role="listitem" class="return-pick-i mc-item' + (t.no === cur ? ' on' : '') + '" data-no="' + S.esc(t.no) + '"><span class="mc-ico">' + RCPT + '</span><span class="mc-txt"><b>' + S.esc(t.pelanggan || 'Umum') + '</b><small>' + S.esc(t.no) + ' · ' + S.fmtDT(t.t) + '</small><span class="mc-price">' + S.rp(t.total) + ' <small>· ' + t.items.length + ' barang</small></span></span><span class="mc-check">' + CHK + '</span></button>').join('') || '<p class="empty">Tidak ada nota yang cocok.</p>';
     };
     $('return-pick-q').addEventListener('input', renderPick);
     $('return-pick').addEventListener('click', e => {
@@ -125,6 +128,20 @@
     const syncR = () => { mark(mBox, $('return-method').value); hintR(); };
     $('return-form').addEventListener('reset', () => setTimeout(() => { syncR(); rBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));
     syncR();
+
+    // Gaya kios: jumlah pakai tombol − / +, kondisi pakai dua pilihan besar, total + simpan menempel di bawah
+    const enhance = () => lines.querySelectorAll('.return-line:not(.mc-line)').forEach(row => {
+      row.classList.add('mc-line');
+      const inp = row.querySelector('[data-return-qty]'), i = inp.dataset.returnQty, sel = $('return-condition-' + i);
+      const qty = el('div', 'mc-qty'), mk = (t, d) => { const b = el('button', 'mc-qb', t); b.type = 'button'; b.dataset.noIcon = ''; b.setAttribute('aria-label', d > 0 ? 'Tambah' : 'Kurangi'); b.disabled = inp.disabled; b.onclick = () => { const st = Number(inp.step) || 1, mx = Number(inp.max); inp.value = S.round2(Math.min(mx, Math.max(0, (Number(inp.value) || 0) + d * st))); inp.dispatchEvent(new Event('input', { bubbles: true })); }; return b; };
+      inp.closest('label').before(qty); qty.append(mk('−', -1), inp, mk('+', 1)); row.querySelector('label').remove();
+      const sl = sel.closest('label'); sl.hidden = true;
+      const cb = chips([{ value: 'good', label: 'Layak jual' }, { value: 'damaged', label: 'Rusak' }], it => { sel.value = it.value; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+      cb.classList.add('mc-cond'); mark(cb, sel.value); sl.after(cb);
+    });
+    new MutationObserver(enhance).observe(lines, { childList: true }); enhance();
+    const rf = $('return-form'), bar = el('div', 'mc-bar');
+    bar.append($('return-total'), rf.querySelector('button[type=submit]')); rf.append(bar);
   }
 
   /* ---------- Pilihan awal: kartu menu halaman ---------- */
