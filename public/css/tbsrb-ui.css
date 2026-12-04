@@ -1,4 +1,4 @@
-/* TB SRB - gaya One UI: latar abu lembut, kartu putih sangat membulat, tombol pil, ruang kosong lega.
+/* TB SRB - lapisan tampilan akhir. Bagian awal: dasar gaya lembut; bagian akhir "Dasbor biru" menentukan tampilan sekarang.
    Dimuat paling akhir; hanya mengubah bentuk, jarak, dan warna. */
 html[data-theme],html[data-theme] body{
  --bg:#f4f4f6!important;--card:#fff!important;--ink:#161618!important;--mut:#6a6a72!important;--line:#ececf0!important;
@@ -266,3 +266,148 @@ html[data-theme] body .chips::-webkit-scrollbar{display:none}
  html[data-theme] body .card,html[data-theme] body .record-card{border-radius:var(--oneui-r-md)!important}
  html[data-theme] body .topbar h1{font-size:20px}
 }
+
+/* =====================================================================
+   DASBOR BIRU: tata letak dasbor POS yang bersih (sidebar putih, kartu bergaris tipis,
+   ikon dalam kotak, kartu barang vertikal). Menu dan fitur tidak berubah.
+   ===================================================================== */
+html[data-theme],html[data-theme] body{
+ --bg:#f5f7fb!important;--card:#fff!important;--ink:#111827!important;--mut:#5b6474!important;--line:#e6e9f0!important;
+ --blue:#2563eb!important;--blue-d:#1d4ed8!important;--blue-l:#eef3ff!important;
+ --green:#047857!important;--green-l:#e7f7ef!important;--red:#dc2626!important;--red-l:#fdecec!important;--amber:#b45309!important;--amber-l:#fff4e0!important;
+ --oneui-r-sm:10px;--oneui-r-md:14px;--oneui-r-lg:16px;--h-sm:34px;--h-md:42px;--h-lg:50px;
+ --sh-card:0 1px 2px rgba(16,24,40,.04)}
+html[data-theme="black"],html[data-theme="black"] body{--blue:#1f2937!important;--blue-d:#111827!important;--blue-l:#f1f2f4!important}
+html[data-theme] body{font-size:14.5px}
+
+/* Sidebar putih bergaris */
+html[data-theme] body .sidebar{background:#fff!important;border-right:1px solid var(--line)!important;width:248px;padding:12px 14px}
+html[data-theme] body .main{margin-left:248px}
+html[data-theme] body .brand{padding:10px 6px 18px!important;border-bottom:0!important}
+html[data-theme] body .sidebar .logo{width:44px;height:44px;border-radius:12px!important;background:var(--blue-l)!important}
+html[data-theme] body .sidebar .brand-t strong{font-size:17px}
+html[data-theme] body .sidebar .brand-t span{font-size:12px}
+html[data-theme] body .sidebar .loc{margin:0 0 14px!important;padding:12px 14px!important;background:#f8fafc!important;border:1px solid var(--line)!important;border-radius:12px!important}
+html[data-theme] body .sidebar nav{gap:2px!important;padding:0!important}
+html[data-theme] body .sidebar nav a{padding:10px 12px!important;border-radius:10px!important;font-size:14.5px!important;font-weight:500;color:#374151!important;gap:12px!important;border:1px solid transparent}
+html[data-theme] body .sidebar nav a:hover{background:#f5f7fb!important}
+html[data-theme] body .sidebar nav a.active{background:var(--blue-l)!important;color:var(--blue-d)!important;border-color:#dbe5ff!important;font-weight:600}
+html[data-theme] body .sidebar .side-foot{margin:12px 0 4px!important;background:#f8fafc!important;border:1px solid var(--line)!important;border-radius:12px!important}
+
+/* Topbar putih */
+html[data-theme] body .topbar{background:#fff!important;border-bottom:1px solid var(--line)!important;height:68px;padding:0 28px}
+html[data-theme] body .topbar h1{font-size:20px!important;font-weight:700}
+html[data-theme] body .clock{background:transparent!important;padding:0!important;font-size:13px}
+html[data-theme] body .bell{background:#fff!important;border:1px solid var(--line)!important;width:42px;height:42px}
+html[data-theme] body .content{padding:24px 28px 48px!important}
+
+/* Kartu bergaris tipis */
+html[data-theme] body .card,html[data-theme] body .record-card,html[data-theme] body nav[aria-label="Pekerjaan utama"] a,html[data-theme] body details.note,html[data-theme] body details.simple-extra,html[data-theme] body .simple-reports{background:#fff!important;border:1px solid var(--line)!important;border-radius:var(--oneui-r-lg)!important;box-shadow:var(--sh-card)!important}
+html[data-theme] body .card-h{padding:18px 20px 12px}
+html[data-theme] body .card-b{padding:4px 20px 20px}
+html[data-theme] body .card-h h2,html[data-theme] body .card h2{font-size:16px}
+html[data-theme] body .grid{gap:16px}
+html[data-theme] body .mb{margin-bottom:16px}
+html[data-theme] body nav[aria-label="Pekerjaan utama"] a{padding:18px!important}
+html[data-theme] body nav[aria-label="Pekerjaan utama"] a:hover{border-color:#c7d6ff!important;background:#fbfcff!important}
+
+/* KPI dengan ikon dalam kotak */
+html[data-theme] body .kpi{position:relative;padding:20px 20px 20px 84px!important;min-height:104px;gap:4px!important}
+html[data-theme] body .kpi .l{font-size:13px!important;color:var(--mut)!important;font-weight:500!important}
+html[data-theme] body .kpi .l>[data-ic]:last-child{position:absolute;left:20px;top:20px;width:48px;height:48px;border-radius:12px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center}
+html[data-theme] body .kpi .l>[data-ic]:last-child svg{width:22px;height:22px}
+html[data-theme] body .kpi .v{font-size:clamp(19px,1.7vw,24px)!important;color:var(--ink)}
+html[data-theme] body .kpi .v.io{font-size:15px!important}
+
+/* Tombol: sudut 10 px seperti dasbor */
+html[data-theme] body .btn{border-radius:10px!important;border:1px solid var(--line)!important;background:#fff!important;font-size:14px!important;font-weight:600}
+html[data-theme] body .card .btn:not(.primary):not(.danger):not(.green){background:#fff!important}
+html[data-theme] body .btn:hover{background:#f5f7fb!important}
+html[data-theme] body .btn.primary,html[data-theme] body .lg-btn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+html[data-theme] body .btn.primary:hover,html[data-theme] body .lg-btn:hover{background:var(--blue-d)!important}
+html[data-theme] body .btn.green{border-color:var(--green)!important}
+html[data-theme] body .btn.danger{border-color:#f7caca!important}
+html[data-theme] body .btn.ghost{border-color:transparent!important;background:transparent!important}
+html[data-theme] body .icon-btn{border-radius:10px}
+html[data-theme] body .chip{border-radius:10px!important;background:transparent!important;border:1px solid transparent!important;color:#374151!important;font-weight:500!important}
+html[data-theme] body .chip:hover{background:#f5f7fb!important}
+html[data-theme] body .chip.on{background:var(--blue-l)!important;color:var(--blue-d)!important;border-color:#dbe5ff!important;font-weight:600!important}
+html[data-theme] body .tabs,html[data-theme] body .ops-tabs{background:#f1f4f9!important;border-radius:12px!important;padding:4px}
+html[data-theme] body .tabs button,html[data-theme] body .ops-tabs a{border-radius:9px!important}
+html[data-theme] body .tabs button.on,html[data-theme] body .ops-tabs a.active{box-shadow:0 1px 2px rgba(16,24,40,.08)!important}
+html[data-theme] body .pay-m button{border-radius:10px!important;border:1px solid var(--line)!important;background:#fff!important}
+html[data-theme] body .pay-m button.on{background:var(--blue-l)!important;border-color:#bcd0ff!important}
+
+/* Isian putih bergaris */
+html[data-theme] body input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme] body select,html[data-theme] body textarea{background:#fff!important;border:1px solid #d9dee8!important;border-radius:10px!important}
+html[data-theme] body input:focus,html[data-theme] body select:focus,html[data-theme] body textarea:focus{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)!important}
+html[data-theme] body .search input:not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:10px!important}
+html[data-theme] body .catalog-feedback,html[data-theme] body .note{background:#f8fafc!important;border:1px solid var(--line)!important}
+
+/* Kartu barang vertikal di kasir */
+@media(min-width:1101px){html[data-theme] body .pos{grid-template-columns:minmax(0,1fr) 380px}}
+html[data-theme] body .pos-list{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:14px!important;padding:4px 20px 20px!important}
+html[data-theme] body .pcard{display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important;padding:10px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--sh-card)}
+html[data-theme] body .pcard:hover{border-color:#bcd0ff!important;background:#fff!important;transform:translateY(-2px)}
+html[data-theme] body .pcard img{width:100%!important;height:120px!important;object-fit:contain;background:#f8fafc!important;border-radius:10px!important}
+html[data-theme] body .pcard .pi{padding:0 4px 4px;gap:3px}
+html[data-theme] body .pcard .n{font-size:14px!important;font-weight:600}
+html[data-theme] body .pcard .pr b{color:var(--blue-d);font-size:15px}
+html[data-theme] body .ci{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important}
+html[data-theme] body .step{border:1px solid var(--line)!important;border-radius:10px!important}
+html[data-theme] body .sum .total{font-size:20px!important;border-top:1px solid var(--line)!important}
+
+/* Tabel */
+html[data-theme] body th{background:#f8fafc!important;color:var(--mut)!important;font-weight:600!important;border-bottom:1px solid var(--line)!important}
+html[data-theme] body tbody tr:hover{background:#fafbff!important}
+
+/* Dialog */
+html[data-theme] body .modal{border-radius:18px!important;border:1px solid var(--line)}
+html[data-theme] body .toast{border-radius:12px!important}
+
+/* Seluler */
+html[data-theme] body .mobile-hero{border-radius:var(--oneui-r-lg)!important;background:linear-gradient(135deg,#2563eb,#1d4ed8)!important}
+html[data-theme] body .mobile-search{border:1px solid var(--line)!important;border-radius:var(--oneui-r-lg)!important}
+html[data-theme] body .mobile-bottom-nav{border-top:1px solid var(--line)!important;border-radius:20px 20px 0 0!important}
+@media(max-width:860px){html[data-theme] body .main{margin-left:0}html[data-theme] body .content{padding:16px 14px 96px!important}html[data-theme] body .topbar{padding:0 16px}}
+@media(max-width:600px){html[data-theme] body .pos-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:4px 12px 16px!important;gap:10px!important}html[data-theme] body .pcard img{height:96px!important}html[data-theme] body .kpi{padding-left:80px!important}}
+
+/* =====================================================================
+   HALAMAN MASUK: bingkai gelap membulat dengan ilustrasi toko, kartu putih di kanan.
+   ===================================================================== */
+html[data-theme] body[data-page="login"]{background:linear-gradient(160deg,#dbe7ff,#c3d6ff)!important;min-height:100vh}
+html[data-theme] body[data-page="login"] .lg{min-height:100vh;display:grid!important;grid-template-columns:1fr minmax(360px,440px)!important;gap:0;padding:clamp(16px,4vw,48px)!important;background:transparent!important}
+html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/ilustrasi-toko.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
+html[data-theme] body[data-page="login"] .lg>*{position:relative;z-index:1}
+html[data-theme] body[data-page="login"] .lg-hero{background:transparent!important;padding:28px!important;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+html[data-theme] body[data-page="login"] .lg-hero::before,html[data-theme] body[data-page="login"] .lg-hero::after{display:none!important}
+html[data-theme] body[data-page="login"] .lg-brand{align-self:flex-start;background:rgba(255,255,255,.92);color:var(--ink);padding:10px 16px 10px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(15,31,74,.18)}
+html[data-theme] body[data-page="login"] .lg-brand span{color:var(--mut)!important}
+html[data-theme] body[data-page="login"] .lg-logo{width:44px;height:44px;box-shadow:none!important}
+html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){align-self:flex-start;max-width:440px;background:rgba(15,31,74,.72);backdrop-filter:blur(10px);border-radius:24px;padding:24px 26px}
+html[data-theme] body[data-page="login"] .lg-hero h2{font-size:clamp(26px,2.6vw,36px)!important;color:#fff!important;margin-bottom:12px}
+html[data-theme] body[data-page="login"] .lg-hero h2 em{color:#9cc0ff!important}
+html[data-theme] body[data-page="login"] .lg-hero p,html[data-theme] body[data-page="login"] .lg-eyebrow,html[data-theme] body[data-page="login"] .lg-feats{color:#dbe7ff!important}
+html[data-theme] body[data-page="login"] .lg-feats{margin-top:18px}
+html[data-theme] body[data-page="login"] .lg-main{background:transparent!important;padding:24px 24px 24px 0!important;display:flex;align-items:stretch}
+html[data-theme] body[data-page="login"] .lg-card{width:100%;background:#fff;border-radius:32px;padding:clamp(28px,4vw,48px)!important;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 60px rgba(15,31,74,.25);border:0!important}
+html[data-theme] body[data-page="login"] .lg-loc{align-self:center;color:var(--blue-d)!important;font-weight:700}
+html[data-theme] body[data-page="login"] .lg-card h1{font-size:clamp(30px,3vw,40px)!important;text-align:center;line-height:1.1;color:var(--ink)!important;margin-bottom:4px}
+html[data-theme] body[data-page="login"] .lg-sub{text-align:center;color:var(--mut)!important;margin-bottom:26px!important}
+html[data-theme] body[data-page="login"] .lg-card .lg-f{color:var(--ink)!important;font-weight:600!important;font-size:13px!important}
+html[data-theme] body[data-page="login"] .lg-card input[type=text],html[data-theme] body[data-page="login"] .lg-card input[type=password],html[data-theme] body[data-page="login"] .lg-card input:not([type]){height:50px!important;border-radius:999px!important;border:1px solid #d3dbea!important;background:#fff!important;padding:0 20px!important}
+html[data-theme] body[data-page="login"] .lg-btn{height:52px!important;border-radius:999px!important;font-size:15px!important;margin-top:6px}
+html[data-theme] body[data-page="login"] .login-password-toggle{align-self:flex-start;min-height:34px!important;border-radius:999px!important;background:var(--blue-l)!important;border:0!important;color:var(--blue-d)!important;font-size:13px!important;margin:-4px 0 14px}
+html[data-theme] body[data-page="login"] .lg-note{text-align:center;color:var(--mut)!important}
+@media(max-width:900px){
+ html[data-theme] body[data-page="login"] .lg{grid-template-columns:1fr!important;grid-template-rows:auto 1fr;padding:12px!important}
+ html[data-theme] body[data-page="login"] .lg::before{inset:12px;border-radius:28px;box-shadow:0 0 0 8px #13254f}
+ html[data-theme] body[data-page="login"] .lg-hero{min-height:240px;padding:18px!important}
+ html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){display:none}
+ html[data-theme] body[data-page="login"] .lg-main{padding:0 12px 12px!important}
+ html[data-theme] body[data-page="login"] .lg-card{border-radius:24px;padding:28px 22px!important}
+}
+html[data-theme] body .kpi .v:not(.io){white-space:nowrap!important;overflow-wrap:normal!important;font-size:clamp(17px,1.45vw,22px)!important}
+html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){margin-top:auto}
+html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(3):empty{display:none}
+html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{background:var(--blue-l)!important;color:var(--blue-d)!important;border:0!important;padding:0 16px!important;min-height:34px!important}
