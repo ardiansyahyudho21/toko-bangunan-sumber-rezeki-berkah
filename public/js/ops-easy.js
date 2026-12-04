@@ -23,7 +23,7 @@
   const form = $('cash-form'), type = $('cash-type'), method = $('cash-method'), amount = $('cash-amount'), note = $('cash-note');
   if (form && type) {
     const KEPERLUAN = {
-      out: ['Tambah uang di laci'],
+      out: ['Bayar listrik', 'Beli bensin / solar', 'Makan & minum karyawan', 'Ongkos kirim / angkut'],
       in: ['Tambah uang di laci', 'Pengembalian retur']
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];
@@ -59,7 +59,7 @@
       note.placeholder = type.value === 'in' ? 'Ketik sendiri, misalnya: tambah uang kecil dari pemilik' : 'Contoh: beli kantong plastik';
       note.closest('label').firstChild.textContent = list.length ? 'Keterangan (otomatis terisi, boleh ditambah) ' : 'Keterangan ';
       if (!list.length) { $('cash-step2-q').textContent = 'Uang dari mana? Ketik sendiri'; return; }
-      needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: 'Ketik sendiri' }]), it => {
+      needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: type.value === 'in' ? 'Ketik sendiri' : 'Lainnya (ketik sendiri)' }]), it => {
         if (it.value === '__lain') { setVal(note, ''); note.placeholder = type.value === 'in' ? 'Tulis asal uangnya, misalnya: modal dari pemilik' : 'Tulis keperluannya, misalnya: beli sapu'; note.focus(); }
         else setVal(note, it.value);
       }));
