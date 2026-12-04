@@ -189,5 +189,7 @@
   window.addEventListener('srb:update', () => { if (content.dataset.mode === 'in' && !content.hidden) { const before = lastTop; renderSi(false); if (lastTop && lastTop !== before) { renderSi(true); si.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } });
 
   window.addEventListener('srb:update', () => { stats(); if (!ret.hidden) renderRetur(); });
+  // Dari Dashboard: stok.html#in / #out / #retur / #history langsung membuka kartunya
+  const hv = location.hash.slice(1); if (['in', 'out', 'retur', 'history'].includes(hv)) setTimeout(() => { const c = menu.querySelector('[data-stock-view="' + hv + '"]'); if (c) c.click(); }, 0);
   stats();
 })(window.SRB);
