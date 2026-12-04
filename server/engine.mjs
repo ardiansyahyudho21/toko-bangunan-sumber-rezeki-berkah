@@ -173,7 +173,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
       return DB;
     },
     save() {
-      SRB.db.get();                           // pastikan data termuat (cache bisa baru dikosongkan oleh tab lain)
+      SRB.db.get();                           // cache bisa baru dikosongkan oleh tab lain
       if (CORRUPT) { SRB.toast('Data toko rusak. Perubahan tidak disimpan supaya data lama tidak tertimpa.', 'err'); throw new Error('Data toko rusak'); }
       if (SRB.assertWritable) SRB.assertWritable();
       const current = localStorage.getItem(DB_KEY);

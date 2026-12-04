@@ -1,76 +1,66 @@
 # Hosting TB SRB pada Cloudflare
 
-Domain tetap **tokobangunansrb.my.id** dan terdaftar di Hostinger. Cloudflare menyediakan Worker aplikasi dan database D1.
+Aplikasi berjalan di Cloudflare Workers akun `ardiansyah.yudho21`: **https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev**.
 
-## Sumber daya khusus TB SRB
+## Sumber daya
 
 - Worker: `tb-srb`.
 - D1: `tb-srb-db`, binding `DB`.
-- Alamat sementara Workers dinonaktifkan setelah aktivasi domain.
-- Domain tujuan: `https://tokobangunansrb.my.id`.
+- Variabel `APP_ORIGIN`: alamat workers.dev di atas.
+- Secret `SETUP_TOKEN`: hanya dipasang sementara saat aktivasi atau pemulihan owner, lalu dihapus.
 
-Pengaturan proyek Cloudflare lain tidak diganti. Nameserver Cloudflare untuk domain ini adalah `jessica.ns.cloudflare.com` dan `margo.ns.cloudflare.com`. Nama tersebut adalah nama server DNS; nama domain dan aplikasi tetap sama. Nameserver telah disimpan di Hostinger sesuai persetujuan pemilik dan zona Cloudflare aktif.
+Worker dan database proyek lain di akun yang sama tidak disentuh.
 
-## Berkas konfigurasi
+## Deploy otomatis
 
-`wrangler.jsonc` berisi nama Worker, akun tujuan, database TB SRB, dan binding aset. Berkas ini tidak berisi API key atau password. `wrangler.example.jsonc` menjadi contoh struktur untuk pemasangan ulang dengan sumber daya baru.
+Worker tersambung ke GitHub `ardiansyahyudho21/toko-bangunan-sumber-rezeki-berkah` lewat Workers Builds:
 
-Nilai berikut disimpan sebagai secret Worker:
+| Pengaturan | Nilai |
+|---|---|
+| Branch produksi | `main` |
+| Build | `npm run build` |
+| Deploy | `npx wrangler deploy` |
+| Variabel build | `NODE_VERSION=24` |
 
-```text
-SETUP_TOKEN
-```
+Setiap push ke `main` dideploy dalam sekitar satu menit. Versi sebelumnya dapat dikembalikan dari tab Deployments (Rollback). Sambungan dapat diputus di Settings > Builds.
 
-Buat `SETUP_TOKEN` acak yang panjang. Jangan menaruhnya di JavaScript browser, arsip source, Git atau dokumentasi publik.
-
-## Build dan penerapan
-
-Dengan Wrangler resmi dan akun Cloudflare pemilik:
+Deploy manual tetap bisa:
 
 ```sh
 npm run build
-wrangler d1 migrations apply DB --remote --config wrangler.jsonc
-wrangler deploy --config wrangler.jsonc
+npx wrangler deploy --config wrangler.jsonc
 ```
 
-Sebelum menjalankan perintah, periksa bahwa nama Worker adalah `tb-srb` dan nama database adalah `tb-srb-db`. Migrasi schema sudah diterapkan pada database baru proyek ini. Perintah penerapan harus selalu memakai konfigurasi TB SRB.
+## Basis data
 
-Rahasia runtime disimpan melalui `wrangler secret put` atau dashboard Worker TB SRB. `APP_ORIGIN` berisi `https://tokobangunansrb.my.id`. Produksi hanya mengizinkan domain utama. Jangan memakai wildcard origin. `workers_dev` dinonaktifkan; domain proyek lain tidak diubah.
+Skema ada di `drizzle/`. Untuk database baru:
 
-## Migrasi data
+```sh
+npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc
+```
 
-Cadangan JSON bisnis dari aplikasi lama telah disalin dan divalidasi. Database tujuan mempertahankan barang, nota, profil dan jejak bisnis dari cadangan. Hash password lama tidak dipakai untuk login. Akun selain admin, jika ada dalam cadangan, perlu didaftarkan ulang oleh owner untuk mendapatkan password baru.
+Ekspor cadangan lengkap:
 
-Untuk menyiapkan salinan SQLite lokal dari cadangan:
+```sh
+npx wrangler d1 export tb-srb-db --remote --output cadangan-tb-srb.sql
+```
+
+Ekspor memuat hash password dan hash token sesi, jadi simpan secara privat. Cadangan JSON bisnis dari menu Pengaturan tidak memuat data login.
+
+Salinan SQLite lokal dari cadangan JSON:
 
 ```sh
 node scripts/import-backup.mjs cadangan.json direktori-data-baru
 ```
 
-Script menolak database tujuan yang sudah ada. Untuk migrasi ke D1, ekspor tabel bisnis dari salinan yang telah divalidasi, lalu impor ke database D1 tujuan yang kosong. Hindari menimpa database aktif tanpa salinan terpisah dan pemeriksaan jumlah data.
+## Aktivasi dan pemulihan owner
 
-## Aktivasi owner
+1. `npx wrangler secret put SETUP_TOKEN` dengan token acak yang panjang.
+2. Pemilik membuka `/aktivasi.html#token=...` dan mengisi password sendiri.
+3. `npx wrangler secret delete SETUP_TOKEN`.
 
-Pemilik membuka tautan aktivasi pribadi dengan token server, lalu mengisi dan mengirim password sendiri. Username awal adalah `admin`. Token aktivasi ditolak setelah kredensial pertama tercatat. Secret SETUP_TOKEN telah dihapus dari Worker sesudah aktivasi owner berhasil. Pemasangan baru memerlukan token baru yang disimpan secara privat.
+Akun kasir direset oleh owner di Pengaturan.
 
-Pemulihan akses owner yang lupa password memerlukan administrator proyek. Akun kasir dapat dibantu oleh owner melalui halaman Password akun. Pemulihan cadangan bisnis tidak mengganti password.
+## Kuota
 
-## Domain
-
-Domain utama dan `www` telah dihubungkan sebagai Custom Domain Worker `tb-srb`. `www` memberi respons 301 menuju domain utama. DNS, HTTPS, halaman login dan penolakan API tanpa sesi telah diperiksa. Aktivasi owner dan sesi owner pada dashboard serta Pengaturan telah diperiksa. Akun kasir didaftarkan oleh owner sesuai kebutuhan toko.
-
-Domain tetap didaftarkan dan diperpanjang melalui Hostinger. Dua record A hosting lama disimpan di label `arsip-hosting` dengan status DNS only; CNAME lamanya disimpan di `arsip-www`. Label arsip bukan alamat aplikasi baru. Salinan konfigurasi lama dipertahankan untuk pemulihan bila diperlukan.
-
-Jangan mengetik nama nameserver buatan sendiri pada registrar. Nameserver standar Cloudflare ditetapkan oleh layanan. Nameserver dengan nama sendiri membutuhkan fitur yang tersedia pada paket tertentu.
-
-## Cadangan dan kuota
-
-Unduh cadangan JSON bisnis dari Pengaturan secara berkala. Untuk ekspor D1 lengkap melalui CLI resmi:
-
-```sh
-wrangler d1 export DB --remote --config wrangler.jsonc --output cadangan-tb-srb.sql
-```
-
-Simpan ekspor secara privat. Data D1 memuat informasi bisnis, hash password dan hash token sesi, sehingga ekspor D1 mencakup seluruh data autentikasi.
-
-Pantau pemakaian Workers dan D1 pada akun Cloudflare Paket gratis memiliki kuota dan batas CPU 10 ms per permintaan; login perlu dipantau setelah penerapan. Source ini belum membuktikan SLA atau kapasitas beban toko. Persetujuan penggunaan tetap memerlukan UAT dan pemeriksaan perangkat sebenarnya.
+Paket gratis Workers dan D1 memiliki kuota harian dan batas CPU per permintaan. Pantau pemakaian di dashboard sebelum mengandalkan aplikasi untuk operasional penuh.

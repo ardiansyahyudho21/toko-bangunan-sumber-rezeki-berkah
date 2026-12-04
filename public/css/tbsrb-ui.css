@@ -541,3 +541,21 @@ html.sb-rail[data-theme] body .sidebar:not(.peek) .loc>div{display:grid!importan
 html[data-theme] body #mr,html[data-theme] body #mxlsx{height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important}
 html[data-theme] body #mxlsx{display:inline-flex;align-items:center}
 .ops-intro{line-height:1.7}
+
+/* Uang Toko & Retur: isian berupa pilihan yang tinggal diketuk */
+.easy-cash{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.choice-step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink,#111827);margin-top:8px}
+.choice-step>span:first-child{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue,#2563eb);color:#fff;font-size:13px;flex:none}
+.choice-chips{display:flex;flex-wrap:wrap;gap:8px}
+html[data-theme] body .choice-chip{min-height:42px;padding:8px 14px;border:1px solid var(--line,#e6e9f0)!important;border-radius:12px!important;background:#fff!important;color:var(--ink,#111827)!important;font-weight:600;font-size:14px;cursor:pointer;text-align:left;box-shadow:none!important}
+html[data-theme] body .choice-chip:hover{border-color:var(--blue,#2563eb)!important}
+html[data-theme] body .choice-chip.on{background:var(--blue-l,#eef3ff)!important;border-color:var(--blue,#2563eb)!important;color:var(--blue-d,#1d4ed8)!important;box-shadow:inset 0 0 0 1px var(--blue,#2563eb)!important}
+.choice-chips.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+html[data-theme] body .choice-chips.big .choice-chip{min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.choice-chips.big small{font-weight:500;font-size:12.5px;color:var(--mut,#6b7280)}
+.easy-return{margin-bottom:14px}
+.easy-return input[type=search]{margin-top:10px}
+.return-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+html[data-theme] body .return-pick-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line,#e6e9f0)!important;border-radius:12px!important;background:#fff!important;text-align:left;cursor:pointer;font-size:13px;color:var(--mut,#6b7280)!important;min-height:0}
+.return-pick-i b{color:var(--ink,#111827);font-size:14px}
+html[data-theme] body .return-pick-i:hover,html[data-theme] body .return-pick-i.on{border-color:var(--blue,#2563eb)!important;background:var(--blue-l,#eef3ff)!important}
