@@ -17,6 +17,7 @@
   };
   const mark = (box, v) => box.querySelectorAll('.choice-chip').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   const step = (n, text) => el('div', 'choice-step', '<span>' + n + '</span>' + text);
+  const panel = (n, text, ...nodes) => { const p = el('section', 'easy-panel full'); p.append(step(n, text), ...nodes.filter(Boolean)); return p; };
 
   /* ---------- Uang masuk / keluar ---------- */
   const form = $('cash-form'), type = $('cash-type'), method = $('cash-method'), amount = $('cash-amount'), note = $('cash-note');
@@ -50,18 +51,14 @@
       $('cash-step2-q').textContent = type.value === 'in' ? 'Uang dari mana?' : 'Untuk keperluan apa?';
     }
 
-    wrap.append(step(1, 'Pilih jenisnya'), typeBox,
-      step(2, '<span id="cash-step2-q">Untuk keperluan apa?</span>'), needWrap,
-      step(3, 'Berapa rupiah? Ketuk atau ketik sendiri'), nomBox,
-      step(4, 'Dibayar / diterima pakai apa?'), methodBox);
-    form.prepend(wrap);
-    // Isian asli: pindahkan ke bawah langkah yang sesuai, sembunyikan pilihan ganda.
     labelOf(type).hidden = true; labelOf(method).hidden = true;
     labelOf(amount).firstChild.textContent = 'Nominal (Rp) ';
-    nomBox.after(labelOf(amount));
     labelOf(note).firstChild.textContent = 'Keterangan (otomatis terisi, boleh ditambah) ';
-    needWrap.after(labelOf(note));
-    methodBox.after(labelOf($('cash-ref')));
+    wrap.append(panel(1, 'Pilih jenisnya', typeBox),
+      panel(2, '<span id="cash-step2-q">Untuk keperluan apa?</span>', needWrap, labelOf(note)),
+      panel(3, 'Berapa rupiah? Ketuk atau ketik sendiri', nomBox, labelOf(amount)),
+      panel(4, 'Dibayar / diterima pakai apa?', methodBox, labelOf($('cash-ref'))));
+    form.prepend(wrap);
     const sync = () => { mark(typeBox, type.value); mark(methodBox, method.value); };
     form.addEventListener('reset', () => setTimeout(() => { sync(); renderNeeds(); nomBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));
     renderNeeds(); sync();
@@ -70,12 +67,12 @@
   /* ---------- Retur: pilih nota dari daftar ---------- */
   const find = $('return-find');
   if (owner && find) {
-    const box = el('div', 'easy-return');
+    const box = el('section', 'easy-return easy-panel');
     box.innerHTML = '<div class="choice-step"><span>1</span>Pilih nota yang barangnya dikembalikan</div>' +
       '<input type="search" id="return-pick-q" placeholder="Cari nama pelanggan atau nomor nota" aria-label="Cari nota">' +
       '<div class="return-pick" id="return-pick" role="list"></div>' +
       '<p class="sm-t mut" style="margin:6px 0 0">Hanya nota lunas 30 hari terakhir yang bukan BON. Nota lebih lama: ketik nomornya di bawah.</p>';
-    find.before(box);
+    find.before(box); box.append(find);
     const renderPick = () => {
       const q = $('return-pick-q').value.trim().toLowerCase(), from = S.addDays(S.startOfDay(Date.now()), -29);
       const list = S.db.get().tx.filter(t => !t.batal && t.lunas && t.metode !== 'BON' && t.t >= from && (!q || t.no.toLowerCase().includes(q) || (t.pelanggan || '').toLowerCase().includes(q))).slice(-40).reverse().slice(0, 12);
@@ -96,14 +93,13 @@
     const rBox = chips(['Ukuran tidak sesuai', 'Barang rusak / cacat', 'Salah warna / motif', 'Salah ambil barang', 'Kelebihan beli'].map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: 'Lainnya' }]), it => {
       if (it.value === '__lain') { setVal(reason, ''); reason.focus(); } else setVal(reason, it.value);
     });
-    reason.closest('label').before(el('div', 'full choice-step', '<span>4</span>Kenapa dikembalikan?'), rBox);
-    rBox.classList.add('full');
-    const lines = $('return-lines');
-    lines.before(el('div', 'choice-step', '<span>2</span>Isi jumlah barang yang dikembalikan dan kondisinya'));
     const mBox = chips([{ value: 'T', label: 'Tunai dari laci' }, { value: 'B', label: 'Transfer' }, { value: 'Q', label: 'QRIS' }], it => setVal($('return-method'), it.value));
-    mBox.classList.add('full');
-    $('return-method').closest('label').hidden = true;
-    $('return-method').closest('label').before(el('div', 'full choice-step', '<span>3</span>Uang dikembalikan pakai apa?'), mBox);
+    rBox.classList.add('full'); mBox.classList.add('full');
+    const lines = $('return-lines'), mLabel = $('return-method').closest('label'), rLabel = reason.closest('label'), refLabel = $('return-ref').closest('label');
+    mLabel.hidden = true;
+    const p2 = el('section', 'easy-panel full'); lines.before(p2); p2.append(step(2, 'Isi jumlah barang yang dikembalikan dan kondisinya'), lines);
+    const p3 = panel(3, 'Uang dikembalikan pakai apa?', mBox, mLabel, refLabel); p2.after(p3);
+    p3.after(panel(4, 'Kenapa dikembalikan?', rBox, rLabel));
     const syncR = () => mark(mBox, $('return-method').value);
     $('return-form').addEventListener('reset', () => setTimeout(() => { syncR(); rBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));
     syncR();

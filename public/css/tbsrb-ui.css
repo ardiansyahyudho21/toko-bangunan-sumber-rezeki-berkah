@@ -559,3 +559,9 @@ html[data-theme] body .choice-chips.big .choice-chip{min-height:64px;display:fle
 html[data-theme] body .return-pick-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line,#e6e9f0)!important;border-radius:12px!important;background:#fff!important;text-align:left;cursor:pointer;font-size:13px;color:var(--mut,#6b7280)!important;min-height:0}
 .return-pick-i b{color:var(--ink,#111827);font-size:14px}
 html[data-theme] body .return-pick-i:hover,html[data-theme] body .return-pick-i.on{border-color:var(--blue,#2563eb)!important;background:var(--blue-l,#eef3ff)!important}
+/* Panel langkah */
+.easy-cash{gap:14px}
+.easy-panel{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line,#e6e9f0);border-radius:16px;background:var(--bg-soft,#f8fafc);margin-bottom:12px}
+.easy-panel>.choice-step{margin-top:0;padding-bottom:8px;border-bottom:1px dashed var(--line,#e6e9f0)}
+.easy-panel label{margin:0}
+html[data-theme] body #return-total{font-size:16px!important;font-weight:700;margin:4px 0 12px!important;padding:14px 16px;border-radius:14px;background:var(--blue-l,#eef3ff);color:var(--blue-d,#1d4ed8)!important;border:1px solid var(--blue,#2563eb)}
