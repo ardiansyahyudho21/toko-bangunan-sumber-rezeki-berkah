@@ -23,7 +23,7 @@
   const form = $('cash-form'), type = $('cash-type'), method = $('cash-method'), amount = $('cash-amount'), note = $('cash-note');
   if (form && type) {
     const KEPERLUAN = {
-      out: ['Bayar listrik', 'Beli bensin / solar', 'Makan & minum karyawan', 'Ongkos kirim / angkut'],
+      out: ['Bayar listrik', 'Beli bensin / solar', 'Makan & minum karyawan'],
       in: ['Tambah uang di laci', 'Pengembalian retur']
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];

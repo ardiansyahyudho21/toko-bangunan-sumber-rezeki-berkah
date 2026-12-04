@@ -566,3 +566,12 @@ html[data-theme] body .return-pick-i:hover,html[data-theme] body .return-pick-i.
 .easy-panel label{margin:0}
 html[data-theme] body #return-total{font-size:16px!important;font-weight:700;margin:4px 0 12px!important;padding:14px 16px;border-radius:14px;background:var(--blue-l,#eef3ff);color:var(--blue-d,#1d4ed8)!important;border:1px solid var(--blue,#2563eb)}
 .choice-hint{margin:0;padding:10px 12px;border-radius:10px;background:#fff;border-left:3px solid var(--blue,#2563eb);font-size:13.5px;color:var(--ink,#111827)}
+/* Buka / Tutup Kasir */
+.lock-box{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:#fff;border:1px dashed var(--line,#e6e9f0)}
+.lock-box span{font-size:13px;color:var(--mut,#6b7280)}
+.lock-box b{font-size:20px;color:var(--ink,#111827)}
+.lock-box small{font-size:12px;color:var(--mut,#6b7280)}
+html[data-theme] body .cash-result{margin:0!important;padding:12px 14px!important;border-radius:12px!important;background:#fff!important;border:1px solid var(--line,#e6e9f0);font-weight:600;font-size:14.5px}
+html[data-theme] body .cash-result.good{background:#ecfdf3!important;border-color:#16a34a!important;color:#166534!important}
+html[data-theme] body .cash-result.bad{background:#fff7ed!important;border-color:#ea580c!important;color:#9a3412!important}
+#open-form.easy-cash{display:flex;flex-direction:column}

@@ -1,0 +1,64 @@
+/* TB SRB - tutup-easy.js : Buka / Tutup Kasir dibuat bertahap dalam panel, dengan pilihan cepat.
+   Isian asli tetap dipakai oleh tutup.js; skrip ini hanya menata dan mengisinya. */
+(function (S) {
+  'use strict';
+  if (!S.ok) return;
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const setVal = (input, v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+  const step = (n, text) => el('div', 'choice-step', '<span>' + n + '</span>' + text);
+  const panel = (n, text, ...nodes) => { const p = el('section', 'easy-panel full'); p.append(step(n, text), ...nodes.filter(Boolean)); return p; };
+  const chips = (items, onPick) => {
+    const box = el('div', 'choice-chips');
+    items.forEach(it => {
+      const b = el('button', 'choice-chip', S.esc(it.label)); b.type = 'button';
+      b.onclick = () => { box.querySelectorAll('.choice-chip').forEach(x => x.classList.toggle('on', x === b)); onPick(it); };
+      box.appendChild(b);
+    });
+    return box;
+  };
+  const label = i => i.closest('label');
+  const nominal = (input, list) => chips(list.map(n => ({ label: S.rp(n).replace('Rp ', 'Rp'), v: n })), it => { setVal(input, S.num(it.v)); input.focus(); });
+
+  /* ---------- Buka kasir ---------- */
+  const open = $('open-form'), oa = $('open-amount');
+  if (open && oa) {
+    open.classList.remove('ops-button-row'); open.classList.add('easy-cash');
+    label(oa).firstChild.textContent = 'Jumlah modal (Rp) ';
+    const btn = open.querySelector('button[type=submit]');
+    open.prepend(
+      panel(1, 'Hitung uang modal yang ada di laci sekarang', el('p', 'choice-hint', 'Modal = uang kembalian yang disiapkan sebelum toko mulai jualan. Ketuk nominal atau ketik sendiri.'), nominal(oa, [50000, 100000, 200000, 300000, 500000]), label(oa)),
+      panel(2, 'Buka kasir', el('p', 'choice-hint', 'Setelah dibuka, modal dikunci sampai kasir ditutup. Kalau salah, minta pemilik membetulkan.'), btn)
+    );
+  }
+
+  /* ---------- Tutup kasir ---------- */
+  const f = $('f'), awal = $('awal'), hitung = $('hitung'), cat = $('cat'), hasil = $('hasil');
+  if (f && hitung) {
+    f.classList.add('easy-cash');
+    // Modal awal: tampilkan sebagai angka terkunci, bukan kotak ketik
+    label(awal).hidden = true;
+    const lock = el('div', 'lock-box', '<span>🔒 Modal awal (terkunci)</span><b id="awal-show">Rp 0</b><small>Diisi saat buka kasir, tidak bisa diubah di sini.</small>');
+    const showAwal = () => { $('awal-show').textContent = 'Rp ' + (awal.value || '0'); };
+    label(hitung).firstChild.textContent = 'Jumlah uang tunai di laci (Rp) ';
+    hitung.placeholder = 'Contoh: 1.500.000';
+    label(cat).firstChild.textContent = 'Catatan ';
+    const reasons = chips(['Kembalian kurang', 'Salah input harga', 'Uang terselip / belum ketemu', 'Uang lebih dari pelanggan', 'Lainnya (ketik sendiri)'].map(t => ({ label: t })), it => {
+      if (it.label.startsWith('Lainnya')) { setVal(cat, ''); cat.focus(); } else setVal(cat, it.label);
+    });
+    const btn = f.querySelector('button[type=submit]');
+    const p3 = panel(3, 'Kalau ada selisih, kenapa?', el('p', 'choice-hint', 'Wajib diisi bila uang di laci tidak sama dengan seharusnya. Kalau pas, lewati langkah ini.'), reasons, label(cat));
+    f.prepend(
+      panel(1, 'Lihat modal awal', lock),
+      panel(2, 'Hitung semua uang tunai di laci, lalu tulis jumlahnya', label(hitung), hasil),
+      p3,
+      panel(4, 'Tutup kasir', btn)
+    );
+    [...f.children].forEach(c => { if (!c.classList.contains('easy-panel') && !c.hidden && !c.matches('label[hidden]')) c.remove(); });
+    hasil.classList.add('cash-result');
+    new MutationObserver(showAwal).observe(awal, { attributes: true });
+    const tick = () => { showAwal(); const t = hasil.textContent; hasil.classList.toggle('bad', /Kurang|Lebih/.test(t)); hasil.classList.toggle('good', /Pas/.test(t)); };
+    hitung.addEventListener('input', tick); window.addEventListener('srb:update', () => setTimeout(tick, 0));
+    f.addEventListener('reset', () => setTimeout(tick, 0)); setTimeout(tick, 0);
+  }
+})(window.SRB);
