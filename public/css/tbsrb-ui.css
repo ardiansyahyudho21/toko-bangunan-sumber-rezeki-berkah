@@ -828,3 +828,20 @@ html[data-theme] body .btn.primary:hover{background:#1E90FF!important;border-col
 html[data-theme] body .mobile-hero,html[data-theme] body .lg-hero{background:linear-gradient(135deg,#007FFF 0%,#1E90FF 60%,#66CCFF 100%)!important}
 html[data-theme] body .mobile-bottom-nav a.active>i,html[data-theme] body .mobile-bottom-nav a.active .ic{background:#007FFF!important}
 .dq-blue .ic{background:#E6F3FF;color:#007FFF}
+/* Seragam: semua ikon, kotak angka, dan label memakai biru Azure (tanpa warna-warni) */
+.dq-card .ic,.dq-blue .ic,.dq-green .ic,.dq-violet .ic,.dq-amber .ic,.dq-rose .ic{background:#E6F3FF!important;color:#007FFF!important}
+@media (min-width:1100px){html[data-theme] body .dash-kpi>.card:nth-child(n){background:#fff!important;border:1px solid #D6E6F5!important}}
+html[data-theme] body .dash-kpi .card .l [data-ic],html[data-theme] body .kpi .ic{color:#007FFF!important}
+.ops-stat.in b,.ops-stat.out b,.ops-stat.rf b,.ops-stat.warn b,.ops-stat.on b{color:#007FFF!important}
+.ops-stat.in .bar i,.ops-stat.warn .bar i,.ops-stat.out .bar i{background:#007FFF!important}
+.si-qty,.rk-item .rk-q,.rk-item.rk-out .rk-q,.rk-item.rk-ret .rk-q{background:#E6F3FF!important;color:#007FFF!important}
+.si-item,.rk-item,.rk-item.rk-out,.rk-item.rk-ret{border-color:#CFE5FF!important}
+.si-explain,.rt-explain,.pay-amt,.pay-proof-show{background:#F0F8FF!important;border-color:#CFE5FF!important}
+.pay-amt b{color:#007FFF!important}
+.mc-ico{background:#E6F3FF!important;color:#007FFF!important}
+.pay-banner,.pay-warn{background:#F0F8FF!important;border-color:#CFE5FF!important}
+html[data-theme] body .rank-i .bar i,html[data-theme] body .bar i{background:#007FFF!important}
+html[data-theme] body .rank-i .bar{background:#E6F3FF!important}
+html[data-theme] body #k-low,html[data-theme] body #k-io .up,html[data-theme] body #k-io .down{color:#007FFF!important}
+html[data-theme] body #chart rect,html[data-theme] body #chart .bar{fill:#007FFF}
+html[data-theme] body .rank.slow .bar i{background:#66CCFF!important}
