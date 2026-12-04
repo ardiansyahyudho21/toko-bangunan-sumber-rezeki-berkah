@@ -949,3 +949,4 @@ html[data-theme] body[data-page="login"] .lg-card{min-height:0!important}
 .lg-card[data-step="pilih"] .lg-role-b svg{flex:0 0 22px;width:22px;height:22px}
 .lg-card[data-step="isi"] #login-form .lg-f input{min-height:50px}
 html[data-theme] body[data-page="login"] .lg::before{filter:blur(3px) saturate(1.05);transform:scale(1.04)}
+html[data-theme] body[data-page="login"] .lg-card{background:#fff!important;border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 2px 6px rgba(15,23,42,.06),0 18px 44px rgba(8,24,72,.28)!important;backdrop-filter:none!important}
