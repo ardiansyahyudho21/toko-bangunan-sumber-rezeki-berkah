@@ -782,7 +782,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     d.addEventListener('keydown', esc); d.body.appendChild(ov);
     return h;
   };
-  SRB.confirm = (msg, okLabel) => new Promise(res => { let done = false; SRB.modal({ title: 'Konfirmasi', body: '<p>' + SRB.esc(msg) + '</p>', onClose() { if (!done) res(false); }, actions: [{ label: 'Batal', cls: 'ghost', onClick() { done = true; res(false); } }, { label: okLabel || 'Ya, lanjut', cls: 'primary', onClick() { done = true; res(true); } }] }); });
+  SRB.confirm = (msg, okLabel) => new Promise(res => { let done = false; SRB.modal({ title: 'Konfirmasi', body: '<p>' + SRB.esc(msg) + '</p>', onClose() { if (!done) res(false); }, actions: [{ label: 'Batal', cls: 'ghost', onClick() { done = true; res(false); } }, { label: okLabel || 'Lanjutkan', cls: 'primary', onClick() { done = true; res(true); } }] }); });
   /* Diagram batang SVG sederhana (tanpa library). data = [{label, value, sub}] */
   SRB.barChart = (el, data, opt) => {
     opt = opt || {}; const W = 720, H = opt.h || 240, L = 56, B = 30, T = 12, R = 8, fmt = opt.fmt || (v => SRB.rp(v));
@@ -920,7 +920,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     const html = fn(f.el); if (!html) return;
     if (!hcEl) {
       hcEl = d.createElement('div'); hcEl.id = 'hc'; d.body.appendChild(hcEl);
-      hcEl.addEventListener('click', e => { if (e.target.closest('[data-hc-act="logout"]') && w.confirm('Keluar dari TB SRB?')) SRB.logout(); });
+      hcEl.addEventListener('click', async e => { if (e.target.closest('[data-hc-act="logout"]') && await SRB.confirm('Keluar dari TB SRB?', 'Keluar')) SRB.logout(); });
     }
     const wasOn = hcEl.classList.contains('on');
     hcEl.innerHTML = html; hcEl.className = 'hc hc-' + f.type + (o.interactive ? ' inter' : '') + (wasOn ? ' on' : '');
@@ -1021,7 +1021,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
       shell.querySelector('.topbar h1').insertAdjacentHTML('afterend', '<' + tag + ' class="demo-badge"' + (own ? ' href="pengaturan.html#zona"' : '') + ' title="Barang dan nota di aplikasi ini adalah data contoh (fiktif)"><span class="dl">DATA CONTOH</span><span class="ds">DEMO</span></' + tag + '>');
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });   // minta browser tidak menghapus data otomatis
-    d.getElementById('logout-btn').addEventListener('click', () => { if (w.confirm('Keluar dari TB SRB?')) SRB.logout(); });
+    d.getElementById('logout-btn').addEventListener('click', async () => { if (await SRB.confirm('Keluar dari TB SRB?', 'Keluar')) SRB.logout(); });
     SRB.refreshAvatar();
     d.getElementById('menu-btn').addEventListener('click', () => d.getElementById('sidebar').classList.toggle('open'));
     const tick = () => { const n = new Date(); d.getElementById('clock').textContent = HARI[n.getDay()] + ', ' + SRB.fmtDate(n) + ' · ' + SRB.fmtTime(n) + ':' + p2(n.getSeconds()); };

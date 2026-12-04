@@ -54,7 +54,7 @@
     if (!SRB.isOwner()) return;
     const body = document.createElement('div');
     body.innerHTML = '<p>Sesuaikan warna dan penerima menurut kebiasaan toko. Berlaku untuk nota BON baru; nota lama mempertahankan pembagian rangkap saat transaksi dibuat.</p>' + SRB.bonCopies().map((c,i) => '<div class="row"><label class="f">Warna rangkap ' + (i+1) + '<input maxlength="30" id="bc-w' + i + '" value="' + esc(c.warna) + '"></label><label class="f">Penerima<input maxlength="60" id="bc-p' + i + '" value="' + esc(c.penerima) + '"></label></div>').join('') + '<p class="sm-t mut">Label warna tercetak pada dokumen. Gunakan kertas NCR rangkap tiga untuk salinan fisik berwarna atau pilih cetak semua rangkap. Printer thermal tidak menghasilkan kertas berwarna.</p>';
-    SRB.modal({ title: 'Pembagian 3 rangkap nota', body, actions: [{label:'Batal',cls:'ghost'}, {label:'Simpan',cls:'primary',onClick() {
+    SRB.modal({ title: 'Pembagian 3 rangkap nota', body, actions: [{label:'Batal',cls:'ghost'}, {label:'Simpan pembagian',cls:'primary',onClick() {
       const result = [0,1,2].map(i => ({ warna: body.querySelector('#bc-w'+i).value.trim(), penerima: body.querySelector('#bc-p'+i).value.trim() }));
       if (result.some(c => !c.warna || !c.penerima)) { SRB.toast('Isi semua warna dan penerima','err'); return false; }
       const st = SRB.settings(), old = st.bonCopies; st.bonCopies = result;

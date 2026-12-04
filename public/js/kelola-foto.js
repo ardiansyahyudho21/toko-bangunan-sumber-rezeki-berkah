@@ -13,7 +13,7 @@
     $('photo-count').textContent = all.length + ' barang ditemukan.';
     $('photo-grid').innerHTML = all.slice(page * PER, (page + 1) * PER).map(p => {
       const r = SRB.photoRecord(p), s = status(p);
-      return '<article class="card photo-item"><img data-product-photo loading="lazy" src="' + SRB.esc(SRB.img(p)) + '" alt="Foto ' + SRB.esc(p.nama) + '"><span class="badge ' + (s === 'cocok' || s === 'pribadi' ? 'green' : 'gray') + '">' + labels[s] + '</span><h3>' + SRB.esc(p.nama) + '</h3><b>' + SRB.esc(p.sku) + '</b><code class="filename">' + SRB.esc(SRB.photoFilename(p)) + '</code><p class="sm-t mut">' + SRB.esc(p.foto ? 'Foto unggahan atau path pilihan Anda diprioritaskan.' : (r ? r.note : 'Gunakan foto barang yang sesuai dengan merek, model dan ukuran.')) + '</p>' + (r && r.source ? '<p><a target="_blank" rel="noopener noreferrer" href="' + SRB.esc(r.source) + '">Lihat sumber foto</a></p>' : '') + (owner ? '<div class="actions"><button class="btn primary" data-upload="' + SRB.esc(p.id) + '">Ganti foto</button><button class="btn" data-folder="' + SRB.esc(p.id) + '">Pakai berkas folder</button></div>' : '') + '</article>';
+      return '<article class="card photo-item"><img data-product-photo loading="lazy" src="' + SRB.esc(SRB.img(p)) + '" alt="Foto ' + SRB.esc(p.nama) + '"><span class="badge ' + (s === 'cocok' || s === 'pribadi' ? 'green' : 'gray') + '">' + labels[s] + '</span><h3>' + SRB.esc(p.nama) + '</h3><b>' + SRB.esc(p.sku) + '</b><code class="filename">' + SRB.esc(SRB.photoFilename(p)) + '</code><p class="sm-t mut">' + SRB.esc(p.foto ? 'Foto unggahan atau path pilihan Anda diprioritaskan.' : (r ? r.note : 'Gunakan foto barang yang sesuai dengan merek, model dan ukuran.')) + '</p>' + (r && r.source ? '<p><a target="_blank" rel="noopener noreferrer" href="' + SRB.esc(r.source) + '">Lihat sumber foto</a></p>' : '') + (owner ? '<div class="actions"><button class="btn" data-upload="' + SRB.esc(p.id) + '">Ganti foto</button><button class="btn" data-folder="' + SRB.esc(p.id) + '">Pakai berkas folder</button></div>' : '') + '</article>';
     }).join('') || '<div class="card photo-item">Barang tidak ditemukan.</div>';
     $('photo-page').textContent = (page + 1) + ' / ' + pages;
     $('photo-prev').disabled = page === 0; $('photo-next').disabled = page >= pages - 1;
@@ -28,7 +28,7 @@
     if (folder) {
       const p = SRB.P(folder.dataset.folder); if (!p) return;
       const path = SRB.photoPath(p);
-      if (!await SRB.confirm('Pastikan Anda sudah menaruh foto yang sesuai di ' + path + '. Foto folder akan menggantikan foto pilihan yang aktif pada data toko.', 'Ya, pakai foto folder')) return;
+      if (!await SRB.confirm('Pastikan Anda sudah menaruh foto yang sesuai di ' + path + '. Foto folder akan menggantikan foto pilihan yang aktif pada data toko.', 'Pakai foto folder')) return;
       const probe = new Image();
       probe.onerror = () => SRB.toast('Berkas tidak ditemukan atau tidak dapat dibaca. Periksa nama dan foldernya.', 'err');
       probe.onload = () => {

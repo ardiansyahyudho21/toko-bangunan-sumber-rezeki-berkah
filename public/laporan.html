@@ -22,20 +22,20 @@
 <link rel="stylesheet" href="css/themes.css?palette=dock-motion">
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/mobile-audit.css?v=stock-menu">
-<link rel="stylesheet" href="css/tbsrb-ui.css?v=9">
+<link rel="stylesheet" href="css/tbsrb-ui.css?v=11">
 </head>
 <body data-page="laporan" data-title="Laporan Penjualan" data-roles="owner">
 <main id="page-content">
 <div class="card mb">
   <div class="card-h"><div class="tabs" id="tabs"><button data-p="harian" class="on">Harian</button><button data-p="mingguan">Mingguan</button><button data-p="bulanan">Bulanan</button><button data-p="tahunan">Tahunan</button></div>
-    <select id="jml" style="width:auto"></select><div class="grow"></div><button class="btn sm green" id="xlsx" type="button" data-tip="Satu file Excel berisi 3 sheet: Penjualan, Kategori, Barang"><span data-ic="download" data-s="15"></span> Unduh Excel</button><button class="btn sm" id="csv"><span data-ic="download" data-s="15"></span> Unduh CSV</button></div>
+    <select id="jml" style="width:auto" aria-label="Jumlah periode ditampilkan"></select><div class="grow"></div><button class="btn sm green" id="xlsx" type="button" data-tip="Satu file Excel berisi 3 sheet: Penjualan, Kategori, Barang"><span data-ic="download" data-s="15"></span> Unduh Excel</button><button class="btn sm" id="csv"><span data-ic="download" data-s="15"></span> Unduh CSV</button></div>
   <div class="card-b" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-bottom:1px solid var(--line)" id="sumrow"></div>
   <div class="card-b" id="chart"></div>
   <div class="tbl-wrap"><table><thead><tr><th>Periode</th><th class="r">Jumlah nota</th><th class="r">Baris barang</th><th class="r">Penjualan</th><th class="r">Laba kotor</th><th class="r">Rata-rata / nota</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <div class="card mb">
   <div class="card-h"><h2>Kategori Barang: Sering vs Jarang Dibeli</h2><span class="sub">Berdasarkan jumlah nota yang memuat kategori tersebut</span><div class="grow"></div>
-    <select id="krange" style="width:auto"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">12 bulan terakhir</option><option value="0">Semua data</option></select></div>
+    <select id="krange" style="width:auto" aria-label="Rentang waktu kategori"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">12 bulan terakhir</option><option value="0">Semua data</option></select></div>
   <div class="card-b grid g2">
     <div><div class="sm-t b" style="color:var(--green);margin-bottom:8px">PALING SERING DIBELI</div><div class="rank" id="top-cat"></div></div>
     <div><div class="sm-t b" style="color:var(--amber);margin-bottom:8px">PALING JARANG DIBELI</div><div class="rank slow" id="slow-cat"></div></div>

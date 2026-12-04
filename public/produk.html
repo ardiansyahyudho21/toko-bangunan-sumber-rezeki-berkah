@@ -22,16 +22,16 @@
 <link rel="stylesheet" href="css/themes.css?palette=dock-motion">
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/mobile-audit.css?v=stock-menu">
-<link rel="stylesheet" href="css/tbsrb-ui.css?v=9">
+<link rel="stylesheet" href="css/tbsrb-ui.css?v=11">
 </head>
 <body data-page="produk" data-title="Katalog Barang" data-roles="owner,kasir">
 <main id="page-content">
 <div class="card">
   <div class="card-h">
     <div class="toolbar" style="flex:1">
-      <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Cari nama atau kode"></div>
-      <select id="kat"><option value="">Semua kategori</option></select>
-      <select id="sts"><option value="">Semua status</option><option value="menipis">Menipis</option><option value="habis">Habis</option><option value="nonaktif">Nonaktif</option></select>
+      <div class="search"><span data-ic="search"></span><input id="q" type="search" aria-label="Cari barang" placeholder="Cari nama atau kode"></div>
+      <select id="kat" aria-label="Saring kategori"><option value="">Semua kategori</option></select>
+      <select id="sts" aria-label="Saring status stok"><option value="">Semua status</option><option value="menipis">Menipis</option><option value="habis">Habis</option><option value="nonaktif">Nonaktif</option></select>
       <button class="btn green" id="xlsx" type="button" data-tip="Mengunduh semua barang sesuai pencarian dan filter di layar"><span data-ic="download" data-s="16"></span> Excel</button>
       <label class="btn" id="imp-wrap" style="cursor:pointer" data-tip="Tambah banyak barang sekaligus dari file CSV (di Excel: Simpan sebagai CSV). Unduh Template Excel untuk contoh kolom."><input type="file" id="imp-file" accept=".csv,.txt,text/csv" hidden><span data-ic="inbox" data-s="16"></span> Import Excel</label>
       <button class="btn" id="imp-tpl" type="button" data-tip="Unduh contoh file CSV yang bisa diisi di Excel">Template Excel</button>

@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="css/themes.css?palette=dock-motion">
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/mobile-audit.css?v=stock-menu">
-<link rel="stylesheet" href="css/tbsrb-ui.css?v=9">
+<link rel="stylesheet" href="css/tbsrb-ui.css?v=11">
 </head>
 <body data-page="pengaturan" data-title="Pengaturan" data-roles="owner">
 <main id="page-content">
@@ -32,7 +32,7 @@
     <div class="card-b prof-box">
       <button type="button" class="avatar avatar-xl" id="prof-av" aria-label="Ganti foto profil"></button>
       <div class="prof-info"><b id="prof-nama"></b><div class="sm-t mut" id="prof-role"></div>
-        <div class="prof-act"><button class="btn primary" id="prof-up" type="button">Unggah foto</button><button class="btn" id="prof-del" type="button">Hapus foto</button></div>
+        <div class="prof-act"><button class="btn" id="prof-up" type="button">Unggah foto</button><button class="btn" id="prof-del" type="button">Hapus foto</button></div>
         <div class="sm-t mut">PNG atau JPG. Foto dipotong persegi dan tampil bulat di pojok kanan atas.</div></div>
       <input type="file" id="prof-file" accept="image/*" hidden>
     </div><form class="card-b" id="f-profile-name"><label class="f">Nama tampilan<input id="profile-name" name="nama" required maxlength="100" autocomplete="name"></label><button class="btn primary" type="submit">Simpan nama</button></form></section>
@@ -43,7 +43,7 @@
       <label class="f full"><span>Keterangan di bawah nama toko <span class="info" tabindex="0" data-tip="Contoh: Material Bangunan dan Kelistrikan. Tampil di bawah nama toko pada sidebar, login, dan nota."><span data-ic="info" data-s="14"></span></span></span><input name="subjudul" required></label>
       <label class="f full"><span>Alamat (tercetak di nota) <span class="info" tabindex="0" data-tip="Dicetak pada bagian atas nota."><span data-ic="info" data-s="14"></span></span></span><input name="alamat"></label>
       <label class="f">Telepon<input name="telp"></label><div></div>
-      <div class="full"><button class="btn primary" type="submit">Simpan</button></div>
+      <div class="full"><button class="btn primary" type="submit">Simpan identitas toko</button></div>
     </form></section>
   <section class="card"><div class="card-h"><h2>Nota &amp; Pembayaran</h2></div>
     <form class="card-b form-grid" id="f-nota">
@@ -55,7 +55,7 @@
       <label class="f"><span>Bank tujuan transfer <span class="info" tabindex="0" data-tip="Ditampilkan ke kasir saat pelanggan memilih pembayaran Transfer."><span data-ic="info" data-s="14"></span></span></span><input name="bank"></label>
       <label class="f">No. rekening<input name="rek"></label>
       <label class="f full">Atas nama<input name="an"></label>
-      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Simpan</button><button class="btn" type="button" id="tes-nota" data-tip="Mencetak ulang nota transaksi terbaru, berguna untuk menguji ukuran kertas."><span data-ic="printer" data-s="16"></span> Cetak nota terakhir</button></div>
+      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Simpan pengaturan nota</button><button class="btn" type="button" id="tes-nota" data-tip="Mencetak ulang nota transaksi terbaru, berguna untuk menguji ukuran kertas."><span data-ic="printer" data-s="16"></span> Cetak nota terakhir</button></div>
       <div class="full note" id="nota-tip"></div>
     </form></section>
   <section class="card"><div class="card-h"><h2>Tarif Ongkir (Radius) <span class="info" tabindex="0" data-tip="Hanya mengisi otomatis kolom ongkir di Kasir. Kasir tetap bisa mengubah angkanya manual."><span data-ic="info" data-s="14"></span></span></h2></div>

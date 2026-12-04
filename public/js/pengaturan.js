@@ -29,25 +29,25 @@
   const showQ = () => { $('qris-prev').innerHTML = S().qris ? '<img src="' + SRB.esc(S().qris) + '" alt="QRIS toko">' : '<span class="sm-t mut">Belum ada</span>'; $('qris-del').classList.toggle('hide', !S().qris); };
   $('qris-file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const img = await SRB.resizeImage(f, 700, 0.92); S().qris = img; SRB.db.save(); showQ(); SRB.toast('QRIS toko disimpan', 'ok'); } catch (err) { SRB.toast('Gambar tidak dapat dibaca', 'err'); } e.target.value = ''; });
   $('qris-del').addEventListener('click', () => { S().qris = ''; SRB.db.save(); showQ(); SRB.toast('QRIS toko dihapus'); }); showQ();
-  $('restore').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { if (!(await SRB.confirm('Data saat ini akan diganti dengan isi cadangan. Lanjutkan?'))) return; try { const chk = (() => { try { return SRB.validateDB(JSON.parse(r.result)); } catch (x) { return 'file bukan JSON yang valid'; } })(); if (chk) throw new Error('Cadangan ditolak: ' + chk); SRB.backupNow(); SRB.db.importJSON(r.result); SRB.toast('Data dipulihkan'); setTimeout(() => location.reload(), 600); } catch (err) { SRB.toast(err.message, 'err'); } }; r.readAsText(f); });
+  $('restore').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { if (!(await SRB.confirm('Data saat ini akan diganti dengan isi cadangan.', 'Pulihkan dari cadangan'))) return; try { const chk = (() => { try { return SRB.validateDB(JSON.parse(r.result)); } catch (x) { return 'file bukan JSON yang valid'; } })(); if (chk) throw new Error('Cadangan ditolak: ' + chk); SRB.backupNow(); SRB.db.importJSON(r.result); SRB.toast('Data dipulihkan'); setTimeout(() => location.reload(), 600); } catch (err) { SRB.toast(err.message, 'err'); } }; r.readAsText(f); });
   // Tindakan berbahaya: harus mengetik kata konfirmasi. Cadangan (file JSON) diunduh otomatis sebelum data diubah,
   // dan 1 salinan otomatis juga disimpan di browser. Akun, password, identitas toko, dan pengaturan nota TIDAK ikut direset.
-  const doReset = (mode, msg, kata) => {
+  const doReset = (mode, msg, kata, aksi) => {
     const body = document.createElement('div');
     body.innerHTML = '<p style="margin:0 0 8px">' + SRB.esc(msg) + '</p><p class="sm-t mut" style="margin:0 0 12px">Akun, password, identitas toko, dan pengaturan nota tidak berubah. Cadangan (file) diunduh otomatis lebih dulu.</p><label class="f">Ketik <b>' + kata + '</b> untuk melanjutkan<input id="cf-kata" autocomplete="off" placeholder="' + kata + '"></label>';
-    SRB.modal({ title: 'Konfirmasi', body, actions: [{ label: 'Batal', cls: 'ghost' }, { label: 'Lanjutkan', cls: 'danger', onClick() {
+    SRB.modal({ title: 'Konfirmasi', body, actions: [{ label: 'Batal', cls: 'ghost' }, { label: aksi, cls: 'danger', onClick() {
       if (body.querySelector('#cf-kata').value.trim().toUpperCase() !== kata) { SRB.toast('Ketik ' + kata + ' dengan benar', 'err'); return false; }
       try { SRB.backupNow(); } catch (e) { /* unduhan gagal: salinan otomatis di browser tetap dibuat oleh reset() */ }
       try { SRB.db.reset(mode); } catch (e) { SRB.toast('Gagal: ' + e.message, 'err'); return false; }
       SRB.toast('Selesai. Memuat ulang…'); setTimeout(() => location.reload(), 600);
     } }] });
   };
-  $('reset-bersih').addEventListener('click', () => doReset('bersih', 'SEMUA barang dan SEMUA riwayat (nota, stok masuk, koreksi, tutup kasir) dihapus. Katalog menjadi kosong, siap diisi barang asli.', 'MULAI'));
-  $('reset-kosong').addEventListener('click', () => doReset('kosong', 'Semua nota, stok masuk, koreksi, dan tutup kasir dihapus. Daftar barang tetap ada, stok menjadi 0.', 'HAPUS'));
-  $('reset-demo').addEventListener('click', () => doReset(undefined, 'Barang dan riwayat diganti dengan data contoh fiktif.', 'RESET'));
+  $('reset-bersih').addEventListener('click', () => doReset('bersih', 'SEMUA barang dan SEMUA riwayat (nota, stok masuk, koreksi, tutup kasir) dihapus. Katalog menjadi kosong, siap diisi barang asli.', 'MULAI', 'Hapus semua data'));
+  $('reset-kosong').addEventListener('click', () => doReset('kosong', 'Semua nota, stok masuk, koreksi, dan tutup kasir dihapus. Daftar barang tetap ada, stok menjadi 0.', 'HAPUS', 'Hapus riwayat'));
+  $('reset-demo').addEventListener('click', () => doReset(undefined, 'Barang dan riwayat diganti dengan data contoh fiktif.', 'RESET', 'Ganti dengan data contoh'));
   /* Salinan otomatis terakhir (dibuat sebelum reset / pemulihan) */
   const snapInfo = () => { const i = SRB.db.snapshotInfo(); $('snap-info').textContent = i ? 'Salinan server sebelum reset/restore: ' + SRB.fmtDT(i.t) : 'Belum ada salinan server sebelum reset atau pemulihan'; $('snap-restore').classList.toggle('hide', !i); };
-  $('snap-restore').addEventListener('click', async () => { if (!(await SRB.confirm('Data saat ini diganti dengan salinan otomatis terakhir. Lanjutkan?'))) return; try { SRB.db.restoreSnapshot(); SRB.toast('Data dipulihkan'); setTimeout(() => location.reload(), 600); } catch (err) { SRB.toast(err.message, 'err'); } });
+  $('snap-restore').addEventListener('click', async () => { if (!(await SRB.confirm('Data saat ini diganti dengan salinan otomatis terakhir.', 'Pulihkan salinan'))) return; try { SRB.db.restoreSnapshot(); SRB.toast('Data dipulihkan'); setTimeout(() => location.reload(), 600); } catch (err) { SRB.toast(err.message, 'err'); } });
   snapInfo();
   /* Kelola akun */
   const renderUsers = () => {

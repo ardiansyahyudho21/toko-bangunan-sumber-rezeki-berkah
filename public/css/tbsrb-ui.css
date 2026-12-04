@@ -459,3 +459,18 @@ html[data-theme] body[data-page="login"] .lg-card{height:auto!important;max-heig
  html[data-theme] body[data-page="login"] .lg-hero h2{display:block!important;font-size:30px!important;margin:0!important}
  html[data-theme] body[data-page="login"] .lg-hero p,html[data-theme] body[data-page="login"] .lg-eyebrow{display:none!important}
 }
+
+/* === PRINSIP UX (cheat sheet): satu aksi utama per tampilan, aksi penting menonjol === */
+html[data-theme] body .record-actions .btn.green[data-a="pay"]{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important}
+html[data-theme] body .btn.green:not([data-a="pay"]){color:var(--green-ink,#05603f)!important}
+html[data-theme] body input::placeholder,html[data-theme] body textarea::placeholder{color:#6b7280!important;opacity:1}
+
+/* === Panel lipat: ganti segitiga bawaan browser dengan chevron modern === */
+html[data-theme] body details>summary{list-style:none!important}
+html[data-theme] body details>summary::-webkit-details-marker,html[data-theme] body details>summary::marker{display:none!important;content:""!important}
+html[data-theme] body details:not(.more):not(.opt):not(.audit-history)>summary{position:relative;padding-right:44px!important;cursor:pointer}
+html[data-theme] body details:not(.more):not(.opt):not(.audit-history)>summary::after{content:"";position:absolute;right:10px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:#f1f4f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .25s ease,background-color .2s ease}
+html[data-theme] body details:not(.more):not(.opt):not(.audit-history)[open]>summary::after{transform:rotate(180deg);background-color:var(--blue-l,#eef3ff);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+html[data-theme] body details:not(.more):not(.opt):not(.audit-history)>summary:hover::after{background-color:#e6ebf3}
+html[data-theme] body details.audit-settings-panel>summary{display:flex;align-items:center;min-height:56px;padding:14px 52px 14px 18px!important;font-size:15px}
+html[data-theme] body details.audit-settings-panel>summary::after{right:14px}

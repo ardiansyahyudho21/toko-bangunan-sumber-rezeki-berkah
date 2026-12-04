@@ -33,8 +33,9 @@
     }
     const close = () => setProfileOpen(false);
     trigger.addEventListener('click', () => setProfileOpen(sheet.hidden));
-    sheet.querySelector('.mobile-profile-logout').addEventListener('click', () => {
-      if (window.confirm('Keluar dari TB SRB?')) SRB.logout();
+    sheet.querySelector('.mobile-profile-logout').addEventListener('click', async () => {
+      close();
+      if (await SRB.confirm('Keluar dari TB SRB?', 'Keluar')) SRB.logout();
     });
     sheet.querySelector('.mobile-profile-settings')?.addEventListener('click', event => {
       if (page !== 'pengaturan') return;
