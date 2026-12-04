@@ -18,4 +18,26 @@
   const att = document.querySelector('[aria-label="Pekerjaan yang perlu diperiksa"]');
   if (att) att.after(sec); else document.getElementById('page-content').prepend(sec);
   const old = document.querySelector('.task-grid'); if (old) old.hidden = true;
+
+  // Layar lebar: kolom utama (angka, grafik, nota) + kolom samping (perlu diperiksa, menu cepat).
+  // Setiap bagian diberi penanda supaya bisa dikembalikan ke tempat asalnya saat layar kembali sempit.
+  const pc = document.getElementById('page-content');
+  const lay = document.createElement('div'); lay.className = 'dash-layout';
+  const mainC = document.createElement('div'); mainC.className = 'dash-main';
+  const sideC = document.createElement('aside'); sideC.className = 'dash-side';
+  lay.append(mainC, sideC);
+  const homes = new Map();
+  const park = el => { if (!homes.has(el)) { const m = document.createComment('dash-home'); el.before(m); homes.set(el, m); } return el; };
+  const mq = matchMedia('(min-width: 1100px)');
+  const apply = () => {
+    if (mq.matches && !lay.isConnected) {
+      const kpi = pc.querySelector('.grid.g4'), mains = [kpi, pc.querySelector('.grid.g-2-1'), pc.querySelector('.grid.g2')].filter(Boolean), sides = [att, sec].filter(Boolean);
+      if (kpi) kpi.classList.add('dash-kpi');
+      (att || sec).before(lay);
+      mainC.append(...mains.map(park)); sideC.append(...sides.map(park));
+    } else if (!mq.matches && lay.isConnected) {
+      homes.forEach((m, el) => m.replaceWith(el)); homes.clear(); lay.remove();
+    }
+  };
+  mq.addEventListener('change', apply); apply();
 })(window.SRB);
