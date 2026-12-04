@@ -38,7 +38,7 @@
     f.classList.add('easy-cash');
     // Modal awal: tampilkan sebagai angka terkunci, bukan kotak ketik
     label(awal).hidden = true;
-    const lock = el('div', 'lock-box', '<span>🔒 Modal awal (terkunci)</span><b id="awal-show">Rp 0</b><small>Diisi saat buka kasir, tidak bisa diubah di sini.</small>');
+    const lock = el('div', 'lock-box', '<span class="lock-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Modal awal (terkunci)</span><b id="awal-show">Rp 0</b><small>Diisi saat buka kasir, tidak bisa diubah di sini.</small>');
     const showAwal = () => { $('awal-show').textContent = 'Rp ' + (awal.value || '0'); };
     label(hitung).firstChild.textContent = 'Jumlah uang tunai di laci (Rp) ';
     hitung.placeholder = 'Contoh: 1.500.000';
@@ -60,5 +60,42 @@
     const tick = () => { showAwal(); const t = hasil.textContent; hasil.classList.toggle('bad', /Kurang|Lebih/.test(t)); hasil.classList.toggle('good', /Pas/.test(t)); };
     hitung.addEventListener('input', tick); window.addEventListener('srb:update', () => setTimeout(tick, 0));
     f.addEventListener('reset', () => setTimeout(tick, 0)); setTimeout(tick, 0);
+  }
+
+  /* ---------- Pilihan awal: dua kartu Buka kasir / Tutup kasir ---------- */
+  const sec = $('f') && $('f').closest('section');
+  if (sec) {
+    const [, stats, help] = sec.children;
+    stats.classList.add('kasir-stats'); help.classList.add('kasir-help');
+    sec.dataset.mode = 'pilih';
+    const pick = el('div', 'kasir-choice card-b');
+    pick.innerHTML =
+      '<p class="kasir-q">Mau apa sekarang?</p>' +
+      '<div class="kasir-cards">' +
+      '<button type="button" class="kasir-card" data-go="buka"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></span><b>Buka kasir</b><small>Sebelum mulai jualan. Isi modal uang kembalian di laci.</small><em id="kc-buka"></em></button>' +
+      '<button type="button" class="kasir-card" data-go="tutup"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><b>Tutup kasir</b><small>Setelah selesai jualan. Hitung uang di laci dan cocokkan.</small><em id="kc-tutup"></em></button>' +
+      '</div>';
+    sec.children[0].after(pick);
+    const back = el('button', 'btn kasir-back', '← Kembali ke pilihan'); back.type = 'button';
+    pick.after(back);
+    const me = S.session().username;
+    const status = () => {
+      const a = S.activeShift(me);
+      $('kc-buka').textContent = a ? 'Kasir sudah dibuka ' + S.fmtDT(a.openedAt) : 'Kasir belum dibuka';
+      $('kc-tutup').textContent = a ? 'Siap ditutup' : 'Buka kasir dulu';
+      pick.querySelector('[data-go=buka]').classList.toggle('dim', !!a);
+      pick.querySelector('[data-go=tutup]').classList.toggle('dim', !a);
+      return a;
+    };
+    pick.addEventListener('click', e => {
+      const b = e.target.closest('[data-go]'); if (!b) return;
+      const a = status(), go = b.dataset.go;
+      if (go === 'buka' && a) return S.toast('Kasir sudah dibuka. Pilih "Tutup kasir" kalau sudah selesai jualan.');
+      if (go === 'tutup' && !a) return S.toast('Kasir belum dibuka. Pilih "Buka kasir" dulu.');
+      sec.dataset.mode = go; sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    back.onclick = () => { sec.dataset.mode = 'pilih'; status(); };
+    window.addEventListener('srb:update', () => { const a = status(); if ((sec.dataset.mode === 'buka' && a) || (sec.dataset.mode === 'tutup' && !a)) sec.dataset.mode = 'pilih'; });
+    status();
   }
 })(window.SRB);

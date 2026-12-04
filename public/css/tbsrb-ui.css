@@ -575,3 +575,21 @@ html[data-theme] body .cash-result{margin:0!important;padding:12px 14px!importan
 html[data-theme] body .cash-result.good{background:#ecfdf3!important;border-color:#16a34a!important;color:#166534!important}
 html[data-theme] body .cash-result.bad{background:#fff7ed!important;border-color:#ea580c!important;color:#9a3412!important}
 #open-form.easy-cash{display:flex;flex-direction:column}
+/* Pilihan Buka / Tutup Kasir */
+section[data-mode="pilih"] .kasir-stats,section[data-mode="pilih"] .kasir-help,section[data-mode="pilih"] #f,section[data-mode="pilih"] .kasir-back{display:none!important}
+section[data-mode="buka"] .kasir-choice,section[data-mode="tutup"] .kasir-choice{display:none!important}
+section[data-mode="buka"] .kasir-stats,section[data-mode="buka"] #f{display:none!important}
+.kasir-back{margin:14px 18px 0;align-self:flex-start}
+.kasir-q{font-weight:700;font-size:16px;margin:0 0 12px}
+.kasir-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+html[data-theme] body .kasir-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;min-height:170px;border:1px solid var(--line,#e6e9f0)!important;border-radius:16px!important;background:#fff!important;text-align:left;cursor:pointer;color:var(--ink,#111827)!important;box-shadow:none!important}
+html[data-theme] body .kasir-card:hover{border-color:var(--blue,#2563eb)!important;background:var(--blue-l,#eef3ff)!important}
+.kasir-card .ic{font-size:28px}
+.kasir-card b{font-size:18px}
+.kasir-card small{font-size:13.5px;color:var(--mut,#6b7280);font-weight:500}
+.kasir-card em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue-d,#1d4ed8);margin-top:auto}
+.kasir-card.dim{opacity:.55}
+.kasir-card.dim em{color:var(--mut,#6b7280)}
+.kasir-card .ic{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--blue-l,#eef3ff);color:var(--blue,#2563eb)}
+.kasir-card.dim .ic{background:#f1f5f9;color:var(--mut,#6b7280)}
+.lock-l{display:inline-flex;align-items:center;gap:6px}
