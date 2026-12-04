@@ -18,7 +18,7 @@
   menu.className = 'stock-menu card stock-cards';
   menu.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mengurus apa?</p><div class="kasir-cards">' +
     CARDS.map(c => (c.href ? '<a class="kasir-card" href="' + c.href + '">' : '<button type="button" class="kasir-card" data-stock-view="' + c.v + '">') + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small>' + (c.id ? '<em id="' + c.id + '"></em>' : '') + (c.href ? '</a>' : '</button>')).join('') +
-    '</div></div><div class="card-b ops-today"><p class="kasir-q">Kondisi stok</p><div class="ops-stats stock-health" id="sc-health"></div></div><div class="card-b ops-today"><p class="kasir-q">Hari ini</p><div class="ops-stats" id="sc-stats"></div></div>';
+    '</div></div><div class="card-b ops-today"><p class="kasir-q">Kondisi stok</p><div class="ops-stats stock-health" id="sc-health"></div><button type="button" class="wa-restok" id="sc-wa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg><span><b>Pesan restok ke supplier lewat WhatsApp</b><small id="sc-wa-sub">Pilih barang yang menipis atau habis, lalu kirim daftarnya.</small></span></button></div><div class="card-b ops-today"><p class="kasir-q">Hari ini</p><div class="ops-stats" id="sc-stats"></div></div>';
 
   // Bagian Retur
   const ret = document.createElement('section');
@@ -49,6 +49,7 @@
     const habis = ps0.filter(p => p.stok <= 0).length, tipis = ps0.filter(p => p.stok > 0 && p.stok <= p.min).length, aman = tot - habis - tipis;
     const pct = n => tot ? Math.round(n * 100 / tot) : 0;
     const hl = (l, n, sub, cls, href) => '<a class="ops-stat ' + cls + '" href="' + href + '"><span>' + l + '</span><b>' + S.num(n) + ' <small class="of">dari ' + S.num(tot) + '</small></b><i class="bar"><i style="width:' + pct(n) + '%"></i></i><small>' + pct(n) + '% · ' + sub + '</small></a>';
+    $('sc-wa-sub').textContent = (habis + tipis) ? (habis + tipis) + ' barang perlu dipesan (' + tipis + ' menipis, ' + habis + ' habis). Ketuk untuk memilih dan mengirim daftarnya.' : 'Semua stok aman. Tetap bisa dipakai untuk memesan barang lain.';
     $('sc-health').innerHTML = hl('Aman', aman, 'stok di atas batas minimum', 'in', 'produk.html') + hl('Menipis', tipis, 'segera restok', 'warn', 'produk.html?f=menipis') + hl('Habis', habis, 'stok 0, tidak bisa dijual', 'out', 'produk.html?f=habis');
     const ps = S.db.get().products.filter(p => p.aktif !== false);
     $('sc-all').textContent = S.num(ps.length) + ' barang aktif';
@@ -57,6 +58,7 @@
     $('sc-retur').textContent = 'Hari ini: ' + rt.length + ' retur';
   };
 
+  $('sc-wa').addEventListener('click', () => $('btn-restok').click());
   // Kartu Retur ditangani di sini; kartu lain diteruskan ke stok.js.
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-stock-view]'); if (!b) return;

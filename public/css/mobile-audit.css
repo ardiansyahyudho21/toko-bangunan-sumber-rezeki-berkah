@@ -126,13 +126,6 @@ html[data-theme] .shift-state a.shift-indicator[data-active="true"] {
   .stock-menu { grid-template-columns: 1fr; }
 }
 
-@media screen and (min-width:861px) {
-  body[data-page=stok] #stock-menu,
-  body[data-page=stok] #stock-back { display: none; }
-  body[data-page=stok] #stock-content[hidden],
-  body[data-page=stok] #stock-history[hidden] { display: block !important; }
-  body[data-page=stok] #stock-in[hidden] { display: grid !important; }
-}
 
 body[data-page=kasir] .mobile-flow-head { display: block; }
 body[data-page=kasir] .flow-heading {

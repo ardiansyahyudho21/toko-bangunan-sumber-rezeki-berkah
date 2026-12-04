@@ -638,3 +638,10 @@ a.ops-stat:hover{border-color:var(--blue,#2563eb)}
 .ops-stat.in .bar i{background:#16a34a}.ops-stat.warn .bar i{background:#d97706}.ops-stat.out .bar i{background:#dc2626}
 .ops-stat.warn b{color:#b45309}.ops-stat.out b{color:#b91c1c}
 html[data-theme] body #sc-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-theme] body main button.btn.wa-restok,html[data-theme] body .wa-restok{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px!important;min-height:0!important;border-radius:14px!important;background:#16a34a!important;color:#fff!important;border:0!important;text-align:left;justify-content:flex-start!important}
+html[data-theme] body .wa-restok:hover{background:#15803d!important}
+.wa-restok span{display:flex;flex-direction:column;gap:2px}
+.wa-restok b{font-size:15px}
+.wa-restok small{font-size:12.5px;opacity:.9;font-weight:500}
+html[data-theme] body .wa-restok *{color:#fff!important}
+html[data-theme] body .wa-restok{cursor:pointer;font:inherit}
