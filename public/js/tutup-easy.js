@@ -39,7 +39,13 @@
     // Modal awal: tampilkan sebagai angka terkunci, bukan kotak ketik
     label(awal).hidden = true;
     const lock = el('div', 'lock-box', '<span class="lock-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Modal awal (terkunci)</span><b id="awal-show">Rp 0</b><small>Diisi saat buka kasir, tidak bisa diubah di sini.</small>');
-    const showAwal = () => { $('awal-show').textContent = 'Rp ' + (awal.value || '0'); };
+    const laci = el('div', 'laci-box');
+    const showAwal = () => {
+      $('awal-show').textContent = 'Rp ' + (awal.value || '0');
+      const me0 = S.session().username, st = S.shiftState(me0), a = S.activeShift(me0), m = a ? a.awal : 0, total = m + st.tunai;
+      const row = (l, v, sign, cls) => '<div class="laci-r ' + (cls || '') + '"><span>' + l + '</span><b>' + sign + S.rp(v) + '</b></div>';
+      laci.innerHTML = '<p class="laci-h">Uang tunai di laci sekarang</p>' + row('Modal awal', m, '') + row('Penjualan tunai', st.penjualanTunai, '+ ', 'in') + row('Uang masuk tunai (Uang Toko)', st.kasMasuk, '+ ', 'in') + row('Uang keluar & retur tunai', st.kasKeluar, '− ', 'out') + '<div class="laci-r tot"><span>Seharusnya ada di laci</span><b>' + S.rp(total) + '</b></div><small>Uang masuk tunai dari menu Uang Toko otomatis ditambahkan di sini.</small>';
+    };
     label(hitung).firstChild.textContent = 'Jumlah uang tunai di laci (Rp) ';
     hitung.placeholder = 'Contoh: 1.500.000';
     label(cat).firstChild.textContent = 'Catatan ';
@@ -49,7 +55,7 @@
     const btn = f.querySelector('button[type=submit]');
     const p3 = panel(3, 'Kalau ada selisih, kenapa?', el('p', 'choice-hint', 'Wajib diisi bila uang di laci tidak sama dengan seharusnya. Kalau pas, lewati langkah ini.'), reasons, label(cat));
     f.prepend(
-      panel(1, 'Lihat modal awal', lock),
+      panel(1, 'Lihat isi laci sekarang', lock, laci),
       panel(2, 'Hitung semua uang tunai di laci, lalu tulis jumlahnya', label(hitung), hasil),
       p3,
       panel(4, 'Tutup kasir', btn)
@@ -58,7 +64,7 @@
     hasil.classList.add('cash-result');
     new MutationObserver(showAwal).observe(awal, { attributes: true });
     const tick = () => { showAwal(); const t = hasil.textContent; hasil.classList.toggle('bad', /Kurang|Lebih/.test(t)); hasil.classList.toggle('good', /Pas/.test(t)); };
-    hitung.addEventListener('input', tick); window.addEventListener('srb:update', () => setTimeout(tick, 0));
+    hitung.addEventListener('input', tick); window.addEventListener('srb:update', () => setTimeout(tick, 0)); setInterval(showAwal, 15000);
     f.addEventListener('reset', () => setTimeout(tick, 0)); setTimeout(tick, 0);
   }
 
