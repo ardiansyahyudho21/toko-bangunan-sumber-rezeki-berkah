@@ -12,7 +12,9 @@ Kolom **Verifikasi/Tindak Lanjut oleh Mahasiswa** wajib diisi sendiri setelah me
 | 4 | 2026-12-04. Claude Code (Claude Sonnet 5.5) | Melepas Supabase: mengganti hash password ke PBKDF2, menulis ulang `server/password-provider.mjs`, menambah jalur pemulihan owner di `server/auth.mjs`, menghapus tes dan konfigurasi Supabase, serta memindahkan database D1 ke akun Cloudflare baru. Keputusan pelepasan dan pemindahan akun ditetapkan oleh mahasiswa. | |
 | 5 | 2026-12-04. Claude Code (Claude Sonnet 5.5) | Menyusun draf Laporan Akhir Proyek Software (format Bab X, sistematika Bab 9.2) dari fakta repositori: narasi Bab I sampai V, tabel kebutuhan dan basis data, daftar pustaka. Data yang tidak tersedia (NIM, dosen, UAT, diagram, tangkapan layar) dibiarkan kuning untuk diisi mahasiswa. | |
 | 6 | 2026-12-04. Claude Code (Claude Sonnet 5.5) | Menata ulang tampilan bergaya One UI (`public/css/oneui.css` dan tautannya pada 14 halaman HTML): warna, sudut, jarak, tombol, dan menu seluler. Logika aplikasi tidak diubah. | |
-| 7 | | | |
+| 7 | 2026-12-04. Claude Code (Claude Opus 5.5) | Lanjutan penataan tampilan: dasbor biru bergaris tipis, halaman masuk dengan ilustrasi toko, penerapan prinsip UX (satu aksi utama per kartu, teks tombol yang jelas, label isian, kontras AA) dan ikon chevron pada panel lipat (`public/css/tbsrb-ui.css`, beberapa file `public/js/` dan HTML). Logika aplikasi tidak diubah. | |
+| 8 | 2026-12-04. Google Stitch (dijalankan lewat Claude Code) | Membuat mockup desain UI di proyek Stitch "TB SRB POS": sistem desain (warna, tipografi, komponen) serta layar Ringkasan, Kasir, Halaman Masuk dan Katalog Barang, berdasarkan tampilan aplikasi yang sudah berjalan. Prompt tersimpan di `Dokumen Pendukung/Prompt Desain UI Google Stitch.md`. | |
+| 9 | | | |
 
 ## Catatan keterbukaan
 
