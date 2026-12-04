@@ -4,7 +4,7 @@ import {localIdentity,token,limit} from './auth.mjs';
 import {createCredential,discardCredential,validatePassword} from './password-provider.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
-const ownOps=new Set(['addStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive','addUser','patch','reset','restore','restoreSnapshot']);
+const ownOps=new Set(['addStockIn','approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive','addUser','patch','reset','restore','restoreSnapshot']);
 const sharedOps=new Set(['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','profile']);
 const productFields=['nama','sku','kategori','merk','jenis','ukuran','motif','satuan','isi_dus','luas_dus','ket','harga_beli','harga_jual','min','rak','foto','aktif'];
 const userFields=['username','nama','role','aktif','foto'];

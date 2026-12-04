@@ -50,7 +50,7 @@
       (tx.pelanggan && tx.pelanggan !== 'Umum' ? '<button type="button" class="choice-chip pay-fill" id="p-fill">Pengirim: ' + SRB.esc(tx.pelanggan) + '</button>' : '') +
       '<div class="pay-proof"><b>Foto bukti transfer / mutasi asli</b><small>Foto atau screenshot layar m-banking yang menunjukkan uang masuk. Disimpan di nota sebagai bukti.</small>' +
       '<div class="pay-proof-row"><label class="pay-up"><input type="file" accept="image/*" id="p-f" hidden><span id="p-prev">' + SRB.icon('image', 22) + '<em>Ketuk untuk pilih foto</em></span></label>' +
-      '<figure class="pay-ex"><img src="assets/contoh-mutasi.png" alt="Contoh bukti mutasi"><figcaption>Contoh foto yang benar</figcaption></figure></div></div>';
+      '<figure class="pay-ex"><img src="assets/contoh-bukti.png" alt="Contoh bukti transfer"><figcaption>Contoh foto yang benar</figcaption></figure></div></div>';
     let bukti = '';
     body.querySelector('#p-f').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { let q = 0.7, d = await SRB.resizeImage(f, 1000, q); while (d.length > 210000 && q > 0.3) { q -= 0.15; d = await SRB.resizeImage(f, 800, q); } if (d.length > 210000) throw new Error(); bukti = d; body.querySelector('#p-prev').innerHTML = '<img src="' + d + '" alt="Bukti"><em>Ganti foto</em>'; } catch (_) { SRB.toast('Foto tidak bisa dipakai, coba foto lain', 'err'); } };
     const fill = body.querySelector('#p-fill'); if (fill) fill.onclick = () => { body.querySelector('#p-r').value = tx.pelanggan; fill.classList.add('on'); };

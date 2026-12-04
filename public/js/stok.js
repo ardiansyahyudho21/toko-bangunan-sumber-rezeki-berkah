@@ -36,9 +36,9 @@
     const hb = $('f-hb').value.trim()==='' ? p.harga_beli : packs && packs.checked ? Math.round(SRB.moneyValue($('f-hb').value) / p.isi_dus) : SRB.moneyValue($('f-hb').value);
     if (packs && packs.checked && (!Number.isInteger(Number($('f-q').value)) || Number($('f-q').value)<=0)) { SRB.fieldError($('f-q'),'Jumlah dus harus bilangan bulat lebih dari 0'); $('f-q').focus(); return; }
     try {
-      SRB.addStockIn({ pid: p.id, qty, hb, supplier: $('f-s').value, sj: $('f-sj').value, cat: $('f-c').value, t });
+      SRB.addStockIn({ pid: p.id, qty, hb, supplier: $('f-s').value, sj: $('f-sj').value, cat: $('f-c').value, t, tunggu: true });
       if (p.harga_jual < SRB.moneyValue($('f-hb').value)) SRB.toast('Peringatan: harga beli baru (' + SRB.rp(p.harga_beli) + ') di atas harga jual (' + SRB.rp(p.harga_jual) + '). Perbarui harga jual di Produk.', 'err');
-      SRB.toast('Stok masuk tersimpan: ' + p.nama + ' +' + $('f-q').value + ' ' + p.satuan);
+      SRB.toast('Sell In tersimpan, menunggu approve: ' + p.nama + ' +' + $('f-q').value + ' ' + p.satuan + '. Stok bertambah setelah di-approve.');
       ['f-p', 'f-q', 'f-hb', 'f-sj', 'f-c'].forEach(id => { $(id).value = ''; }); if (packs) { packs.checked=false; packs.closest('label').hidden=true; } showInfo(); $('f-p').focus();
     } catch (err) { SRB.toast(err.message, 'err'); }
   });

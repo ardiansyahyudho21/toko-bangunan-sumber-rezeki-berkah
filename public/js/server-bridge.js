@@ -51,7 +51,7 @@
   S.setNama=nama=>rpc('profile',[{nama}]);
   S.me=()=>data.users.find(u=>u.username===session?.username);
   S.addUser=o=>rpc('addUser',[o]);
-  for(const name of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','addStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive'])S[name]=(...args)=>rpc(name,args);
+  for(const name of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','addStockIn','approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive'])S[name]=(...args)=>rpc(name,args);
   S.assertWritable=()=>{if(!session)throw Error('Masuk terlebih dahulu.');if(!navigator.onLine)throw Error('Koneksi internet diperlukan untuk menyimpan.');};
   S.writerState=()=>({allowed:!!session,reason:'Masuk dan hubungkan ke server.'});
   S.backupNow=()=>{

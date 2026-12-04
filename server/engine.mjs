@@ -575,6 +575,27 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   };
 
   /* ---------- Stok masuk manual: SELL IN ---------- */
+  const applyIn = (p, qty, hb) => {
+    p.stok = SRB.round2(p.stok + qty);
+    if (hb != null && hb !== '') {
+      p.harga_beli_terakhir = hb;
+      p.harga_beli = Math.round(((p.stok - qty) * p.harga_beli + qty * hb) / p.stok);
+    }
+  };
+  /* Sell In yang masih menunggu (pending) di-approve owner: baru saat itu stok bertambah. */
+  SRB.approveStockIn = id => {
+    if (!SRB.isOwner()) throw new Error('Hanya owner yang boleh meng-approve Sell In');
+    const db = SRB.db.get(), m = db.masuk.find(x => x.id === id);
+    if (!m) throw new Error('Catatan Sell In tidak ditemukan');
+    if (m.batal) throw new Error('Sell In ini sudah dibatalkan');
+    if (!m.pending) throw new Error('Sell In ini sudah di-approve');
+    const p = SRB.P(m.pid); if (!p) throw new Error('Barang tidak ditemukan');
+    applyIn(p, m.qty, m.hb);
+    const s = SRB.session() || {};
+    delete m.pending; m.ok = { t: Date.now(), by: s.username || '' };
+    SRB.db.save();
+    return m;
+  };
   SRB.addStockIn = o => {
     const db = SRB.db.get(), p = SRB.P(o.pid);
     if (!p) throw new Error('Pilih barang terlebih dahulu');
@@ -588,14 +609,11 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     if (o.t && SRB.startOfDay(o.t) > SRB.startOfDay(Date.now())) throw new Error('Tanggal masuk tidak boleh di masa depan');
     if (o.t && o.t < SRB.addDays(Date.now(), -366)) throw new Error('Tanggal masuk lebih dari 1 tahun lalu; gunakan Koreksi stok');
     const s = SRB.session() || {};
-    p.stok = SRB.round2(p.stok + o.qty);
-    if (o.hb != null && o.hb !== '') {
-      p.harga_beli_terakhir = o.hb;
-      p.harga_beli = Math.round(((p.stok - o.qty) * p.harga_beli + o.qty * o.hb) / p.stok);
-    }
+    if (!o.tunggu) applyIn(p, o.qty, o.hb);
     const sup = (o.supplier || '').trim();
     if (sup && !db.suppliers.includes(sup)) db.suppliers.push(sup);
     const m = { id: 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2,7), t: o.t || Date.now(), pid: p.id, qty: o.qty, hb: o.hb != null && o.hb !== '' ? o.hb : p.harga_beli, supplier: sup, sj: (o.sj || '').trim(), cat: (o.cat || '').trim(), by: s.username || '' };
+    if (o.tunggu) m.pending = true;
     db.masuk.push(m); db.masuk.sort((a, b) => a.t - b.t);
     SRB.db.save();
     return m;
@@ -611,6 +629,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     if (!alasan) throw new Error('Alasan pembatalan wajib diisi');
     const p = SRB.P(m.pid);
     if (!p) throw new Error('Barang tidak ditemukan');
+    if (m.pending) { const s0 = SRB.session() || {}; m.batal = { t: Date.now(), by: s0.username || '', alasan }; SRB.db.save(); return m; }
     if (p.stok < m.qty) throw new Error('Stok sekarang (' + SRB.num(p.stok) + ' ' + p.satuan + ') lebih sedikit dari jumlah yang dibatalkan (' + SRB.num(m.qty) + '); sebagian sudah terjual. Gunakan Koreksi stok.');
     p.stok = SRB.round2(p.stok - m.qty);
     const s = SRB.session() || {};
@@ -640,6 +659,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   SRB.ledger = () => {
     const db = SRB.db.get(), ev = [];
     db.masuk.forEach(m => {
+      if (m.pending) return;
       ev.push({ t: m.t, jenis: 'masuk', id: m.id, batal: !!m.batal, pid: m.pid, qty: m.qty, ref: m.sj || '-', ket: m.supplier + (m.cat ? ' · ' + m.cat : '') + (m.batal ? ' · (dibatalkan)' : ''), by: m.by });
       if (m.batal) ev.push({ t: m.batal.t, jenis: 'batal', pid: m.pid, qty: -m.qty, ref: 'Batal masuk', ket: m.batal.alasan, by: m.batal.by });
     });
@@ -699,6 +719,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
 
   /* ---------- Ikon (SVG inline, tanpa internet) ---------- */
   const IC = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
     box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
     cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
@@ -1486,9 +1507,9 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   S.db.save = function(){ if(!inside)return rawSave(); };
   const atom = (name,owner) => {const fn=S[name];S[name]=function(...args){user(owner);S.assertWritable();if(inside)return fn(...args);S.db.get();inside=true;try{const out=fn(...args);if(name==='closeShift'){const a=S.activeShift();if(a)a.closedAt=out.to;}inside=false;rawSave();return out;}catch(e){inside=false;S.db.reload();S.db.get();throw e;}};};
   for(const n of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash'])if(S[n])atom(n,false);
-  for(const n of ['addStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','addUser','setUserActive'])if(S[n])atom(n,true);
+  for(const n of ['addStockIn','approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','addUser','setUserActive'])if(S[n])atom(n,true);
   const voidIn=S.voidStockIn;
-  S.voidStockIn=(id,reason)=>{const m=S.db.get().masuk.find(x=>x.id===id),p=m&&S.P(m.pid);if(m&&p&&m.hb!==p.harga_beli)throw new Error('Harga pokok telah dihitung rata-rata. Gunakan Koreksi stok dan periksa harga pokok agar pembatalan tidak mengubah nilai persediaan secara keliru.');return voidIn(id,reason);};
+  S.voidStockIn=(id,reason)=>{const m=S.db.get().masuk.find(x=>x.id===id),p=m&&S.P(m.pid);if(m&&p&&!m.pending&&m.hb!==p.harga_beli)throw new Error('Harga pokok telah dihitung rata-rata. Gunakan Koreksi stok dan periksa harga pokok agar pembatalan tidak mengubah nilai persediaan secara keliru.');return voidIn(id,reason);};
   const voidTx=S.voidTx;
   S.voidTx=(no,reason)=>{const tx=S.db.get().tx.find(x=>x.no===no);if(tx&&(tx.lunas||S.db.get().returns.some(r=>r.no===no)||(tx.metode==='BON'&&S.bonPaid(tx)>0)))throw new Error('Nota sudah menerima pembayaran. Gunakan Retur barang di Kas & Retur; BON berbayar perlu penyelesaian pengembalian khusus.');return voidTx(no,reason);};
 })(window.SRB, window);
