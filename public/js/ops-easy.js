@@ -24,7 +24,7 @@
   if (form && type) {
     const KEPERLUAN = {
       out: ['Bayar listrik', 'Bayar air / PDAM', 'Beli bensin / solar', 'Makan & minum karyawan', 'Beli plastik / ATK', 'Upah bongkar muat', 'Ongkos kirim / angkut', 'Perbaikan / servis'],
-      in: ['Tambah uang kecil ke laci', 'Tambah modal dari pemilik', 'Pengembalian uang dari supplier']
+      in: []
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];
     const wrap = el('div', 'easy-cash full');
@@ -39,11 +39,26 @@
     // 3. Berapa
     const nomBox = chips(NOMINAL.map(n => ({ value: String(n), label: S.rp(n).replace('Rp ', 'Rp') })), it => { setVal(amount, S.num(+it.value)); amount.focus(); });
     // 4. Bayar pakai
-    const methodBox = chips([{ value: 'T', label: 'Tunai (laci)' }, { value: 'B', label: 'Transfer' }, { value: 'Q', label: 'QRIS' }], it => setVal(method, it.value));
+    const methodBox = chips([{ value: 'T', label: 'Tunai (laci)' }, { value: 'B', label: 'Transfer' }, { value: 'Q', label: 'QRIS' }], it => { setVal(method, it.value); hintM(); });
 
+    const mHint = el('p', 'choice-hint');
+    function hintM() {
+      const out = type.value !== 'in', m = method.value, ref = $('cash-ref');
+      const H = {
+        T: out ? 'Uang diambil dari laci kasir. Kolom bukti tidak perlu diisi.' : 'Uang dimasukkan ke laci kasir. Kolom bukti tidak perlu diisi.',
+        B: out ? 'Toko mentransfer dari rekening. Isi bukti di bawah supaya bisa dicocokkan dengan mutasi bank.' : 'Uang masuk lewat transfer ke rekening toko. Isi bukti di bawah supaya bisa dicocokkan dengan mutasi bank.',
+        Q: out ? 'Toko membayar dengan scan QRIS. Isi bukti di bawah dari struk QRIS.' : 'Uang masuk lewat QRIS toko. Isi bukti di bawah dari notifikasi QRIS.'
+      };
+      mHint.textContent = H[m] || '';
+      ref.closest('label').firstChild.textContent = m === 'B' ? 'Bukti transfer (wajib) ' : 'Bukti QRIS (wajib) ';
+      ref.placeholder = m === 'B' ? 'Contoh: BCA a.n. Budi, jam 14.20, atau 4 angka terakhir no. referensi' : 'Contoh: 4 angka terakhir no. transaksi di struk / notifikasi QRIS';
+    }
     function renderNeeds() {
       const list = KEPERLUAN[type.value] || [];
-      needWrap.innerHTML = '';
+      needWrap.innerHTML = ''; hintM();
+      note.placeholder = type.value === 'in' ? 'Ketik sendiri, misalnya: tambah uang kecil dari pemilik' : 'Contoh: beli kantong plastik';
+      note.closest('label').firstChild.textContent = list.length ? 'Keterangan (otomatis terisi, boleh ditambah) ' : 'Keterangan ';
+      if (!list.length) { $('cash-step2-q').textContent = 'Uang dari mana? Ketik sendiri'; return; }
       needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: 'Lainnya (ketik sendiri)' }]), it => {
         if (it.value === '__lain') { setVal(note, ''); note.placeholder = 'Tulis keperluannya, misalnya: beli sapu'; note.focus(); }
         else setVal(note, it.value);
@@ -57,7 +72,7 @@
     wrap.append(panel(1, 'Pilih jenisnya', typeBox),
       panel(2, '<span id="cash-step2-q">Untuk keperluan apa?</span>', needWrap, labelOf(note)),
       panel(3, 'Berapa rupiah? Ketuk atau ketik sendiri', nomBox, labelOf(amount)),
-      panel(4, 'Dibayar / diterima pakai apa?', methodBox, labelOf($('cash-ref'))));
+      panel(4, 'Dibayar / diterima pakai apa?', methodBox, mHint, labelOf($('cash-ref'))));
     form.prepend(wrap);
     const sync = () => { mark(typeBox, type.value); mark(methodBox, method.value); };
     form.addEventListener('reset', () => setTimeout(() => { sync(); renderNeeds(); nomBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));

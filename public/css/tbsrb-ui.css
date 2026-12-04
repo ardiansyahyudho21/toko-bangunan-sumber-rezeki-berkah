@@ -565,3 +565,4 @@ html[data-theme] body .return-pick-i:hover,html[data-theme] body .return-pick-i.
 .easy-panel>.choice-step{margin-top:0;padding-bottom:8px;border-bottom:1px dashed var(--line,#e6e9f0)}
 .easy-panel label{margin:0}
 html[data-theme] body #return-total{font-size:16px!important;font-weight:700;margin:4px 0 12px!important;padding:14px 16px;border-radius:14px;background:var(--blue-l,#eef3ff);color:var(--blue-d,#1d4ed8)!important;border:1px solid var(--blue,#2563eb)}
+.choice-hint{margin:0;padding:10px 12px;border-radius:10px;background:#fff;border-left:3px solid var(--blue,#2563eb);font-size:13.5px;color:var(--ink,#111827)}
