@@ -709,7 +709,6 @@
     camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
     user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     trend: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
-    sidebar: '<rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>',
     menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
     pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
     info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
@@ -999,7 +998,7 @@
     const st = SRB.settings(), pc = d.getElementById('page-content');
     const shell = d.createElement('div'); shell.className = 'shell';
     shell.innerHTML =
-      '<aside class="sidebar" id="sidebar"><div class="brand"><div class="logo"><img src="assets/logo-srb.png" alt="Logo TB SRB"></div><div class="brand-t"><strong>' + SRB.esc(st.toko.nama) + '</strong><span>' + SRB.esc(st.toko.subjudul) + '</span></div><button type="button" class="sb-pin" id="sb-pin" aria-pressed="false" aria-label="Sematkan bilah sisi" title="Sematkan bilah sisi">' + SRB.icon('sidebar', 18) + '</button></div>' +
+      '<aside class="sidebar" id="sidebar"><div class="brand"><div class="logo" id="sb-pin" role="button" tabindex="0" aria-pressed="false" aria-label="Sematkan bilah sisi" title="Sematkan bilah sisi"><img src="assets/logo-srb.png" alt="Logo TB SRB"></div><div class="brand-t"><strong>' + SRB.esc(st.toko.nama) + '</strong><span>' + SRB.esc(st.toko.subjudul) + '</span></div></div>' +
       '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '<small class="warehouse-city">Kota Cirebon</small></span></div></div>' +
       '<nav>' + NAV.filter(n => n.roles.includes(s.role)).map(n => '<a href="' + n.href + '" class="' + (n.k === page ? 'active' : '') + '" aria-label="' + n.t + '">' + SRB.icon(n.ic, 19) + '<span>' + n.t + '</span></a>').join('') + '</nav>' +
       '<div class="side-foot"><span class="dot"></span> Data tersimpan otomatis<small>Login: ' + SRB.esc(s.nama) + '</small></div></aside>' +
@@ -1036,7 +1035,10 @@
       bar.addEventListener('mouseleave', () => peek(false));
       bar.addEventListener('focusin', () => peek(true));
       bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) peek(false); });
-      pinBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setPinned(!pinned()); if (!pinned() && bar.matches(':hover')) bar.classList.add('peek'); });
+      const desktop = w.matchMedia('(min-width: 861px)');
+      const toggle = e => { if (!desktop.matches) return; e.preventDefault(); e.stopPropagation(); setPinned(!pinned()); if (!pinned() && bar.matches(':hover')) bar.classList.add('peek'); };
+      pinBtn.addEventListener('click', toggle);
+      pinBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
       requestAnimationFrame(() => { if (!pinned() && bar.matches(':hover')) bar.classList.add('peek'); });
     })();
     const tick = () => { const n = new Date(); d.getElementById('clock').textContent = HARI[n.getDay()] + ', ' + SRB.fmtDate(n) + ' · ' + SRB.fmtTime(n) + ':' + p2(n.getSeconds()); };
