@@ -843,5 +843,25 @@ html[data-theme] body .dash-kpi .card .l [data-ic],html[data-theme] body .kpi .i
 html[data-theme] body .rank-i .bar i,html[data-theme] body .bar i{background:#007FFF!important}
 html[data-theme] body .rank-i .bar{background:#E6F3FF!important}
 html[data-theme] body #k-low,html[data-theme] body #k-io .up,html[data-theme] body #k-io .down{color:#007FFF!important}
-html[data-theme] body #chart rect,html[data-theme] body #chart .bar{fill:#007FFF}
 html[data-theme] body .rank.slow .bar i{background:#66CCFF!important}
+/* Dashboard bersih: ikon seragam, teks lebih terbaca */
+html[data-theme] body #page-content svg.ic{stroke-width:1.8}
+@media (min-width:1100px){
+  html[data-theme] body .dash-kpi .l{font-size:13px!important;font-weight:600!important;color:#475569!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-theme] body .dash-kpi .l [data-ic]{background:#E6F3FF!important;color:#007FFF!important}
+  html[data-theme] body .dash-kpi .v{font-size:24px!important;font-weight:800!important;color:#0f172a!important;margin:6px 0 4px}
+  html[data-theme] body .dash-kpi #k-low{color:#007FFF!important}
+  html[data-theme] body .dash-kpi .s{font-size:12.5px!important;line-height:1.5;color:#64748b!important}
+  html[data-theme] body .dash-kpi .io{font-size:14px!important;font-weight:700}
+}
+/* Perlu diperiksa: putih bersih, angka di kotak kecil */
+html[data-theme] body .attention-item{display:grid!important;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;padding:12px 14px!important;background:#fff!important;border:1px solid #D6E6F5!important;border-radius:14px!important;box-shadow:none!important}
+html[data-theme] body .attention-item:hover{border-color:#007FFF!important}
+html[data-theme] body .attention-item>b{grid-row:1/3;width:40px;height:40px;min-height:0;display:grid;place-items:center;border-radius:12px;background:#E6F3FF!important;color:#007FFF!important;font-size:17px!important;font-weight:800}
+html[data-theme] body .attention-item>strong{font-size:14px!important;font-weight:700;color:#0f172a!important;line-height:1.3}
+html[data-theme] body .attention-item>span{font-size:12.5px!important;color:#64748b!important;line-height:1.4}
+/* Grafik: batang biru utama */
+html[data-theme] body #chart rect.bar{fill:#66B2FF!important}
+html[data-theme] body #chart rect.bar.cur{fill:#007FFF!important}
+@media (min-width:1100px){html[data-theme] body .dash-kpi .l{white-space:normal!important;overflow:visible!important;line-height:1.35}html[data-theme] body .dash-kpi .io,html[data-theme] body .dash-kpi .io *{white-space:normal!important;overflow:visible!important}html[data-theme] body .dash-kpi>.card{overflow:hidden}}
+@media (min-width:1100px) and (max-width:1599px){html[data-theme] body .dash-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media (min-width:1100px){html[data-theme] body .dash-kpi .v{font-size:22px!important;white-space:nowrap}}
