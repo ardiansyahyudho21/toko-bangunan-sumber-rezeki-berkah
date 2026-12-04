@@ -140,7 +140,7 @@
     wrapC.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mencatat apa?</p><div class="kasir-cards">' +
       CARDS.map(c => '<a class="kasir-card" href="#' + c.h + '">' + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small></a>').join('') + '</div></div>';
     nav.before(wrapC);
-    const back = el('a', 'btn kasir-back ops-back', '← Kembali ke pilihan'); back.href = '#';
+    const back = el('a', 'btn kasir-back ops-back', '← Kembali'); back.href = '#';
     nav.after(back);
     const main = nav.closest('main') || document.body;
     const mode = () => { main.dataset.ops = location.hash.length > 1 ? 'isi' : 'pilih'; };

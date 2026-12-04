@@ -594,7 +594,7 @@ html[data-theme] body .kasir-card:hover{border-color:var(--blue,#2563eb)!importa
 .kasir-card.dim .ic{background:#f1f5f9;color:var(--mut,#6b7280)}
 .lock-l{display:inline-flex;align-items:center;gap:6px}
 /* Uang Toko & Retur: kartu menu */
-html[data-theme] body main[data-ops="pilih"] nav.ops-tabs,html[data-theme] body main[data-ops="pilih"] .ops-intro,main[data-ops="pilih"] [id^="ops-"],main[data-ops="pilih"] .ops-back{display:none!important}
+html[data-theme] body main[data-ops] nav.ops-tabs,html[data-theme] body main[data-ops="pilih"] .ops-intro,main[data-ops="pilih"] [id^="ops-"],main[data-ops="pilih"] .ops-back{display:none!important}
 html[data-theme] body main[data-ops="isi"] .ops-choice,html[data-theme] body main[data-ops="isi"] .ops-intro{display:none!important}
 html[data-theme] body a.kasir-card{text-decoration:none}
 .ops-back{display:inline-flex;margin:0 0 12px}
