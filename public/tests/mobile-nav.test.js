@@ -8,7 +8,7 @@ const keys=items=>Array.from(items,n=>n.k);
 const owner=SRB.mobileNavItems(box.items,'owner'),cashier=SRB.mobileNavItems(box.items,'kasir');
 assert.deepEqual(keys(owner.primary),['index','stok','kasir','bon']);
 assert.deepEqual(keys(cashier.primary),['kasir','riwayat','produk','bon']);
-assert.deepEqual(keys(cashier.more),['tutup','operasional']);
+assert.deepEqual(keys(cashier.more),['tutup','operasional','stok']);
 for(const [role,nav] of [['owner',owner],['kasir',cashier]]) {
  const all=[...nav.primary,...nav.more];assert.equal(new Set(keys(all)).size,all.length);
  assert.equal(all.length,box.items.filter(n=>n.roles.includes(role)).length);

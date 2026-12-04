@@ -600,6 +600,8 @@
     if (o.t && SRB.startOfDay(o.t) > SRB.startOfDay(Date.now())) throw new Error('Tanggal masuk tidak boleh di masa depan');
     if (o.t && o.t < SRB.addDays(Date.now(), -366)) throw new Error('Tanggal masuk lebih dari 1 tahun lalu; gunakan Koreksi stok');
     const s = SRB.session() || {};
+    // Kasir hanya mengajukan Sell In: selalu menunggu approve owner, harga beli memakai harga pokok yang tersimpan.
+    if (!SRB.isOwner()) { o.tunggu = true; o.hb = null; }
     if (!o.tunggu) applyIn(p, o.qty, o.hb);
     const sup = (o.supplier || '').trim();
     if (sup && !db.suppliers.includes(sup)) db.suppliers.push(sup);
@@ -1012,7 +1014,7 @@
     { k: 'operasional', href: 'operasional.html', ic: 'wallet', t: 'Uang Toko & Retur', roles: ['owner', 'kasir'] },
     { k: 'riwayat', href: 'riwayat.html', ic: 'file', t: 'Riwayat Nota', roles: ['owner', 'kasir'] },
     { k: 'produk', href: 'produk.html', ic: 'box', t: 'Katalog Barang', roles: ['kasir'] },
-    { k: 'stok', href: 'stok.html', ic: 'box', t: 'Barang & Stok', roles: ['owner'] },
+    { k: 'stok', href: 'stok.html', ic: 'box', t: 'Barang & Stok', roles: ['owner', 'kasir'] },
     { k: 'laporan', href: 'laporan.html', ic: 'chart', t: 'Laporan Penjualan', roles: ['owner'] },
     { k: 'pengaturan', href: 'pengaturan.html', ic: 'sliders', t: 'Pengaturan', roles: ['owner'] }
   ];

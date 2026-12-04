@@ -126,8 +126,8 @@
   let inside=false;
   S.db.save = function(){ if(!inside)return rawSave(); };
   const atom = (name,owner) => {const fn=S[name];S[name]=function(...args){user(owner);S.assertWritable();if(inside)return fn(...args);S.db.get();inside=true;try{const out=fn(...args);if(name==='closeShift'){const a=S.activeShift();if(a)a.closedAt=out.to;}inside=false;rawSave();return out;}catch(e){inside=false;S.db.reload();S.db.get();throw e;}};};
-  for(const n of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash'])if(S[n])atom(n,false);
-  for(const n of ['addStockIn','approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','addUser','setUserActive'])if(S[n])atom(n,true);
+  for(const n of ['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','addStockIn'])if(S[n])atom(n,false);
+  for(const n of ['approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','addUser','setUserActive'])if(S[n])atom(n,true);
   const voidIn=S.voidStockIn;
   S.voidStockIn=(id,reason)=>{const m=S.db.get().masuk.find(x=>x.id===id),p=m&&S.P(m.pid);if(m&&p&&!m.pending&&m.hb!==p.harga_beli)throw new Error('Harga pokok telah dihitung rata-rata. Gunakan Koreksi stok dan periksa harga pokok agar pembatalan tidak mengubah nilai persediaan secara keliru.');return voidIn(id,reason);};
   const voidTx=S.voidTx;

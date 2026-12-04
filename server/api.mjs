@@ -4,8 +4,8 @@ import {localIdentity,token,limit} from './auth.mjs';
 import {createCredential,discardCredential,validatePassword} from './password-provider.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
-const ownOps=new Set(['addStockIn','approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive','addUser','patch','reset','restore','restoreSnapshot']);
-const sharedOps=new Set(['checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','profile']);
+const ownOps=new Set(['approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive','addUser','patch','reset','restore','restoreSnapshot']);
+const sharedOps=new Set(['addStockIn','checkout','confirmPayment','receiveBon','closeShift','openShift','addCash','profile']);
 const productFields=['nama','sku','kategori','merk','jenis','ukuran','motif','satuan','isi_dus','luas_dus','ket','harga_beli','harga_jual','min','rak','foto','aktif'];
 const userFields=['username','nama','role','aktif','foto'];
 function json(body,status=200){return Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
@@ -16,7 +16,7 @@ function visible(data,actor){
   out.users=out.users.map(u=>Object.fromEntries(userFields.filter(k=>u[k]!==undefined).map(k=>[k,u[k]])));
   if(actor.role!=='owner'){
     out.products.forEach(p=>{p.harga_beli=0;});out.tx.forEach(t=>t.items.forEach(l=>l[3]=0));
-    out.masuk=[];out.koreksi=[];out.audit=[];out.cash=out.cash.filter(c=>c.by===actor.username);out.shift=out.shift.filter(s=>s.kasir===actor.username);out.openShifts=out.openShifts.filter(s=>s.username===actor.username);
+    out.masuk=out.masuk.map(m=>({...m,hb:0}));out.koreksi=[];out.audit=[];out.cash=out.cash.filter(c=>c.by===actor.username);out.shift=out.shift.filter(s=>s.kasir===actor.username);out.openShifts=out.openShifts.filter(s=>s.username===actor.username);
   }
   return out;
 }

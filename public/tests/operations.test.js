@@ -26,6 +26,6 @@ t('cadangan dengan nominal kas rusak ditolak',()=>{const d=JSON.parse(S.db.expor
 t('cadangan dengan jumlah retur berlebih ditolak',()=>{const d=JSON.parse(S.db.exportJSON());d.returns[0].lines[0].qty=999;assert.match(S.validateDB(d),/retur melebihi/);});
 t('barang ganda dan kuantitas tak hingga ditolak',()=>{assert.throws(()=>S.checkout({items:[{pid,qty:1},{pid,qty:1}],metode:'T',bayar:9999}),/ganda/);assert.throws(()=>S.checkout({items:[{pid,qty:Infinity}],metode:'T',bayar:9999}),/tidak valid/);});
 S.addUser({username:'kasir_uji',nama:'Kasir Uji',role:'kasir',password:'rahasia1'});S.login('kasir_uji','rahasia1');
-t('kasir tidak boleh mengubah stok / retur',()=>{assert.throws(()=>S.addStockIn({pid,qty:1,hb:1000}),/owner/);assert.throws(()=>S.returnItems({}),/owner/);});
+t('kasir hanya mengajukan Sell In (menunggu approve), tidak boleh approve / retur',()=>{const before=S.P(pid).stok,hb=S.db.get().products.find(p=>p.id===pid).harga_beli,m=S.addStockIn({pid,qty:1,hb:1});assert.equal(m.pending,true);assert.equal(S.P(pid).stok,before);assert.equal(m.hb,hb);assert.throws(()=>S.approveStockIn(m.id),/owner/);assert.throws(()=>S.returnItems({}),/owner/);});
 t('role sesi selalu mengikuti akun sebenarnya',()=>{const key='tbsrb.session.v1',session=JSON.parse(store[key]);session.role='owner';store[key]=JSON.stringify(session);assert.equal(S.isOwner(),false);});
 console.log(checks+' tes operasional lulus');

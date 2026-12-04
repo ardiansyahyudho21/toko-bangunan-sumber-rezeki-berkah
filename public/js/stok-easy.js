@@ -8,13 +8,15 @@
   const menu = $('stock-menu'), content = $('stock-content');
   if (!menu || !content) return;
   const ic = d => '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></span>';
+  const own = S.isOwner();
+  if (!own) document.body.classList.add('stok-kasir');
   const CARDS = [
     { href: 'produk.html', t: 'Daftar Barang', d: 'Semua barang toko: cari barang, ubah harga, foto, rak, dan stok minimum.', i: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>', id: 'sc-all' },
     { v: 'in', t: 'Sell In', d: 'Barang masuk dari supplier. Catat di sini setiap barang datang supaya stok bertambah.', i: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', id: 'sc-in' },
     { v: 'out', t: 'Sell Out', d: 'Barang keluar karena terjual. Tercatat otomatis dari kasir, tidak perlu diisi.', i: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', id: 'sc-out' },
     { v: 'retur', t: 'Retur Sell In', d: 'Kembalikan barang ke supplier (rusak, salah kirim, kelebihan). Stok berkurang.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', id: 'sc-retur' },
     { v: 'history', t: 'Riwayat lengkap', d: 'Rekap Sell In, Sell Out, Restock, dan Retur Sell In. Pilih rekap per hari, per bulan, atau per tahun.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
-  ];
+  ].filter(c => own || c.v !== 'retur').map(c => own || c.href !== 'produk.html' ? c : Object.assign({}, c, { d: 'Cari barang, lihat harga jual, stok, dan letak rak.' }));
   menu.className = 'stock-menu card stock-cards';
   menu.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mengurus apa?</p><div class="kasir-cards">' +
     CARDS.map(c => (c.href ? '<a class="kasir-card" href="' + c.href + '">' : '<button type="button" class="kasir-card" data-stock-view="' + c.v + '">') + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small>' + (c.id ? '<em id="' + c.id + '"></em>' : '') + (c.href ? '</a>' : '</button>')).join('') +
@@ -70,7 +72,7 @@
     const nIn = ev.filter(e => e.jenis === 'masuk').length, nOut = new Set(ev.filter(e => e.jenis === 'keluar').map(e => e.ref)).size;
     const rt = rsiEv().filter(e => e.t >= from), rq = rt.reduce((a, e) => a + e.qty, 0), rs = restockEv().filter(e => e.t >= from).reduce((a, e) => a + e.qty, 0);
     const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
-    $('sc-stats').innerHTML = tile('Sell In', S.num(sum('masuk')), nIn + ' kali barang datang', 'in') + tile('Sell Out', S.num(sum('keluar')), nOut + ' nota', 'out') + tile('Restock', S.num(rs), 'retur penjualan masuk stok', 'rf') + tile('Retur Sell In', S.num(rq), rt.length + ' ke supplier', 'out');
+    $('sc-stats').innerHTML = tile('Sell In', S.num(sum('masuk')), nIn + ' kali barang datang', 'in') + tile('Sell Out', S.num(sum('keluar')), nOut + ' nota', 'out') + tile('Restock', S.num(rs), 'retur penjualan masuk stok', 'rf') + (own ? tile('Retur Sell In', S.num(rq), rt.length + ' ke supplier', 'out') : '');
     const ps0 = S.db.get().products.filter(p => p.aktif !== false), tot = ps0.length;
     const habis = ps0.filter(p => p.stok <= 0).length, tipis = ps0.filter(p => p.stok > 0 && p.stok <= p.min).length, aman = tot - habis - tipis;
     const pct = n => tot ? Math.round(n * 100 / tot) : 0;
@@ -141,7 +143,7 @@
   let rkMode = null, rkN = 30;
   const events = () => {
     const db = S.db.get(), ev = [];
-    db.masuk.forEach(m => { if (!m.batal) ev.push({ k: 'in', t: m.t, pid: m.pid, qty: m.qty, ref: m.supplier || m.sj || '' }); });
+    db.masuk.forEach(m => { if (!m.batal && !m.pending) ev.push({ k: 'in', t: m.t, pid: m.pid, qty: m.qty, ref: m.supplier || m.sj || '' }); });
     db.tx.forEach(x => { if (!x.batal) x.items.forEach(l => ev.push({ k: 'out', t: x.t, pid: l[0], qty: l[1], ref: x.no })); });
     ev.push(...restockEv(), ...rsiEv());
     return ev.sort((a, b) => b.t - a.t);
@@ -167,7 +169,7 @@
     const q = k => ev.filter(e => e.k === k).reduce((s, e) => s + e.qty, 0), n = k => ev.filter(e => e.k === k).length;
     const nota = new Set(ev.filter(e => e.k === 'out').map(e => e.ref)).size;
     const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
-    $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + tile('Restock', S.num(q('rs')), 'retur penjualan masuk stok', 'rf') + tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out');
+    $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + tile('Restock', S.num(q('rs')), 'retur penjualan masuk stok', 'rf') + (own ? tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out') : '');
     $('rk-title').textContent = 'Catatan ' + lbl + ' (' + ev.length + ')';
     $('rk-list').innerHTML = ev.length ? ev.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<article class="si-item rk-item rk-' + e.k + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty rk-q">' + k[0] + ' ' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(e.t) + (e.ref ? ' · ' + S.esc(e.ref) : '') + '</small></div></article>'; }).join('') : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
     $('rk-more').hidden = ev.length <= rkN;
@@ -196,16 +198,20 @@
     '<ol class="rt-steps"><li>Barang datang, isi formulir di atas lalu tekan <b>Simpan Sell In</b>.</li><li>Catatannya muncul <b>paling atas</b> dengan label kuning <b>Menunggu approve</b>. Cek barangnya, lalu tekan <b>Approve, masukkan ke stok</b>.</li><li>Label berubah hijau <b>Sudah di-approve</b> dan stok bertambah.</li><li>Salah catat? Tekan <b>Batalkan</b> pada catatan itu, dan stoknya dikurangi lagi.</li></ol></div>' +
     '<div id="si-list" style="margin-top:14px"></div><button type="button" class="btn ghost" id="si-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div>';
   const sin = $('stock-in'); if (sin) sin.append(si);
+  if (!own) {
+    const ol = si.querySelector('.rt-steps');
+    if (ol) ol.innerHTML = '<li>Barang datang, isi formulir di atas lalu tekan <b>Simpan Sell In</b>.</li><li>Catatannya muncul paling atas dengan label kuning <b>Menunggu approve</b>.</li><li>Owner mengecek lalu meng-approve. Setelah itu label jadi hijau <b>Sudah di-approve</b> dan stok otomatis bertambah.</li><li>Salah catat? Beri tahu owner supaya dibatalkan.</li>';
+  }
   let lastTop = null;
   let siN = 10;
   const renderSi = (flash) => {
     const all = SRB.db.get().masuk.slice().sort((a, b) => b.t - a.t), ev = all.slice(0, siN);
     $('si-more').hidden = all.length <= siN;
     const wait = all.filter(m => m.pending && !m.batal).length;
-    $('si-list').innerHTML = (wait ? '<p class="si-waitnote">' + S.icon('clock', 16) + ' <b>' + wait + ' Sell In menunggu approve.</b> Stoknya belum bertambah sampai di-approve.</p>' : '') + (ev.length ? ev.map((e, i) => {
+    $('si-list').innerHTML = (wait ? '<p class="si-waitnote">' + S.icon('clock', 16) + ' <b>' + wait + ' Sell In menunggu approve.</b> Stoknya belum bertambah sampai di-approve' + (own ? '' : ' oleh owner') + '.</p>' : '') + (ev.length ? ev.map((e, i) => {
       const p = S.P(e.pid), st = e.batal ? 'void' : e.pending ? 'wait' : 'ok';
       const badge = st === 'void' ? '<i class="si-st void">Dibatalkan</i>' : st === 'wait' ? '<i class="si-st wait">' + S.icon('clock', 13) + ' Menunggu approve</i>' : '<i class="si-st ok">' + S.icon('check', 13) + ' Sudah di-approve · masuk stok</i>';
-      const btns = st === 'void' ? '' : '<div class="si-acts">' + (st === 'wait' ? '<button type="button" class="btn sm green si-ok" data-si-ok="' + S.esc(e.id) + '" data-no-icon>' + S.icon('check', 15) + ' Approve, masukkan ke stok</button>' : '') + '<button type="button" class="btn sm ghost si-void" data-si-void="' + S.esc(e.id) + '" data-no-icon>Batalkan</button></div>';
+      const btns = st === 'void' || !own ? '' : '<div class="si-acts">' + (st === 'wait' ? '<button type="button" class="btn sm green si-ok" data-si-ok="' + S.esc(e.id) + '" data-no-icon>' + S.icon('check', 15) + ' Approve, masukkan ke stok</button>' : '') + '<button type="button" class="btn sm ghost si-void" data-si-void="' + S.esc(e.id) + '" data-no-icon>Batalkan</button></div>';
       return '<article class="si-item ' + st + (flash && i === 0 ? ' new' : '') + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div>' + badge + '<b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty">Masuk +' + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(e.t) + ' · ' + S.esc([e.supplier, e.cat].filter(Boolean).join(' · ') || '-') + '</small><small>Stok sekarang: <b>' + S.num(p ? p.stok : 0) + '</b>' + (st === 'wait' ? ' → <b>' + S.num(S.round2((p ? p.stok : 0) + e.qty)) + '</b> setelah approve' : '') + (e.ok ? ' · di-approve ' + S.fmtDT(e.ok.t) : '') + '</small></div>' + btns + '</article>'; }).join('') : '<p class="empty">Belum ada Sell In. Isi formulir di atas saat barang datang.</p>');
     lastTop = ev[0] && ev[0].id;
   };
