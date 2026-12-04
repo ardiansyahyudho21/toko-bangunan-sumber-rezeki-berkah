@@ -126,4 +126,26 @@
     $('return-form').addEventListener('reset', () => setTimeout(() => { syncR(); rBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));
     syncR();
   }
+
+  /* ---------- Pilihan awal: kartu menu halaman ---------- */
+  const nav = document.querySelector('.ops-tabs');
+  if (nav) {
+    const ic = d => '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></span>';
+    const CARDS = [
+      { h: 'kas', t: 'Uang masuk / keluar', d: 'Catat uang toko di luar penjualan: bayar listrik, beli bensin, tambah uang ke laci.', i: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>' },
+      { h: 'retur', t: 'Retur barang', d: 'Pelanggan mengembalikan barang dari nota yang sudah dibayar.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', owner: 1 },
+      { h: 'jejak', t: 'Riwayat perubahan', d: 'Lihat siapa mengubah apa dan kapan di aplikasi.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', owner: 1 }
+    ].filter(c => !c.owner || owner);
+    const wrapC = el('section', 'card ops-choice');
+    wrapC.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mencatat apa?</p><div class="kasir-cards">' +
+      CARDS.map(c => '<a class="kasir-card" href="#' + c.h + '">' + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small></a>').join('') + '</div></div>';
+    nav.before(wrapC);
+    const back = el('a', 'btn kasir-back ops-back', '← Kembali ke pilihan'); back.href = '#';
+    nav.after(back);
+    const main = nav.closest('main') || document.body;
+    const mode = () => { main.dataset.ops = location.hash.length > 1 ? 'isi' : 'pilih'; };
+    back.onclick = e => { e.preventDefault(); history.pushState(null, '', location.pathname); mode(); scrollTo(0, 0); };
+    window.addEventListener('hashchange', () => { mode(); scrollTo(0, 0); });
+    mode();
+  }
 })(window.SRB);
