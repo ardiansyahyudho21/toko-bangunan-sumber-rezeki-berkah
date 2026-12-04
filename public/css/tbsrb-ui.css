@@ -411,3 +411,51 @@ html[data-theme] body .kpi .v:not(.io){white-space:nowrap!important;overflow-wra
 html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){margin-top:auto}
 html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(3):empty{display:none}
 html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{background:var(--blue-l)!important;color:var(--blue-d)!important;border:0!important;padding:0 16px!important;min-height:34px!important}
+
+/* =====================================================================
+   HALAMAN MASUK v2: foto penuh tanpa bingkai, judul putih langsung di atas ilustrasi,
+   kartu biru pucat di kanan, isian berikon.
+   ===================================================================== */
+html[data-theme] body[data-page="login"]{background:#0f2a6b!important}
+html[data-theme] body[data-page="login"] .lg{padding:clamp(16px,3vw,32px)!important;grid-template-columns:1fr minmax(360px,420px)!important;gap:24px!important}
+html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/ilustrasi-toko.webp") center/cover no-repeat!important}
+html[data-theme] body[data-page="login"] .lg-hero{padding:clamp(16px,3vw,32px) 8px!important;justify-content:flex-start!important;gap:clamp(48px,14vh,140px)}
+html[data-theme] body[data-page="login"] .lg-brand{background:transparent!important;box-shadow:none!important;padding:0!important;color:#fff}
+html[data-theme] body[data-page="login"] .lg-brand strong{color:#fff!important;font-size:22px}
+html[data-theme] body[data-page="login"] .lg-brand span{color:#dbe7ff!important}
+html[data-theme] body[data-page="login"] .lg-logo{background:#fff!important;border-radius:12px!important}
+html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){margin-top:0!important;background:transparent!important;backdrop-filter:none!important;padding:0!important;max-width:520px}
+html[data-theme] body[data-page="login"] .lg-eyebrow{color:#bcd3ff!important}
+html[data-theme] body[data-page="login"] .lg-hero h2{font-size:clamp(34px,4.4vw,60px)!important;line-height:1.05!important;font-weight:800;text-shadow:0 2px 18px rgba(8,24,72,.35)}
+html[data-theme] body[data-page="login"] .lg-hero h2 em{color:#fff!important}
+html[data-theme] body[data-page="login"] .lg-hero p{font-size:17px!important;color:#e6eeff!important;text-shadow:0 1px 10px rgba(8,24,72,.4)}
+html[data-theme] body[data-page="login"] .lg-feats{display:none!important}
+html[data-theme] body[data-page="login"] .lg-main{padding:0!important;align-items:stretch}
+html[data-theme] body[data-page="login"] .lg-card{background:#f2f6ff!important;border-radius:24px!important;padding:clamp(28px,3.4vw,44px)!important;box-shadow:0 24px 60px rgba(8,24,72,.28)!important}
+html[data-theme] body[data-page="login"] .lg-loc{display:none!important}
+html[data-theme] body[data-page="login"] .lg-card h1{font-size:clamp(24px,2.2vw,30px)!important;font-weight:500!important;letter-spacing:-.01em}
+html[data-theme] body[data-page="login"] .lg-sub{font-size:14px!important;margin-bottom:28px!important}
+html[data-theme] body[data-page="login"] .lg-card .lg-f{font-size:13px!important;font-weight:500!important;gap:8px!important;margin-bottom:16px!important}
+html[data-theme] body[data-page="login"] .lg-card input[type=text],html[data-theme] body[data-page="login"] .lg-card input[type=password],html[data-theme] body[data-page="login"] .lg-card input:not([type]){height:48px!important;border-radius:10px!important;border:1px solid #dbe3f3!important;background-color:#fff!important;background-repeat:no-repeat!important;background-position:14px center!important;background-size:18px!important;padding:0 14px 0 44px!important}
+html[data-theme] body[data-page="login"] .lg-card input[name=username]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6474' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")!important}
+html[data-theme] body[data-page="login"] .lg-card input[name=password]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6474' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")!important}
+html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{align-self:flex-end;background:transparent!important;color:var(--blue-d)!important;min-height:28px!important;padding:0 2px!important;margin:-8px 0 22px!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle:hover{text-decoration:underline}
+html[data-theme] body[data-page="login"] #login-form{display:flex;flex-direction:column}
+html[data-theme] body[data-page="login"] .lg-btn{border-radius:10px!important;height:48px!important}
+html[data-theme] body[data-page="login"] .lg-note{margin-top:22px!important;padding-top:18px;border-top:1px solid #dbe3f3;font-size:13px!important}
+@media(max-width:900px){
+ html[data-theme] body[data-page="login"] .lg{grid-template-columns:1fr!important;padding:16px!important;gap:16px!important}
+ html[data-theme] body[data-page="login"] .lg::before{background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.2) 45%,rgba(8,24,72,.55) 100%),url("../assets/ilustrasi-toko.webp") center/cover no-repeat!important}
+ html[data-theme] body[data-page="login"] .lg-hero{min-height:0!important;padding:8px 4px!important;gap:28px}
+ html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){display:block!important}
+ html[data-theme] body[data-page="login"] .lg-hero h2{font-size:32px!important}
+ html[data-theme] body[data-page="login"] .lg-hero p{font-size:15px!important}
+ html[data-theme] body[data-page="login"] .lg-card{border-radius:20px!important;padding:26px 20px!important}
+}
+html[data-theme] body[data-page="login"] .lg-main{align-items:center!important}
+html[data-theme] body[data-page="login"] .lg-card{height:auto!important;max-height:none}
+@media(max-width:900px){
+ html[data-theme] body[data-page="login"] .lg-hero h2{display:block!important;font-size:30px!important;margin:0!important}
+ html[data-theme] body[data-page="login"] .lg-hero p,html[data-theme] body[data-page="login"] .lg-eyebrow{display:none!important}
+}
