@@ -724,3 +724,17 @@ html[data-theme] body .rt-new{display:inline-flex;min-height:46px;border-radius:
 .si-item>div{flex:1}
 html[data-theme] body .si-void{flex:none;color:#b91c1c!important}
 .si-item{flex-wrap:wrap}.si-item>div{flex:1 1 60%}html[data-theme] body .si-void{margin-left:70px;min-height:34px;padding:0 12px;color:#b91c1c!important;border:1px solid #fecaca!important;border-radius:999px!important}
+
+.si-img{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#eef2f7;flex:none;border:1px solid var(--line,#e6e9f0)}
+.si-qty{align-self:flex-start;margin:2px 0;padding:2px 10px;border-radius:999px;background:#e8f7ee;color:#15803d;font-weight:800;font-size:14px}
+html[data-theme] body .si-void{margin-left:76px}
+.si-item{border-color:#86efac}.si-item.void{border-color:var(--line,#e6e9f0)}
+
+/* Riwayat lengkap: rekap per hari/bulan/tahun */
+html[data-theme] body .rk-cards .kasir-card.on{border-color:var(--blue,#2563eb)!important;box-shadow:0 6px 16px rgba(37,99,235,.18)!important}
+.rk-pick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+.rk-pick .f{flex:1;min-width:140px}
+.rk-item.rk-out{border-color:#bfdbfe}
+.rk-item.rk-out .rk-q{background:#eaf1ff;color:#1d4ed8}
+.rk-item.rk-ret{border-color:#fed7aa}
+.rk-item.rk-ret .rk-q{background:#fff3e6;color:#c2410c}

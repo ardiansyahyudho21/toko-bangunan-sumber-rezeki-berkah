@@ -13,7 +13,7 @@
     { v: 'in', t: 'Sell In', d: 'Barang masuk dari supplier. Catat di sini setiap barang datang supaya stok bertambah.', i: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', id: 'sc-in' },
     { v: 'out', t: 'Sell Out', d: 'Barang keluar karena terjual. Tercatat otomatis dari kasir, tidak perlu diisi.', i: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', id: 'sc-out' },
     { v: 'retur', t: 'Retur', d: 'Barang yang sudah dibeli pelanggan lalu dikembalikan. Layak jual masuk stok lagi.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', id: 'sc-retur' },
-    { v: 'history', t: 'Riwayat lengkap', d: 'Semua catatan Sell In, Sell Out, retur, dan koreksi stok, plus rekap per barang.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
+    { v: 'history', t: 'Riwayat lengkap', d: 'Riwayat lengkap Sell In, Sell Out, dan Retur. Pilih rekap per hari, per bulan, atau per tahun.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
   ];
   menu.className = 'stock-menu card stock-cards';
   menu.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mengurus apa?</p><div class="kasir-cards">' +
@@ -105,6 +105,64 @@
   const vt = document.querySelector('#view-tabs [data-v="mutasi"]'); if (vt) vt.innerHTML = 'Riwayat <small>(Sell In &amp; Sell Out)</small>';
   const rh = document.querySelector('#sec-rekap h2'); if (rh) rh.textContent = 'Rekap Sell In vs Sell Out per Barang';
 
+  // Riwayat lengkap: kartu rekap per hari / per bulan / per tahun
+  const BL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const rk = document.createElement('section'); rk.className = 'card'; rk.id = 'stock-rekap'; rk.hidden = true;
+  const ico = d => ic(d);
+  rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Sell In, Sell Out &amp; Retur</h2></div><div class="card-b">' +
+    '<p class="kasir-q">Mau lihat rekap apa?</p><div class="kasir-cards rk-cards">' +
+    '<button type="button" class="kasir-card" data-rk="d">' + ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 14h.01"/>') + '<b>Rekap per hari</b><small>Hanya catatan pada satu hari yang dipilih.</small></button>' +
+    '<button type="button" class="kasir-card" data-rk="m">' + ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h10M7 17h6"/>') + '<b>Rekap per bulan</b><small>Pilih bulan dan tahunnya.</small></button>' +
+    '<button type="button" class="kasir-card" data-rk="y">' + ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') + '<b>Rekap per tahun</b><small>Pilih tahun ke berapa.</small></button></div>' +
+    '<div id="rk-body" hidden><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
+  content.appendChild(rk);
+  let rkMode = null, rkN = 30;
+  const events = () => {
+    const db = S.db.get(), ev = [];
+    db.masuk.forEach(m => { if (!m.batal) ev.push({ k: 'in', t: m.t, pid: m.pid, qty: m.qty, ref: m.supplier || m.sj || '' }); });
+    db.tx.forEach(x => { if (!x.batal) x.items.forEach(l => ev.push({ k: 'out', t: x.t, pid: l[0], qty: l[1], ref: x.no })); });
+    db.returns.forEach(r => { const tx = db.tx.find(x => x.no === r.no); r.lines.forEach(l => { const it = tx && tx.items[l.index]; if (it) ev.push({ k: 'ret', t: r.t, pid: it[0], qty: l.qty, ref: r.no + (l.condition === 'good' ? ' · masuk stok lagi' : ' · rusak') }); }); });
+    return ev.sort((a, b) => b.t - a.t);
+  };
+  const years = () => { const ev = events(), now = new Date().getFullYear(), min = ev.length ? new Date(ev[ev.length - 1].t).getFullYear() : now; const ys = []; for (let y = now; y >= min; y--) ys.push(y); return ys; };
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const buildPick = () => {
+    const now = new Date(), yo = years().map(y => '<option>' + y + '</option>').join('');
+    $('rk-pick').innerHTML = rkMode === 'd' ? '<label class="f">Pilih tanggal<input type="date" id="rk-d" value="' + ymd(now) + '" max="' + ymd(now) + '"></label>'
+      : rkMode === 'm' ? '<label class="f">Bulan<select id="rk-m">' + BL.map((b, i) => '<option value="' + i + '"' + (i === now.getMonth() ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></label><label class="f">Tahun<select id="rk-y">' + yo + '</select></label>'
+      : '<label class="f">Tahun<select id="rk-y">' + yo + '</select></label>';
+    $('rk-pick').querySelectorAll('input,select').forEach(i => i.addEventListener('change', () => { rkN = 30; renderRk(); }));
+  };
+  const range = () => {
+    if (rkMode === 'd') { const [y, m, d] = $('rk-d').value.split('-').map(Number); const a = new Date(y, m - 1, d); return [a.getTime(), new Date(y, m - 1, d + 1).getTime(), 'Tanggal ' + d + ' ' + BL[m - 1] + ' ' + y]; }
+    const y = Number($('rk-y').value);
+    if (rkMode === 'm') { const m = Number($('rk-m').value); return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime(), BL[m] + ' ' + y]; }
+    return [new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime(), 'Tahun ' + y];
+  };
+  const KL = { in: ['Sell In', 'green', '+'], out: ['Sell Out', 'blue', '−'], ret: ['Retur', 'orange', '↩ '] };
+  const renderRk = () => {
+    const [a, b, lbl] = range(), ev = events().filter(e => e.t >= a && e.t < b);
+    const q = k => ev.filter(e => e.k === k).reduce((s, e) => s + e.qty, 0), n = k => ev.filter(e => e.k === k).length;
+    const nota = new Set(ev.filter(e => e.k === 'out').map(e => e.ref)).size;
+    const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
+    $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + tile('Retur', S.num(q('ret')), n('ret') + ' barang dikembalikan', 'rf');
+    $('rk-title').textContent = 'Catatan ' + lbl + ' (' + ev.length + ')';
+    $('rk-list').innerHTML = ev.length ? ev.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<article class="si-item rk-item rk-' + e.k + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty rk-q">' + k[0] + ' ' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(e.t) + (e.ref ? ' · ' + S.esc(e.ref) : '') + '</small></div></article>'; }).join('') : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
+    $('rk-more').hidden = ev.length <= rkN;
+  };
+  $('rk-more').onclick = () => { rkN += 30; renderRk(); };
+  rk.querySelector('.rk-cards').addEventListener('click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; rkMode = b.dataset.rk; rkN = 30; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.toggle('on', x === b)); $('rk-body').hidden = false; buildPick(); renderRk(); $('rk-body').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-stock-view]'); if (!b) return;
+    rk.hidden = b.dataset.stockView !== 'history';
+    if (rk.hidden) return;
+    e.stopImmediatePropagation(); content.dataset.mode = 'history';
+    menu.hidden = true; content.hidden = false; $('stock-in').hidden = true; $('stock-history').hidden = true; ret.hidden = true;
+    $('rk-body').hidden = true; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.remove('on')); scrollTo(0, 0);
+  }, true);
+  $('stock-back').addEventListener('click', () => { rk.hidden = true; });
+  window.addEventListener('srb:update', () => { if (!rk.hidden && rkMode) renderRk(); });
+
   // Sell In: alur jelas. 1) catat barang datang  2) langsung terlihat di "Baru dicatat"  3) semua riwayat di bawah
   const si = document.createElement('section'); si.className = 'card si-recent'; si.id = 'si-recent';
   si.innerHTML = '<div class="card-h"><h2>Riwayat Sell In</h2></div>' +
@@ -117,7 +175,7 @@
   const renderSi = (flash) => {
     const all = S.ledger().filter(e => e.jenis === 'masuk').reverse(), ev = all.slice(0, siN);
     $('si-more').hidden = all.length <= siN;
-    $('si-list').innerHTML = ev.length ? ev.map((e, i) => { const p = S.P(e.pid); return '<article class="si-item' + (flash && i === 0 ? ' new' : '') + (e.batal ? ' void' : '') + '"><span class="si-q">+' + S.num(e.qty) + '<small>' + S.esc(p ? p.satuan : '') + '</small></span><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(e.t) + ' · ' + S.esc(e.ket || '-') + '</small><small>Stok sekarang: <b>' + S.num(p ? p.stok : 0) + '</b>' + (e.batal ? ' · <i class="badge red">Dibatalkan</i>' : '') + '</small></div>' + (e.batal ? '' : '<button type="button" class="btn sm ghost si-void" data-si-void="' + S.esc(e.id) + '" data-no-icon>Batalkan</button>') + '</article>'; }).join('') : '<p class="empty">Belum ada Sell In. Isi formulir di atas saat barang datang.</p>';
+    $('si-list').innerHTML = ev.length ? ev.map((e, i) => { const p = S.P(e.pid); return '<article class="si-item' + (flash && i === 0 ? ' new' : '') + (e.batal ? ' void' : '') + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty">Masuk +' + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(e.t) + ' · ' + S.esc(e.ket || '-') + '</small><small>Stok sekarang: <b>' + S.num(p ? p.stok : 0) + '</b>' + (e.batal ? ' · <i class="badge red">Dibatalkan</i>' : '') + '</small></div>' + (e.batal ? '' : '<button type="button" class="btn sm ghost si-void" data-si-void="' + S.esc(e.id) + '" data-no-icon>Batalkan</button>') + '</article>'; }).join('') : '<p class="empty">Belum ada Sell In. Isi formulir di atas saat barang datang.</p>';
     lastTop = ev[0] && ev[0].id;
   };
   $('si-more').onclick = () => { siN += 10; renderSi(false); };
