@@ -24,7 +24,7 @@
   if (form && type) {
     const KEPERLUAN = {
       out: ['Bayar listrik', 'Bayar air / PDAM', 'Beli bensin / solar', 'Makan & minum karyawan', 'Beli plastik / ATK', 'Upah bongkar muat', 'Ongkos kirim / angkut', 'Perbaikan / servis'],
-      in: []
+      in: ['Tambah uang di laci', 'Pengembalian retur']
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];
     const wrap = el('div', 'easy-cash full');
@@ -59,8 +59,8 @@
       note.placeholder = type.value === 'in' ? 'Ketik sendiri, misalnya: tambah uang kecil dari pemilik' : 'Contoh: beli kantong plastik';
       note.closest('label').firstChild.textContent = list.length ? 'Keterangan (otomatis terisi, boleh ditambah) ' : 'Keterangan ';
       if (!list.length) { $('cash-step2-q').textContent = 'Uang dari mana? Ketik sendiri'; return; }
-      needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: 'Lainnya (ketik sendiri)' }]), it => {
-        if (it.value === '__lain') { setVal(note, ''); note.placeholder = 'Tulis keperluannya, misalnya: beli sapu'; note.focus(); }
+      needWrap.appendChild(chips(list.map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: type.value === 'in' ? 'Ketik sendiri' : 'Lainnya (ketik sendiri)' }]), it => {
+        if (it.value === '__lain') { setVal(note, ''); note.placeholder = type.value === 'in' ? 'Tulis asal uangnya, misalnya: modal dari pemilik' : 'Tulis keperluannya, misalnya: beli sapu'; note.focus(); }
         else setVal(note, it.value);
       }));
       $('cash-step2-q').textContent = type.value === 'in' ? 'Uang dari mana?' : 'Untuk keperluan apa?';
@@ -108,14 +108,21 @@
     const rBox = chips(['Ukuran tidak sesuai', 'Barang rusak / cacat', 'Salah warna / motif', 'Salah ambil barang', 'Kelebihan beli'].map(t => ({ value: t, label: t })).concat([{ value: '__lain', label: 'Lainnya' }]), it => {
       if (it.value === '__lain') { setVal(reason, ''); reason.focus(); } else setVal(reason, it.value);
     });
-    const mBox = chips([{ value: 'T', label: 'Tunai dari laci' }, { value: 'B', label: 'Transfer' }, { value: 'Q', label: 'QRIS' }], it => setVal($('return-method'), it.value));
+    const mBox = chips([{ value: 'T', label: 'Tunai dari laci' }, { value: 'B', label: 'Transfer' }, { value: 'Q', label: 'QRIS' }], it => { setVal($('return-method'), it.value); hintR(); });
     rBox.classList.add('full'); mBox.classList.add('full');
+    const rHint = el('p', 'choice-hint');
     const lines = $('return-lines'), mLabel = $('return-method').closest('label'), rLabel = reason.closest('label'), refLabel = $('return-ref').closest('label');
     mLabel.hidden = true;
     const p2 = el('section', 'easy-panel full'); lines.before(p2); p2.append(step(2, 'Isi jumlah barang yang dikembalikan dan kondisinya'), lines);
-    const p3 = panel(3, 'Uang dikembalikan pakai apa?', mBox, mLabel, refLabel); p2.after(p3);
+    const p3 = panel(3, 'Uang dikembalikan pakai apa?', mBox, rHint, mLabel, refLabel); p2.after(p3);
     p3.after(panel(4, 'Kenapa dikembalikan?', rBox, rLabel));
-    const syncR = () => mark(mBox, $('return-method').value);
+    function hintR() {
+      const m = $('return-method').value, ref = $('return-ref');
+      rHint.textContent = { T: 'Uang dikembalikan tunai dari laci kasir. Kolom bukti tidak perlu diisi.', B: 'Uang dikembalikan lewat transfer ke rekening pelanggan. Isi bukti transfernya di bawah supaya bisa dicocokkan dengan mutasi bank.', Q: 'Uang dikembalikan lewat QRIS. Isi bukti dari struk / notifikasi QRIS di bawah.' }[m] || '';
+      refLabel.firstChild.textContent = m === 'B' ? 'Bukti transfer pengembalian (wajib) ' : m === 'Q' ? 'Bukti QRIS pengembalian (wajib) ' : 'Bukti pengembalian ';
+      ref.placeholder = m === 'B' ? 'Contoh: BCA ke a.n. Budi, jam 14.20, atau 4 angka terakhir no. referensi' : m === 'Q' ? 'Contoh: 4 angka terakhir no. transaksi QRIS' : 'Tidak perlu diisi untuk tunai';
+    }
+    const syncR = () => { mark(mBox, $('return-method').value); hintR(); };
     $('return-form').addEventListener('reset', () => setTimeout(() => { syncR(); rBox.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }, 0));
     syncR();
   }
