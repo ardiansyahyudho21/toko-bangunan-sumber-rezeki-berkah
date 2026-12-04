@@ -1044,7 +1044,7 @@
     d.getElementById('logout-btn').addEventListener('click', async () => { if (await SRB.confirm('Keluar dari TB SRB?', 'Keluar')) SRB.logout(); });
     SRB.refreshAvatar();
     d.getElementById('menu-btn').addEventListener('click', () => d.getElementById('sidebar').classList.toggle('open'));
-    /* Bilah sisi bergaya Claude (desktop): ringkas berupa ikon, melebar saat disentuh kursor,
+    /* Bilah sisi ringkas (desktop): ringkas berupa ikon, melebar saat disentuh kursor,
        menutup saat kursor keluar; tombol sematkan membuatnya tetap terbuka (diingat antarhalaman). */
     (() => {
       const root = d.documentElement, bar = d.getElementById('sidebar'), pinBtn = d.getElementById('sb-pin'), KEY = 'srb-sidebar-pinned';

@@ -477,7 +477,7 @@ html[data-theme] body details.audit-settings-panel>summary{display:flex;align-it
 html[data-theme] body details.audit-settings-panel>summary::after{right:14px}
 
 
-/* === BILAH SISI BERGAYA CLAUDE (desktop) ===
+/* === BILAH SISI RINGKAS (desktop) ===
    sb-rail  : ringkas 68 px (ikon saja); .peek = melebar di atas konten saat disentuh kursor
    sb-pinned: tetap terbuka 248 px dan konten bergeser */
 @media(min-width:861px){
