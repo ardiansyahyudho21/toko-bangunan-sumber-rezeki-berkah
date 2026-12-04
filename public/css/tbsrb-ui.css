@@ -474,3 +474,34 @@ html[data-theme] body details:not(.more):not(.opt):not(.audit-history)[open]>sum
 html[data-theme] body details:not(.more):not(.opt):not(.audit-history)>summary:hover::after{background-color:#e6ebf3}
 html[data-theme] body details.audit-settings-panel>summary{display:flex;align-items:center;min-height:56px;padding:14px 52px 14px 18px!important;font-size:15px}
 html[data-theme] body details.audit-settings-panel>summary::after{right:14px}
+
+
+/* === BILAH SISI BERGAYA CLAUDE (desktop) ===
+   sb-rail  : ringkas 68 px (ikon saja); .peek = melebar di atas konten saat disentuh kursor
+   sb-pinned: tetap terbuka 248 px dan konten bergeser */
+html[data-theme] body .sb-pin{display:none}
+@media(min-width:861px){
+html[data-theme] body .sidebar{transition:width .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease!important;overflow:hidden}
+html[data-theme] body .main{transition:margin-left .24s cubic-bezier(.2,.8,.2,1)}
+html[data-theme] body .sidebar .brand{position:relative;min-width:220px;white-space:nowrap;padding-right:40px!important}
+html[data-theme] body .sidebar .brand-t{min-width:0;overflow:hidden}
+html[data-theme] body .sidebar .brand-t strong,html[data-theme] body .sidebar .brand-t span{display:block;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] body .sb-pin{display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:#6b7280;cursor:pointer;transition:background-color .15s ease,color .15s ease,opacity .15s ease}
+html[data-theme] body .sb-pin:hover{background:#f1f4f9;color:var(--ink)}
+html[data-theme] body .sb-pin[aria-pressed="true"]{color:var(--blue-d,#1d4ed8);background:var(--blue-l,#eef3ff)}
+html[data-theme] body .sidebar .loc,html[data-theme] body .sidebar .side-foot{min-width:220px;white-space:nowrap}
+html[data-theme] body .sidebar nav a{white-space:nowrap}
+html[data-theme] body .sidebar nav a>span,html[data-theme] body .sidebar .brand-t,html[data-theme] body .sidebar .loc label,html[data-theme] body .sidebar .loc span,html[data-theme] body .sidebar .side-foot{transition:opacity .16s ease}
+html.sb-rail[data-theme] body .main{margin-left:68px!important}
+html.sb-rail[data-theme] body .sidebar{width:68px!important;padding:12px 10px!important}
+html.sb-rail[data-theme] body .sidebar.peek{width:248px!important;padding:12px 14px!important;box-shadow:0 18px 48px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06)!important}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .brand-t,
+html.sb-rail[data-theme] body .sidebar:not(.peek) .sb-pin,
+html.sb-rail[data-theme] body .sidebar:not(.peek) nav a>span,
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc label,
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc span,
+html.sb-rail[data-theme] body .sidebar:not(.peek) .side-foot{opacity:0;pointer-events:none}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .loc{min-width:0;width:48px;padding-left:15px!important;padding-right:0!important}
+html.sb-rail[data-theme] body .sidebar:not(.peek) nav a{padding-left:14px!important;padding-right:0!important}
+html.sb-rail[data-theme] body .sidebar:not(.peek) .logo{margin-left:2px}
+}
