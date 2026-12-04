@@ -3,7 +3,7 @@
  const note=document.createElement('div');note.className='storage-note';note.setAttribute('role','status');
  const text=document.createElement('p'),backup=document.createElement('button');backup.type='button';backup.className='btn sm';backup.textContent='Unduh cadangan';backup.onclick=()=>{try{S.backupNow();S.toast('Unduhan cadangan diminta. Pastikan file sudah masuk folder unduhan.');}catch(e){S.toast(e.message,'err');}};
  note.append(text,backup);content.prepend(note);
- const render=()=>{const state=S.writerState(),t=S.settings().lastBackup;note.classList.toggle('writer-warning',!state.allowed);text.textContent=state.allowed?'Database server · '+(t?'Unduhan cadangan diminta '+S.fmtDT(t):'Belum dicadangkan'):'Hanya lihat. '+state.reason;backup.disabled=!state.allowed;backup.hidden=!S.isOwner();};
+ const render=()=>{const state=S.writerState(),t=S.settings().lastBackup;note.classList.toggle('writer-warning',!state.allowed);note.style.display=state.allowed?'none':'';text.textContent=state.allowed?'Database server · '+(t?'Unduhan cadangan diminta '+S.fmtDT(t):'Belum dicadangkan'):'Hanya lihat. '+state.reason;backup.disabled=!state.allowed;backup.hidden=!S.isOwner();};
  window.addEventListener('srb:writer',render);window.addEventListener('srb:update',render);render();
  if(window.visualViewport){const keyboard=()=>{document.body.dataset.keyboardOpen=String(window.innerHeight-window.visualViewport.height>150);};window.visualViewport.addEventListener('resize',keyboard);keyboard();}
  // Put the error next to the form and focus it so it remains visible above the mobile keyboard.

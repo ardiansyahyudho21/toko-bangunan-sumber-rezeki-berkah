@@ -21,6 +21,8 @@
 
   /* Pengingat cadangan (data hanya tersimpan di browser ini) */
   function renderBackup() {
+    // Pengingat cadangan dimatikan atas permintaan pemilik; unduh cadangan tetap ada di Pengaturan.
+    $('backup-note').classList.add('hide'); return;
     const box = $('backup-note'), last = SRB.settings().lastBackup, days = last ? Math.floor((Date.now() - last) / 864e5) : null;
     let skip = false; try { skip = sessionStorage.getItem('srb.bk.skip') === '1'; } catch (e) { /* abaikan */ }
     if (skip || (last && days < 7)) { box.classList.add('hide'); return; }
