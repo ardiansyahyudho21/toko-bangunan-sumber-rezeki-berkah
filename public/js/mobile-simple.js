@@ -48,7 +48,7 @@ if(page==='produk' && document.getElementById('rows')){
      name.textContent=item.querySelector('b')?.textContent || item.textContent;
      const price=document.createElement('span');
      const priceCell=row.cells[headers.indexOf('harga jual')];
-     price.textContent=product ? SRB.rp(product.harga_jual)+' / '+product.satuan : priceCell?.textContent;
+     price.textContent=product ? SRB.rp(product.harga_jual)+' / '+product.satuan : [...(priceCell?.childNodes||[])].map(node=>node.textContent.trim()).filter(Boolean).join(' ');
      title.append(name,price);
      card.append(title);
      const stock=document.createElement('span');
