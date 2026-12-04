@@ -976,14 +976,13 @@
 
   /* ---------- Kerangka halaman (sidebar + topbar) ---------- */
   const NAV = [
-    { k: 'index', href: 'index.html', ic: 'grid', t: 'Ringkasan', roles: ['owner'] },
+    { k: 'index', href: 'index.html', ic: 'grid', t: 'Dashboard', roles: ['owner'] },
     { k: 'kasir', href: 'kasir.html', ic: 'cart', t: 'Kasir', roles: ['owner', 'kasir'] },
     { k: 'bon', href: 'bon.html', ic: 'user', t: 'BON / Piutang', roles: ['owner', 'kasir'] },
     { k: 'operasional', href: 'operasional.html', ic: 'wallet', t: 'Uang Toko & Retur', roles: ['owner', 'kasir'] },
-    { k: 'tutup', href: 'tutup.html', ic: 'power', t: 'Buka / Tutup Kasir', roles: ['owner', 'kasir'] },
     { k: 'riwayat', href: 'riwayat.html', ic: 'file', t: 'Riwayat Nota', roles: ['owner', 'kasir'] },
-    { k: 'produk', href: 'produk.html', ic: 'box', t: 'Katalog Barang', roles: ['owner', 'kasir'] },
-    { k: 'stok', href: 'stok.html', ic: 'swap', t: 'Stok', roles: ['owner'] },
+    { k: 'produk', href: 'produk.html', ic: 'box', t: 'Katalog Barang', roles: ['kasir'] },
+    { k: 'stok', href: 'stok.html', ic: 'box', t: 'Barang & Stok', roles: ['owner'] },
     { k: 'laporan', href: 'laporan.html', ic: 'chart', t: 'Laporan Penjualan', roles: ['owner'] },
     { k: 'pengaturan', href: 'pengaturan.html', ic: 'sliders', t: 'Pengaturan', roles: ['owner'] }
   ];
@@ -1000,7 +999,7 @@
     shell.innerHTML =
       '<aside class="sidebar" id="sidebar"><div class="brand"><div class="logo" id="sb-pin" role="button" tabindex="0" aria-pressed="false" aria-label="Sematkan bilah sisi" title="Sematkan bilah sisi"><img src="assets/logo-srb.png" alt="Logo TB SRB"></div><div class="brand-t"><strong>' + SRB.esc(st.toko.nama) + '</strong><span>' + SRB.esc(st.toko.subjudul) + '</span></div></div>' +
       '<div class="loc"><label>Lokasi Gudang</label><div>' + SRB.icon('pin', 16) + '<span>' + SRB.esc(st.toko.gudang) + '<small class="warehouse-city" title="' + SRB.esc(st.toko.alamat || '') + '">' + SRB.esc(st.toko.alamat || 'Alamat gudang belum diisi') + '</small></span></div></div>' +
-      '<nav>' + NAV.filter(n => n.roles.includes(s.role)).map(n => '<a href="' + n.href + '" class="' + (n.k === page ? 'active' : '') + '" aria-label="' + n.t + '">' + SRB.icon(n.ic, 19) + '<span>' + n.t + '</span></a>').join('') + '</nav>' +
+      '<nav>' + NAV.filter(n => n.roles.includes(s.role)).map(n => '<a href="' + n.href + '" class="' + (n.k === page || (page === 'tutup' && n.k === 'operasional') || (n.k === 'stok' && ['produk', 'foto-produk'].includes(page)) ? 'active' : '') + '" aria-label="' + n.t + '">' + SRB.icon(n.ic, 19) + '<span>' + n.t + '</span></a>').join('') + '</nav>' +
       '<div class="side-foot"><span class="dot"></span> Data tersimpan otomatis<small>Login: ' + SRB.esc(s.nama) + '</small></div></aside>' +
       '<div class="main"><header class="topbar"><button class="icon-btn only-mobile" id="menu-btn" aria-label="Menu">' + SRB.icon('menu', 22) + '</button><h1>' + SRB.esc(body.dataset.title || '') + '</h1><div class="grow"></div>' +
       '<span class="clock" id="clock"></span><div class="bell-wrap"><button type="button" class="bell" id="bell" aria-label="Notifikasi toko" aria-expanded="false" aria-controls="bell-pop">' + SRB.icon('bell', 20) + '<b id="bell-n" hidden>0</b></button><div class="bell-pop" id="bell-pop" hidden><div class="bell-card"></div></div></div>' +
@@ -1067,7 +1066,7 @@
       bellPanel.querySelector('.bell-card').innerHTML =
         '<div class="bp-h"><b>Perlu diperiksa</b></div>' +
         '<a class="bp-f" href="riwayat.html?status=pending">' + pending + ' pembayaran belum dikonfirmasi</a>' +
-        '<a class="bp-f" href="produk.html?f=menipis">' + low + ' barang habis atau menipis</a>';
+        '<a class="bp-f" href="stok.html">' + low + ' barang habis atau menipis</a>';
     };
     tick(); bell(); setInterval(tick, 1000); w.addEventListener('srb:update', bell);
     SRB.hc.register('user', () => {

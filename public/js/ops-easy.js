@@ -135,11 +135,28 @@
       { h: 'kas', t: 'Uang masuk / keluar', d: 'Catat uang toko di luar penjualan: bayar listrik, beli bensin, tambah uang ke laci.', i: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>' },
       { h: 'retur', t: 'Retur barang', d: 'Pelanggan mengembalikan barang dari nota yang sudah dibayar.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', owner: 1 },
       { h: 'jejak', t: 'Riwayat perubahan', d: 'Lihat siapa mengubah apa dan kapan di aplikasi.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', owner: 1 }
+      ,{ href: 'tutup.html', t: 'Buka / Tutup Kasir', d: 'Isi modal laci sebelum jualan, hitung uang laci setelah selesai.', i: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>', id: 'oc-kasir' }
     ].filter(c => !c.owner || owner);
     const wrapC = el('section', 'card ops-choice');
     wrapC.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mencatat apa?</p><div class="kasir-cards">' +
-      CARDS.map(c => '<a class="kasir-card" href="#' + c.h + '">' + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small></a>').join('') + '</div></div>';
+      CARDS.map(c => '<a class="kasir-card" href="' + (c.href || '#' + c.h) + '">' + ic(c.i) + '<b>' + c.t + '</b><small>' + c.d + '</small>' + (c.id ? '<em id="' + c.id + '"></em>' : '') + '</a>').join('') + '</div></div>' +
+      '<div class="card-b ops-today"><p class="kasir-q">Hari ini</p><div class="ops-stats" id="oc-stats"></div></div>' +
+      '<div class="card-b ops-recent"><p class="kasir-q">Catatan terakhir</p><div id="oc-recent"></div></div>';
     nav.before(wrapC);
+    const me = S.session().username;
+    const today = () => {
+      const from = S.startOfDay(Date.now()), cash = S.db.get().cash.filter(c => owner || c.by === me);
+      const td = cash.filter(c => c.t >= from), sum = t => td.filter(c => c.type === t).reduce((a, c) => a + c.amount, 0);
+      const a = S.activeShift(me);
+      $('oc-kasir').textContent = a ? 'Kasir sedang buka sejak ' + S.fmtDT(a.openedAt).split(' ').pop() : 'Kasir belum dibuka';
+      const tile = (l, v, sub, cls) => '<div class="ops-stat ' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
+      const nIn = td.filter(c => c.type === 'in').length, nOut = td.filter(c => c.type === 'out').length, nRf = td.filter(c => c.type === 'refund').length;
+      $('oc-stats').innerHTML = tile('Uang masuk', S.rp(sum('in')), nIn + ' catatan', 'in') + tile('Uang keluar', S.rp(sum('out')), nOut + ' catatan', 'out') + tile('Dana retur', S.rp(sum('refund')), nRf + ' retur', 'rf') + tile('Status kasir', a ? 'Buka' : 'Tutup', a ? 'Modal ' + S.rp(a.awal) : 'Buka dulu sebelum jualan', a ? 'on' : '');
+      const lab = { in: 'Uang masuk', out: 'Uang keluar', refund: 'Dana retur' };
+      const rec = cash.slice(-6).reverse();
+      $('oc-recent').innerHTML = rec.length ? rec.map(c => '<div class="ops-rec ' + c.type + '"><div><b>' + S.esc(c.note || lab[c.type] || c.type) + '</b><small>' + (lab[c.type] || c.type) + ' · ' + S.metodeLabel(c.method) + ' · ' + S.fmtDT(c.t) + (owner ? ' · ' + S.esc(c.by) : '') + '</small></div><b class="amt">' + (c.type === 'in' ? '+' : '−') + S.rp(c.amount) + '</b></div>').join('') : '<p class="empty">Belum ada catatan uang.</p>';
+    };
+    window.addEventListener('srb:update', today); today();
     const back = el('a', 'btn kasir-back ops-back', '← Kembali'); back.href = '#';
     nav.after(back);
     const main = nav.closest('main') || document.body;

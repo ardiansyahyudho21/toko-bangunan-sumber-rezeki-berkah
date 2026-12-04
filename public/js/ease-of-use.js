@@ -3,22 +3,22 @@
   'use strict';
   if (!window.SRB) return;
   SRB.mobileNavItems = (items, role) => {
-    const keys = role === 'owner' ? ['index', 'stok', 'kasir', 'produk'] : ['kasir', 'riwayat', 'produk', 'bon'];
+    const keys = role === 'owner' ? ['index', 'stok', 'kasir', 'bon'] : ['kasir', 'riwayat', 'produk', 'bon'];
     const allowed = items.filter(n => n.roles.includes(role));
     return { primary: keys.map(k => allowed.find(n => n.k === k)).filter(Boolean), more: allowed.filter(n => !keys.includes(n.k)) };
   };
   SRB.mountMobileNav = (items, role, page) => {
     const { primary, more } = SRB.mobileNavItems(items, role);
-    const short = { index: 'Beranda', kasir: 'Kasir', stok: 'Stok', produk: 'Barang', riwayat: 'Riwayat', bon: 'BON' };
+    const short = { index: 'Beranda', kasir: 'Kasir', stok: 'Barang', produk: 'Barang', riwayat: 'Riwayat', bon: 'BON' };
     const user = SRB.me();
     const avatar = user?.foto ? SRB.avatarInner(user) : SRB.icon('user', 21);
     const profileSettings = role === 'owner'
       ? '<a href="pengaturan.html#profil" class="mobile-profile-settings">' + SRB.icon('user', 20) + '<span>Pengaturan Profil</span></a>'
       : '';
     const nav = document.createElement('nav'); nav.className = 'mobile-bottom-nav'; nav.setAttribute('aria-label', 'Menu utama');
-    nav.innerHTML = primary.map(n => '<a href="' + n.href + '"' + ((n.k === page || (n.k === 'produk' && page === 'foto-produk')) ? ' class="active" aria-current="page"' : '') + '>' + SRB.icon(n.ic, 21) + '<span>' + short[n.k] + '</span></a>').join('') + '<button type="button" id="mobile-more" aria-expanded="false" aria-controls="mobile-menu-dialog"' + '>' + '<i class="mobile-profile-avatar">' + avatar + '</i><span>Profil</span></button>';
+    nav.innerHTML = primary.map(n => '<a href="' + n.href + '"' + ((n.k === page || (n.k === 'produk' && page === 'foto-produk') || (n.k === 'stok' && ['produk', 'foto-produk'].includes(page))) ? ' class="active" aria-current="page"' : '') + '>' + SRB.icon(n.ic, 21) + '<span>' + short[n.k] + '</span></a>').join('') + '<button type="button" id="mobile-more" aria-expanded="false" aria-controls="mobile-menu-dialog"' + '>' + '<i class="mobile-profile-avatar">' + avatar + '</i><span>Profil</span></button>';
     const sheet = document.createElement('div'); sheet.className = 'mobile-menu-overlay'; sheet.hidden = true;
-    sheet.innerHTML = '<section class="mobile-menu-sheet" id="mobile-menu-dialog" role="dialog" aria-labelledby="mobile-menu-title"><header><h2 id="mobile-menu-title">Profil</h2><button type="button" class="icon-btn" aria-label="Tutup menu">' + SRB.icon('x', 20) + '</button></header><div class="mobile-profile-summary"><i class="mobile-profile-avatar">' + avatar + '</i><div><strong>' + SRB.esc(user?.nama || user?.username || 'Akun TB SRB') + '</strong><small>' + (role === 'owner' ? 'Pemilik toko' : 'Kasir') + '</small></div></div><h3 class="mobile-profile-menu-title">Menu akun dan toko</h3><nav aria-label="Menu akun dan toko">' + profileSettings + '<a href="akun.html">' + SRB.icon('lock', 20) + '<span>Ganti password akun</span></a>' + more.map(n => '<a href="' + n.href + '"' + ((n.k === page || (n.k === 'produk' && page === 'foto-produk')) ? ' class="active" aria-current="page"' : '') + '>' + SRB.icon(n.ic, 20) + '<span>' + SRB.esc(n.t) + '</span></a>').join('') + '</nav><button type="button" class="btn danger mobile-profile-logout">' + SRB.icon('logout', 20) + ' Keluar</button></section>';
+    sheet.innerHTML = '<section class="mobile-menu-sheet" id="mobile-menu-dialog" role="dialog" aria-labelledby="mobile-menu-title"><header><h2 id="mobile-menu-title">Profil</h2><button type="button" class="icon-btn" aria-label="Tutup menu">' + SRB.icon('x', 20) + '</button></header><div class="mobile-profile-summary"><i class="mobile-profile-avatar">' + avatar + '</i><div><strong>' + SRB.esc(user?.nama || user?.username || 'Akun TB SRB') + '</strong><small>' + (role === 'owner' ? 'Pemilik toko' : 'Kasir') + '</small></div></div><h3 class="mobile-profile-menu-title">Menu akun dan toko</h3><nav aria-label="Menu akun dan toko">' + profileSettings + '<a href="akun.html">' + SRB.icon('lock', 20) + '<span>Ganti password akun</span></a>' + more.map(n => '<a href="' + n.href + '"' + ((n.k === page || (n.k === 'produk' && page === 'foto-produk') || (n.k === 'stok' && ['produk', 'foto-produk'].includes(page))) ? ' class="active" aria-current="page"' : '') + '>' + SRB.icon(n.ic, 20) + '<span>' + SRB.esc(n.t) + '</span></a>').join('') + '</nav><button type="button" class="btn danger mobile-profile-logout">' + SRB.icon('logout', 20) + ' Keluar</button></section>';
     document.body.append(nav, sheet);
     const trigger = nav.querySelector('button'), closeButton = sheet.querySelector('button');
     const shell = document.querySelector('.shell');

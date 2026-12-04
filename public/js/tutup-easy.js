@@ -76,6 +76,7 @@
       '<button type="button" class="kasir-card" data-go="tutup"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><b>Tutup kasir</b><small>Setelah selesai jualan. Hitung uang di laci dan cocokkan.</small><em id="kc-tutup"></em></button>' +
       '</div>';
     sec.children[0].after(pick);
+    const up = el('a', 'btn kasir-back kasir-up', '← Uang Toko & Retur'); up.href = 'operasional.html'; sec.before(up);
     const back = el('button', 'btn kasir-back', '← Kembali'); back.type = 'button';
     pick.after(back);
     const me = S.session().username;

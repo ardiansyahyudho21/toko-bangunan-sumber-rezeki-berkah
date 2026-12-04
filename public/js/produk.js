@@ -19,7 +19,7 @@
   $('prev').addEventListener('click', () => { page--; render(); }); $('next').addEventListener('click', () => { page++; render(); });
   function list() {
     const tk = SRB.tokens(q);
-    return SRB.db.get().products.filter(p => (sts === 'nonaktif' ? p.aktif === false : p.aktif !== false) && (!kat || p.kategori === kat) && (!sts || sts === 'nonaktif' || (sts === 'habis' ? p.stok <= 0 : p.stok <= p.min)) && SRB.matchProduct(p, tk));
+    return SRB.db.get().products.filter(p => (sts === 'nonaktif' ? p.aktif === false : p.aktif !== false) && (!kat || p.kategori === kat) && (!sts || sts === 'nonaktif' || (sts === 'habis' ? p.stok <= 0 : p.stok > 0 && p.stok <= p.min)) && SRB.matchProduct(p, tk));
   }
   $('xlsx').addEventListener('click', () => SRB.excel.produk(list(), { label: (kat || 'Semua kategori') + (sts ? ' · status: ' + sts : '') + (q.trim() ? ' · cari "' + q.trim() + '"' : '') }));
   function render() {
