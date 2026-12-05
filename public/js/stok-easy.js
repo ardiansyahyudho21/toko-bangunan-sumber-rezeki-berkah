@@ -42,7 +42,7 @@
     const list = db.masuk.filter(m => !m.batal && !m.pending).slice().sort((a, b) => b.t - a.t).filter(m => { const p = S.P(m.pid); return !q || ((p ? p.nama : '') + ' ' + m.supplier).toLowerCase().includes(q); }).slice(0, 30);
     $('sr-list').innerHTML = list.length ? list.map(m => {
       const p = S.P(m.pid), r = S.round2(back[m.id] || 0), sisa = S.round2(Math.min(m.qty - r, p ? p.stok : 0));
-      return '<article class="si-item rsi-item"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(m.t) + ' · ' + S.esc(m.supplier || '-') + '</small>' + (r ? '<small><i class="badge orange">Sudah diretur ' + S.num(r) + ' ' + S.esc(p ? p.satuan : '') + '</i></small>' : '') + '</div>' +
+      return '<article class="si-item rsi-item" data-mid="' + S.esc(m.id) + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(m.t) + ' · ' + S.esc(m.supplier || '-') + '</small>' + (r ? '<small><a href="#" class="badge orange rsi-go" data-go-rk="1">Sudah diretur ' + S.num(r) + ' ' + S.esc(p ? p.satuan : '') + ' · lihat riwayat ›</a></small>' : '') + '</div>' +
         (sisa > 0 ? '<div class="si-acts"><button type="button" class="btn sm ghost" data-rsi="' + S.esc(m.id) + '" data-max="' + sisa + '" data-no-icon>' + S.icon('send', 15) + ' Retur ke supplier</button></div>' : '') + '</article>';
     }).join('') : '<p class="empty">Belum ada Sell In yang bisa diretur.</p>';
   };
@@ -64,7 +64,7 @@
   });
   // Restock = barang retur penjualan (layak jual) yang masuk stok lagi
   const restockEv = () => { const db = S.db.get(), ev = []; db.returns.forEach(r => { const tx = db.tx.find(x => x.no === r.no); r.lines.forEach(l => { const it = tx && tx.items[l.index]; if (it && l.condition === 'good') ev.push({ k: 'rs', t: r.t, pid: it[0], qty: l.qty, ref: 'Retur penjualan ' + r.no }); }); }); return ev; };
-  const rsiEv = () => S.db.get().koreksi.filter(rsiOf).map(k => ({ k: 'rsi', t: k.t, pid: k.pid, qty: -k.delta, ref: (k.alasan.split(' ke ')[1] || '').split(':')[0] }));
+  const rsiEv = () => S.db.get().koreksi.filter(rsiOf).map(k => ({ k: 'rsi', t: k.t, pid: k.pid, qty: -k.delta, ref: (k.alasan.split(' ke ')[1] || '').split(':')[0], mid: rsiOf(k) }));
 
   const stats = () => {
     const from = S.startOfDay(Date.now()), ev = S.ledger().filter(e => e.t >= from);
@@ -85,6 +85,18 @@
     $('sc-retur').textContent = 'Hari ini: ' + rt.length + ' retur ke supplier';
   };
 
+  // Tautan dua arah: Riwayat lengkap <-> Retur Sell In
+  const openRetur = mid => {
+    const c = menu.querySelector('[data-stock-view="retur"]'); if (!c) return;
+    $('stock-rekap').hidden = true; c.click();
+    setTimeout(() => { const a = $('sr-list').querySelector('[data-mid="' + CSS.escape(mid) + '"]'); if (a) { a.scrollIntoView({ block: 'center', behavior: 'smooth' }); a.classList.add('rk-flash'); setTimeout(() => a.classList.remove('rk-flash'), 2200); } }, 60);
+  };
+  $('sr-list').addEventListener('click', e => {
+    if (!e.target.closest('[data-go-rk]')) return; e.preventDefault(); e.stopPropagation();
+    const c = menu.querySelector('[data-stock-view="history"]'); if (!c) return;
+    ret.hidden = true; c.click();
+    setTimeout(() => { const y = document.querySelector('#stock-rekap [data-rk="y"]'), k = document.querySelector('#stock-rekap [data-rkk="rsi"]'); y && y.click(); k && k.click(); }, 30);
+  }, true);
   // Kartu Retur ditangani di sini; kartu lain diteruskan ke stok.js.
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-stock-view]'); if (!b) return;
@@ -170,11 +182,13 @@
     $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + (own ? tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out') : '');
     const shown = rkK === 'all' ? ev : ev.filter(e => e.k === rkK);
     $('rk-title').textContent = 'Catatan ' + lbl + ' (' + shown.length + ')';
-    $('rk-list').innerHTML = shown.length ? '<div class="rk-rows">' + shown.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<div class="rk-row rk-' + e.k + '"><span class="rk-dt">' + S.fmtDT(e.t) + '</span><span class="rk-nm"><b>' + S.esc(p ? p.nama : '-') + '</b>' + (e.ref ? '<small>' + S.esc(e.ref) + '</small>' : '') + '</span><span class="badge ' + k[1] + '">' + k[0] + '</span><span class="rk-qt">' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
+    $('rk-list').innerHTML = shown.length ? '<div class="rk-rows">' + shown.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<div class="rk-row rk-' + e.k + '"' + (e.mid ? ' data-mid="' + S.esc(e.mid) + '" role="button" tabindex="0" title="Buka di Retur Sell In"' : '') + '><span class="rk-dt">' + S.fmtDT(e.t) + '</span><span class="rk-nm"><b>' + S.esc(p ? p.nama : '-') + '</b>' + (e.ref ? '<small>' + S.esc(e.ref) + '</small>' : '') + '</span><span class="badge ' + k[1] + '">' + k[0] + '</span><span class="rk-qt">' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
     $('rk-more').hidden = shown.length <= rkN;
   };
   $('rk-more').onclick = () => { rkN += 30; renderRk(); };
   rk.addEventListener('click', e => {
+    const row = e.target.closest('.rk-row[data-mid]');
+    if (row) { openRetur(row.dataset.mid); return; }
     const p = e.target.closest('[data-rk]'), k = e.target.closest('[data-rkk]');
     if (p) { rkMode = p.dataset.rk; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.toggle('on', x === p)); buildPick(); }
     else if (k) { rkK = k.dataset.rkk; rk.querySelectorAll('[data-rkk]').forEach(x => x.classList.toggle('on', x === k)); }
