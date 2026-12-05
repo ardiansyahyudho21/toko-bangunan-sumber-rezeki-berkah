@@ -36,18 +36,19 @@
     '<div id="sr-list"></div></div>';
   content.appendChild(ret);
 
-  const renderRetur = () => {
-    const db = S.db.get(), q = ($('sr-q').value || '').trim().toLowerCase();
+  const renderRetur = (box, qv) => {
+    box = box && box.nodeType ? box : $('sr-list');
+    const db = S.db.get(), q = (qv != null ? qv : ($('sr-q').value || '')).trim().toLowerCase();
     const back = {}; db.koreksi.forEach(k => { const id = rsiOf(k); if (id) back[id] = (back[id] || 0) - k.delta; });
     const list = db.masuk.filter(m => !m.batal && !m.pending).slice().sort((a, b) => b.t - a.t).filter(m => { const p = S.P(m.pid); return !q || ((p ? p.nama : '') + ' ' + m.supplier).toLowerCase().includes(q); }).slice(0, 30);
-    $('sr-list').innerHTML = list.length ? list.map(m => {
+    box.innerHTML = list.length ? list.map(m => {
       const p = S.P(m.pid), r = S.round2(back[m.id] || 0), sisa = S.round2(Math.min(m.qty - r, p ? p.stok : 0));
       return '<article class="si-item rsi-item" data-mid="' + S.esc(m.id) + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(m.t) + ' · ' + S.esc(m.supplier || '-') + '</small>' + (r ? '<small><a href="#" class="badge orange rsi-go" data-go-rk="1">Sudah diretur ' + S.num(r) + ' ' + S.esc(p ? p.satuan : '') + ' · lihat riwayat ›</a></small>' : '') + '</div>' +
         (sisa > 0 ? '<div class="si-acts"><button type="button" class="btn sm ghost" data-rsi="' + S.esc(m.id) + '" data-max="' + sisa + '" data-no-icon>' + S.icon('send', 15) + ' Retur ke supplier</button></div>' : '') + '</article>';
     }).join('') : '<p class="empty">Belum ada Sell In yang bisa diretur.</p>';
   };
-  $('sr-q').addEventListener('input', renderRetur);
-  $('sr-list').addEventListener('click', e => {
+  $('sr-q').addEventListener('input', () => renderRetur());
+  const onRsiClick = e => {
     const b = e.target.closest('[data-rsi]'); if (!b) return;
     const m = S.db.get().masuk.find(x => x.id === b.dataset.rsi), p = m && S.P(m.pid), max = Number(b.dataset.max); if (!p) return;
     const body = document.createElement('div');
@@ -59,9 +60,10 @@
       if (!(qty > 0) || qty > max) { S.toast('Jumlah harus antara 0 dan ' + S.num(max), 'err'); return false; }
       if (why.length < 3) { S.toast('Alasan wajib diisi', 'err'); return false; }
       try { S.adjustStock({ pid: p.id, delta: -qty, alasan: 'Retur Sell In ' + m.id + ' ke ' + (m.supplier || 'supplier') + ': ' + why }); S.toast('Retur ke supplier tercatat. Stok ' + p.nama + ' −' + S.num(qty), 'ok'); } catch (err) { S.toast(err.message, 'err'); return false; }
-      renderRetur(); stats();
+      renderRetur(); stats(); if (window.__rkRefresh) window.__rkRefresh();
     } }] });
-  });
+  };
+  $('sr-list').addEventListener('click', onRsiClick);
   // Restock = barang retur penjualan (layak jual) yang masuk stok lagi
   const restockEv = () => { const db = S.db.get(), ev = []; db.returns.forEach(r => { const tx = db.tx.find(x => x.no === r.no); r.lines.forEach(l => { const it = tx && tx.items[l.index]; if (it && l.condition === 'good') ev.push({ k: 'rs', t: r.t, pid: it[0], qty: l.qty, ref: 'Retur penjualan ' + r.no }); }); }); return ev; };
   const rsiEv = () => S.db.get().koreksi.filter(rsiOf).map(k => ({ k: 'rsi', t: k.t, pid: k.pid, qty: -k.delta, ref: (k.alasan.split(' ke ')[1] || '').split(':')[0], mid: rsiOf(k) }));
@@ -148,7 +150,7 @@
   rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Sell In, Sell Out &amp; Retur Sell In</h2></div><div class="card-b">' +
     '<div class="rk-seg" role="tablist" aria-label="Periode rekap"><button type="button" data-rk="d" class="on">Per hari</button><button type="button" data-rk="m">Per bulan</button><button type="button" data-rk="y">Per tahun</button></div>' +
     '<div class="rk-seg rk-kind" role="tablist" aria-label="Jenis catatan"><button type="button" data-rkk="all" class="on">Semua</button><button type="button" data-rkk="in">Sell In</button><button type="button" data-rkk="out">Sell Out</button>' + (own ? '<button type="button" data-rkk="rsi">Retur Sell In</button>' : '') + '</div>' +
-    '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
+    '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><div id="rk-retur" hidden><p class="kasir-q" style="margin:18px 0 8px">Barang Sell In yang bisa diretur ke supplier</p><input type="search" id="rk-sr-q" placeholder="Cari nama barang atau supplier" aria-label="Cari Sell In" style="margin:0 0 8px"><div id="rk-sr-list"></div></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
   content.appendChild(rk);
   let rkMode = 'd', rkN = 30, rkK = 'all';
   const events = () => {
@@ -184,8 +186,13 @@
     $('rk-title').textContent = 'Catatan ' + lbl + ' (' + shown.length + ')';
     $('rk-list').innerHTML = shown.length ? '<div class="rk-rows">' + shown.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<div class="rk-row rk-' + e.k + '"' + (e.mid ? ' data-mid="' + S.esc(e.mid) + '" role="button" tabindex="0" title="Buka di Retur Sell In"' : '') + '><span class="rk-dt">' + S.fmtDT(e.t) + '</span><span class="rk-nm"><b>' + S.esc(p ? p.nama : '-') + '</b>' + (e.ref ? '<small>' + S.esc(e.ref) + '</small>' : '') + '</span><span class="badge ' + k[1] + '">' + k[0] + '</span><span class="rk-qt">' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
     $('rk-more').hidden = shown.length <= rkN;
+    $('rk-retur').hidden = rkK !== 'rsi';
+    if (rkK === 'rsi') { renderRetur($('rk-sr-list'), $('rk-sr-q').value); $('rk-sr-list').querySelectorAll('[data-go-rk]').forEach(a => a.replaceWith(Object.assign(document.createElement('i'), { className: 'badge orange', textContent: a.textContent.replace(' · lihat riwayat ›', '') }))); }
   };
   $('rk-more').onclick = () => { rkN += 30; renderRk(); };
+  $('rk-sr-q').addEventListener('input', () => renderRk());
+  $('rk-sr-list').addEventListener('click', onRsiClick);
+  window.__rkRefresh = () => { if (!rk.hidden) renderRk(); };
   rk.addEventListener('click', e => {
     const row = e.target.closest('.rk-row[data-mid]');
     if (row) { openRetur(row.dataset.mid); return; }

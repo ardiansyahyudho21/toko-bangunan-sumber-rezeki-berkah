@@ -1054,3 +1054,7 @@ html[data-theme] body .has-back>h2,html[data-theme] body .has-back>h3,html[data-
 .rk-row[data-mid] .rk-qt::after{content:" ›";color:#9aa3af}
 .rsi-go{text-decoration:none;cursor:pointer}
 .rk-flash{outline:2px solid #1677ff;outline-offset:2px;transition:outline-color .6s}
+html[data-theme] body[data-page="login"] .lg-in{position:relative;display:block}
+html[data-theme] body[data-page="login"] .lg-in-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#1677ff;pointer-events:none;z-index:1}
+html[data-theme] body[data-page="login"] .lg-in>input{padding-left:48px!important;text-align:left!important;width:100%}
+html[data-theme] body .loc .warehouse-city{color:#374151!important;font-size:13.5px!important;line-height:1.45!important;margin:0!important}
