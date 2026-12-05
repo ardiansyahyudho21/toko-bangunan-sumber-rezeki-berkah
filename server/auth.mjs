@@ -1,6 +1,6 @@
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {readStore,readAccess} from './store.mjs';
-import {createCredential,checkCredential,changeCredential,discardCredential,validatePassword} from './password-provider.mjs';
+import {createCredential,checkCredential,changeCredential,validatePassword} from './password-provider.mjs';
 const lifetime=8*60*60*1000;
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export const localIdentity=username=>({subject:'local:'+username,email:username+'@tb-srb.invalid'});
@@ -47,7 +47,6 @@ async function newSession(env,username,epoch){
   ]);return cookie(raw,env);
 }
 export async function handleAuth(request,env,initialize){
-  let created=null,persisted=false;
   try{
     const path=new URL(request.url).pathname;
     if(path==='/api/auth/status'&&request.method==='GET'){
@@ -77,11 +76,10 @@ export async function handleAuth(request,env,initialize){
         await run(env.DB,"DELETE FROM auth_sessions WHERE username='admin' AND epoch<>?",recoveryEpoch);
         return authJson({ok:true},200,{'Set-Cookie':await newSession(env,'admin',recoveryEpoch)});
       }
-      const passwordHash=created=await createCredential(body.password,env),epoch=token();
+      const passwordHash=await createCredential(body.password,env),epoch=token();
       // A fixed initial username and atomic condition prevent first-visitor takeover.
       const changed=await run(env.DB,"INSERT INTO auth_credentials(username,password_hash,epoch,created_at) SELECT 'admin',?,?,? WHERE NOT EXISTS(SELECT 1 FROM auth_credentials)",passwordHash,epoch,Date.now());
       if(!changed)fail(409,'Aktivasi sudah selesai. Silakan masuk.');
-      persisted=true;
       await initialize(localIdentity('admin'));
       return authJson({ok:true},200,{'Set-Cookie':await newSession(env,'admin',epoch)});
     }
@@ -121,5 +119,5 @@ export async function handleAuth(request,env,initialize){
       return authJson({ok:true,signInAgain:target===actor.username},200,target===actor.username?{'Set-Cookie':cookie('',env,0)}:{});
     }
     fail(404,'API tidak ditemukan.');
-  }catch(error){if(created&&!persisted)await discardCredential(created,env);return authJson({error:error.status?error.message:'Layanan masuk belum dapat memproses permintaan.'},error.status||500);}
+  }catch(error){return authJson({error:error.status?error.message:'Layanan masuk belum dapat memproses permintaan.'},error.status||500);}
 }

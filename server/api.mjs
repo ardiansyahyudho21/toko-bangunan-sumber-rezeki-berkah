@@ -1,7 +1,7 @@
 import {createEngine} from './engine.mjs';
 import {readStore,commitStore,readAccess,readRevision} from './store.mjs';
 import {localIdentity,token,limit} from './auth.mjs';
-import {createCredential,discardCredential,validatePassword} from './password-provider.mjs';
+import {createCredential,validatePassword} from './password-provider.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 const ownOps=new Set(['approveStockIn','adjustStock','voidTx','voidStockIn','addProducts','deleteProduct','returnItems','setUserActive','addUser','patch','reset','restore','restoreSnapshot']);
@@ -41,7 +41,6 @@ function prepareRestore(S,txt,controlled){
   return data;
 }
 export async function handleApi(request,env,trustedIdentity){
-  let createdCredential=null,persistedCredential=false;
   try{
     if(!trustedIdentity)fail(401,'Masuk dengan akun TB SRB untuk mengakses toko.');
     const id=trustedIdentity,url=new URL(request.url),db=env.DB?.withSession?env.DB.withSession('first-primary'):env.DB;
@@ -109,7 +108,7 @@ export async function handleApi(request,env,trustedIdentity){
       if(historical&&!next.members.some(x=>x.username===username)){
         Object.assign(historical,{nama:u.nama.trim(),role:u.role,aktif:true,hash:'credential-managed'});S.db.save();
       }else result=S.addUser({...u,username,password:crypto.randomUUID()});
-      const passwordHash=createdCredential=await createCredential(u.password,env);
+      const passwordHash=await createCredential(u.password,env);
       next.members.push({...localIdentity(username),username,role:u.role,active:true});
       authWrites.push((guard,nonce)=>db.prepare(`INSERT INTO auth_credentials(username,password_hash,epoch,created_at) SELECT ?,?,?,? WHERE ${guard}`).bind(username,passwordHash,token(),Date.now(),nonce));
     }else if(operation==='setUserActive'){
@@ -141,8 +140,7 @@ export async function handleApi(request,env,trustedIdentity){
     const resultCopy=result==null?null:clone(result);if(resultCopy&&typeof resultCopy==='object'&&!Array.isArray(resultCopy)){delete resultCopy.hash;if(actor.role!=='owner'&&resultCopy.items)resultCopy.items.forEach(l=>l[3]=0);}
     data.requests.push({id:requestId,digest,result:resultCopy});data.requests=data.requests.slice(-500);
     const rev=await commitStore(db,row,data,actor.username,operation,authWrites,id.epoch?{username:actor.username,epoch:id.epoch}:null);
-    if(!rev){if(createdCredential)await discardCredential(createdCredential,env);createdCredential=null;const fresh=await readStore(db);return json({...payload(fresh,actor),error:'Data berubah di perangkat lain. Periksa lalu ulangi.'},409);}
-    persistedCredential=true;
+    if(!rev){const fresh=await readStore(db);return json({...payload(fresh,actor),error:'Data berubah di perangkat lain. Periksa lalu ulangi.'},409);}
     return json(payload({revision:rev,data},actorFor(data,member(data,id)),resultCopy));
-  }catch(err){if(createdCredential&&!persistedCredential)await discardCredential(createdCredential,env);return json({error:err.status||err.name!=='Error'?err.message:'Operasi ditolak: '+err.message},err.status||422);}
+  }catch(err){return json({error:err.status||err.name!=='Error'?err.message:'Operasi ditolak: '+err.message},err.status||422);}
 }

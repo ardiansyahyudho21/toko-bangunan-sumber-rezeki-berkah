@@ -2,7 +2,7 @@
   "name": "tb-srb",
   "main": "server/worker.mjs",
   "compatibility_date": "2026-11-08",
-  "account_id": "3840be5cb4d0da0f54a3dd06b1d5848f",
+  "account_id": "ISI_ACCOUNT_ID_CLOUDFLARE",
   "workers_dev": true,
   "assets": {
     "directory": "./dist/public",
@@ -11,7 +11,7 @@
     "html_handling": "none"
   },
   "vars": {
-    "APP_ORIGIN": "https://tb-srb.mcdxkeluyurun.workers.dev"
+    "APP_ORIGIN": "https://tb-srb.SUBDOMAIN_ANDA.workers.dev"
   },
   "d1_databases": [{
     "binding": "DB",

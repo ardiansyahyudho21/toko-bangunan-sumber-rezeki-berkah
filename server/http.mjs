@@ -22,7 +22,7 @@ export function createAppServer(env){
       if(url.origin!==origin.origin)return await send(authJson({error:'Alamat tidak valid.'},400));
       if(!['GET','HEAD','POST'].includes(req.method))return await send(authJson({error:'Metode tidak didukung.'},405));
       const headers=new Headers();for(const [key,value] of Object.entries(req.headers)){
-        if(!key.startsWith('oai-')&&!key.startsWith('x-forwarded-')&&key!=='cf-connecting-ip'&&value!==undefined)headers.set(key,Array.isArray(value)?value.join(','):value);
+        if(!key.startsWith('x-forwarded-')&&key!=='cf-connecting-ip'&&value!==undefined)headers.set(key,Array.isArray(value)?value.join(','):value);
       }
       let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>8_000_000)return await send(authJson({error:'Berkas terlalu besar (maksimal 8 MB).'},413));chunks.push(chunk);}
       const request=new Request(url,{method:req.method,headers,...(req.method==='POST'?{body:Buffer.concat(chunks)}:{})});
