@@ -420,10 +420,10 @@ html[data-theme] body .chips::-webkit-scrollbar{display:none}
  html[data-theme] body .topbar h1{font-size:20px}
 }
 
-/* =====================================================================
+/*
    DASBOR BIRU: tata letak dasbor POS yang bersih (sidebar putih, kartu bergaris tipis,
    ikon dalam kotak, kartu barang vertikal). Menu dan fitur tidak berubah.
-   ===================================================================== */
+*/
 html[data-theme],html[data-theme] body{
  --bg:#f5f7fb!important;--card:#fff!important;--ink:#111827!important;--mut:#5b6474!important;--line:#e6e9f0!important;
  --blue:#007FFF!important;--blue-d:#0066D6!important;--blue-l:#E6F3FF!important;
@@ -525,9 +525,9 @@ html[data-theme] body .mobile-bottom-nav{border-top:1px solid var(--line)!import
 @media(max-width:860px){html[data-theme] body .main{margin-left:0}html[data-theme] body .content{padding:16px 14px 96px!important}html[data-theme] body .topbar{padding:0 16px}}
 @media(max-width:600px){html[data-theme] body .pos-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:4px 12px 16px!important;gap:10px!important}html[data-theme] body .pcard img{height:96px!important}html[data-theme] body .kpi{padding-left:80px!important}}
 
-/* =====================================================================
+/*
    HALAMAN MASUK: bingkai gelap membulat dengan ilustrasi toko, kartu putih di kanan.
-   ===================================================================== */
+*/
 html[data-theme] body[data-page="login"]{background:linear-gradient(160deg,#dbe7ff,#c3d6ff)!important;min-height:100vh}
 html[data-theme] body[data-page="login"] .lg{min-height:100vh;display:grid!important;grid-template-columns:1fr minmax(360px,440px)!important;gap:0;padding:clamp(16px,4vw,48px)!important;background:transparent!important}
 html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/foto-toko-2.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
@@ -565,10 +565,10 @@ html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){margin-top:au
 html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(3):empty{display:none}
 html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{background:var(--blue-l)!important;color:var(--blue-d)!important;border:0!important;padding:0 16px!important;min-height:34px!important}
 
-/* =====================================================================
+/*
    HALAMAN MASUK v2: foto penuh tanpa bingkai, judul putih langsung di atas ilustrasi,
    kartu biru pucat di kanan, isian berikon.
-   ===================================================================== */
+*/
 html[data-theme] body[data-page="login"]{background:#0f2a6b!important}
 html[data-theme] body[data-page="login"] .lg{padding:clamp(16px,3vw,32px)!important;grid-template-columns:1fr minmax(360px,420px)!important;gap:24px!important}
 html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/foto-toko-2.webp") center/cover no-repeat!important}

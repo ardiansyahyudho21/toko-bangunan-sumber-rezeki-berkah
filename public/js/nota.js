@@ -1,7 +1,7 @@
-/* =====================================================================
+/*
  * TB SRB - nota.js : membuat & mencetak nota (tanpa PPN).
  * Ukuran kertas mengikuti Pengaturan > Ukuran Nota (80 / 58 / a5).
- * ===================================================================== */
+ */
 (function (w, d) {
   'use strict';
   const SRB = w.SRB, METODE = { T: 'Tunai', B: 'Transfer Bank', Q: 'QRIS', BON: 'BON / Piutang' };

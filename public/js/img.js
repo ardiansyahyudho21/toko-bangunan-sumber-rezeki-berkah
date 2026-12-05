@@ -1,9 +1,9 @@
-/* =====================================================================
+/*
  * TB SRB - img.js
  * Foto produk dari folder FOTO-PRODUK dengan cadangan gambar kosong. Foto asli bisa diunggah per barang di Katalog Barang
  * (disimpan di browser), atau isi kolom "foto" dengan path gambar, mis.
  * "FOTO-PRODUK/kode-nama-barang.jpg".
- * ===================================================================== */
+ */
 (function (w) {
   'use strict';
   const SRB = w.SRB;

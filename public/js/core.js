@@ -1,9 +1,9 @@
-/* =====================================================================
+/*
  * TB SRB - core.js
  * Isi: format angka/tanggal, penyimpanan data (localStorage), login,
  * logika stok (sell in / sell out), laporan, dan kerangka tampilan.
  * Semua halaman memuat file ini lebih dulu (lihat bagian bawah tiap .html).
- * ===================================================================== */
+ */
 (function (w, d) {
   'use strict';
   const SRB = (w.SRB = {});

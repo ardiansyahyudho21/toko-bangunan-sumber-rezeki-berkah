@@ -1,4 +1,4 @@
-/* =====================================================================
+/*
  * TB SRB - seed.js
  * Membuat DATA FIKTIF (sementara) saat website pertama kali dibuka:
  *  - katalog barang (cat, thinner, kuas, granit, keramik, roofing, kabel, ...)
@@ -7,7 +7,7 @@
  * Data dibuat dengan pola acak yang tetap (seed), harga mengikuti kisaran pasar.
  * Untuk memakai data asli: ganti lewat menu Katalog Barang / Stok Masuk,
  * atau pakai "Reset ke data contoh" / "Hapus riwayat" / "Mulai dari nol" di Pengaturan.
- * ===================================================================== */
+ */
 (function (w) {
   'use strict';
   const SRB = w.SRB;

@@ -158,10 +158,10 @@ td.r,td.c,td.nowrap{white-space:nowrap}
 /* Halaman Stok: form di atas pada layar < 1700px supaya tabel mutasi tidak terpotong */
 .stok-grid{grid-template-columns:minmax(0,1fr);align-items:start}
 
-/* =====================================================================
+/*
    ANIMASI  (CSS murni, pendek & halus; dimatikan otomatis bila perangkat
    meminta gerakan dikurangi - lihat blok prefers-reduced-motion di bawah)
-   ===================================================================== */
+*/
 :root{--ease:cubic-bezier(.2,.8,.2,1)}
 @keyframes ov-in{from{opacity:0}to{opacity:1}}
 @keyframes ov-out{to{opacity:0}}
@@ -290,9 +290,9 @@ td.r,td.c,td.nowrap{white-space:nowrap}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-/* =====================================================================
+/*
    v9 - TRANSISI HALUS ANTAR HALAMAN & KOMPONEN
-   ===================================================================== */
+*/
 html{background:var(--bg)}
 /* Halaman baru baru ditampilkan setelah sidebar + isi siap -> tidak ada kedipan / layout loncat */
 body[data-page]:not([data-page=login]):not(.srb-ready){visibility:hidden}
@@ -372,12 +372,12 @@ html:has(body[data-page]:not([data-page=login]))::after{content:"";position:fixe
 @media print{html::before,html::after{display:none!important}}
 
 
-/* =====================================================================
+/*
    Tata letak operasional
    1 Kasir: tombol Bayar selalu terlihat   2 Ringkasan: rapi di HP
    3 Stok: form ringkas, detail opsional   4 Katalog: tabel muat layar
    5 Hal kecil: input Rp di Pengaturan
-   ===================================================================== */
+*/
 
 /* 1 · Kasir - keranjang setinggi layar; hanya daftar barang yang menyusut/menggulir, tombol Bayar selalu di bawah */
 .cart{display:flex;flex-direction:column;max-height:calc(100vh - 90px);overflow-y:auto;overflow-x:hidden}
@@ -454,9 +454,9 @@ tr.void td:not(:last-child){opacity:.65}
 tr.void td.num b{text-decoration:line-through}
 
 
-/* =====================================================================
+/*
    Keterbacaan
-   ===================================================================== */
+*/
 
 /* Kasir: area bayar dipadatkan supaya daftar keranjang lebih lega (laptop 1366x768) */
 .cart{top:72px;max-height:calc(100vh - 84px)}
@@ -501,9 +501,9 @@ tr.void td.num b{text-decoration:line-through}
 .dz-row{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .dz-row+.dz-row{border-top:1px solid var(--line)}
 
-/* =====================================================================
+/*
    Ukuran teks dan tombol
-   ===================================================================== */
+*/
 .sm-t{font-size:13px}
 .brand-t span{font-size:11.5px}.loc label{font-size:11px}.who span{font-size:11.5px}.side-foot small{font-size:12px}
 .kpi .l{font-size:12px}
@@ -540,11 +540,11 @@ a.demo-badge:hover{background:#f2f2f5}
 @media(max-width:860px){.demo-badge{font-size:10px;padding:2px 7px}.demo-badge .dl{display:none}.demo-badge .ds{display:inline}}
 
 
-/* ============================================================
+/*
    Animasi antarmuka
    Kurva iOS/apple.com + pegas teredam, tekan = mengecil lalu memantul pelan,
    panel kaca (blur). Semua tetap mati bila perangkat memakai "kurangi gerakan".
-   ============================================================ */
+*/
 :root{--ease:cubic-bezier(.32,.72,0,1);--ease-std:cubic-bezier(.28,.11,.32,1);--spring:cubic-bezier(.32,.72,0,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.039,0.135,0.261,0.397,0.531,0.653,0.759,0.846,0.914,0.965,1.001,1.025,1.039,1.045,1.046,1.043,1.038,1.032,1.026,1.02,1.014,1.01,1.006,1.003,1.001,1,0.999,0.998,0.998,1)}}
 

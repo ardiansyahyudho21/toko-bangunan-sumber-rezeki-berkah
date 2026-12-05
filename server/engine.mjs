@@ -7,12 +7,12 @@ const localStorage = {getItem:k=>values[k]??null,setItem:(k,v)=>values[k]=String
 const document={addEventListener(){},documentElement:{addEventListener(){}},contains(){return true;}};
 const navigator={},location={},Event=class{constructor(type){this.type=type}};
 const window={document,navigator,location,addEventListener(){},dispatchEvent(){},matchMedia:()=>({matches:false})};
-/* =====================================================================
+/*
  * TB SRB - core.js
  * Isi: format angka/tanggal, penyimpanan data (localStorage), login,
  * logika stok (sell in / sell out), laporan, dan kerangka tampilan.
  * Semua halaman memuat file ini lebih dulu (lihat bagian bawah tiap .html).
- * ===================================================================== */
+ */
 (function (w, d) {
   'use strict';
   const SRB = (w.SRB = {});
@@ -1189,7 +1189,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   SRB.start = () => { if (d.body.dataset.page && d.body.dataset.page !== 'login') return SRB.boot(); return true; };
 })(window, document);
 
-/* =====================================================================
+/*
  * TB SRB - seed.js
  * Membuat DATA FIKTIF (sementara) saat website pertama kali dibuka:
  *  - katalog barang (cat, thinner, kuas, granit, keramik, roofing, kabel, ...)
@@ -1198,7 +1198,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
  * Data dibuat dengan pola acak yang tetap (seed), harga mengikuti kisaran pasar.
  * Untuk memakai data asli: ganti lewat menu Katalog Barang / Stok Masuk,
  * atau pakai "Reset ke data contoh" / "Hapus riwayat" / "Mulai dari nol" di Pengaturan.
- * ===================================================================== */
+ */
 (function (w) {
   'use strict';
   const SRB = w.SRB;
