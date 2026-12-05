@@ -1,3 +1,4 @@
+/* ===== app.css ===== */
 /* TB SRB - tampilan utama (tanpa framework, jalan offline) */
 :root{--bg:#f2f2f5;--card:#f2f2f5;--ink:#232327;--mut:#63636e;--line:#f2f2f5;--navy:#0e0e10;--blue:#3e3e45;--blue-d:#3e3e45;--blue-l:#f2f2f5;--green:#63636e;--green-l:#f2f2f5;--red:#3e3e45;--red-l:#f2f2f5;--amber:#63636e;--amber-l:#f2f2f5;--r:12px;--sh:0 1px 3px rgba(14,14,16,.06),0 1px 2px rgba(14,14,16,.04)}
 *{box-sizing:border-box}
