@@ -134,13 +134,11 @@
   const rk = document.createElement('section'); rk.className = 'card'; rk.id = 'stock-rekap'; rk.hidden = true;
   const ico = d => ic(d);
   rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Sell In, Sell Out, Restock &amp; Retur Sell In</h2></div><div class="card-b">' +
-    '<p class="kasir-q">Mau lihat rekap apa?</p><div class="kasir-cards rk-cards">' +
-    '<button type="button" class="kasir-card" data-rk="d">' + ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 14h.01"/>') + '<b>Rekap per hari</b><small>Hanya catatan pada satu hari yang dipilih.</small></button>' +
-    '<button type="button" class="kasir-card" data-rk="m">' + ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h10M7 17h6"/>') + '<b>Rekap per bulan</b><small>Pilih bulan dan tahunnya.</small></button>' +
-    '<button type="button" class="kasir-card" data-rk="y">' + ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') + '<b>Rekap per tahun</b><small>Pilih tahun ke berapa.</small></button></div>' +
-    '<div id="rk-body" hidden><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
+    '<div class="rk-seg" role="tablist" aria-label="Periode rekap"><button type="button" data-rk="d" class="on">Per hari</button><button type="button" data-rk="m">Per bulan</button><button type="button" data-rk="y">Per tahun</button></div>' +
+    '<div class="rk-seg rk-kind" role="tablist" aria-label="Jenis catatan"><button type="button" data-rkk="all" class="on">Semua</button><button type="button" data-rkk="in">Sell In</button><button type="button" data-rkk="out">Sell Out</button><button type="button" data-rkk="rs">Restock</button>' + (own ? '<button type="button" data-rkk="rsi">Retur Sell In</button>' : '') + '</div>' +
+    '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
   content.appendChild(rk);
-  let rkMode = null, rkN = 30;
+  let rkMode = 'd', rkN = 30, rkK = 'all';
   const events = () => {
     const db = S.db.get(), ev = [];
     db.masuk.forEach(m => { if (!m.batal && !m.pending) ev.push({ k: 'in', t: m.t, pid: m.pid, qty: m.qty, ref: m.supplier || m.sj || '' }); });
@@ -170,23 +168,29 @@
     const nota = new Set(ev.filter(e => e.k === 'out').map(e => e.ref)).size;
     const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
     $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + tile('Restock', S.num(q('rs')), 'retur penjualan masuk stok', 'rf') + (own ? tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out') : '');
-    $('rk-title').textContent = 'Catatan ' + lbl + ' (' + ev.length + ')';
-    $('rk-list').innerHTML = ev.length ? ev.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<article class="si-item rk-item rk-' + e.k + '"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty rk-q">' + k[0] + ' ' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(e.t) + (e.ref ? ' · ' + S.esc(e.ref) : '') + '</small></div></article>'; }).join('') : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
-    $('rk-more').hidden = ev.length <= rkN;
+    const shown = rkK === 'all' ? ev : ev.filter(e => e.k === rkK);
+    $('rk-title').textContent = 'Catatan ' + lbl + ' (' + shown.length + ')';
+    $('rk-list').innerHTML = shown.length ? '<div class="rk-rows">' + shown.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<div class="rk-row rk-' + e.k + '"><span class="rk-dt">' + S.fmtDT(e.t) + '</span><span class="rk-nm"><b>' + S.esc(p ? p.nama : '-') + '</b>' + (e.ref ? '<small>' + S.esc(e.ref) + '</small>' : '') + '</span><span class="badge ' + k[1] + '">' + k[0] + '</span><span class="rk-qt">' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
+    $('rk-more').hidden = shown.length <= rkN;
   };
   $('rk-more').onclick = () => { rkN += 30; renderRk(); };
-  rk.querySelector('.rk-cards').addEventListener('click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; rkMode = b.dataset.rk; rkN = 30; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.toggle('on', x === b)); $('rk-body').hidden = false; buildPick(); renderRk(); $('rk-body').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  rk.addEventListener('click', e => {
+    const p = e.target.closest('[data-rk]'), k = e.target.closest('[data-rkk]');
+    if (p) { rkMode = p.dataset.rk; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.toggle('on', x === p)); buildPick(); }
+    else if (k) { rkK = k.dataset.rkk; rk.querySelectorAll('[data-rkk]').forEach(x => x.classList.toggle('on', x === k)); }
+    else return;
+    rkN = 30; renderRk();
+  });
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-stock-view]'); if (!b) return;
     rk.hidden = b.dataset.stockView !== 'history';
     if (rk.hidden) return;
     e.stopImmediatePropagation(); content.dataset.mode = 'history';
     menu.hidden = true; content.hidden = false; $('stock-in').hidden = true; $('stock-history').hidden = true; ret.hidden = true;
-    $('rk-body').hidden = true; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.remove('on')); scrollTo(0, 0);
+    buildPick(); renderRk(); scrollTo(0, 0);
   }, true);
   // Di dalam rekap: Kembali dulu ke pilihan rekap, baru ke menu utama
   $('stock-back').addEventListener('click', e => {
-    if (!rk.hidden && !$('rk-body').hidden) { e.stopImmediatePropagation(); e.preventDefault(); $('rk-body').hidden = true; rk.querySelectorAll('[data-rk]').forEach(x => x.classList.remove('on')); scrollTo(0, 0); return; }
     rk.hidden = true;
   }, true);
   window.addEventListener('srb:update', () => { if (!rk.hidden && rkMode) renderRk(); });
