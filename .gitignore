@@ -14,3 +14,8 @@ data/
 *.docx
 *.pdf
 docs/Draft/
+
+# Editor & macOS
+.vscode/
+*.code-workspace
+.DS_Store
