@@ -13,7 +13,6 @@ data/
 # Laporan (bukan bagian proyek web)
 *.docx
 *.pdf
-docs/Draft/
 
 # Editor & macOS
 .vscode/

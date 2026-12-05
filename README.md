@@ -25,7 +25,6 @@ Alamat produksi: https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev
 
 ```text
 .
-├── docs/          # Dokumen proyek (Project Charter, PRD/SRS, log, pengujian)
 ├── drizzle/       # Skema migrasi SQL untuk Cloudflare D1
 ├── public/        # Antarmuka web statis (HTML, CSS, JS, dan aset gambar)
 ├── scripts/       # Skrip build, backup, dan persiapan lingkungan
