@@ -21,10 +21,21 @@ Gunakan Node.js 24.22.1 atau pembaruan keamanan yang kompatibel.
 ```sh
 npm run build
 npm test
-npm run test:legacy
+npm run test:client
 ```
 
-Pengujian Node memakai SQLite. UAT pengguna, uji beban, printer fisik dan perangkat toko tetap perlu dilaksanakan.
+`npm test` menjalankan tes backend (`tests/`), `npm run test:client` menjalankan tes modul frontend (`tests/client/`). Hasil terbaru ada di [docs/hasil-pengujian.md](docs/hasil-pengujian.md). Pengujian Node memakai SQLite. UAT pengguna, uji beban, printer fisik dan perangkat toko tetap perlu dilaksanakan.
+
+## Struktur folder
+
+| Folder | Isi |
+| --- | --- |
+| `server/` | Worker Cloudflare: API bisnis, autentikasi, sesi, hash password. |
+| `public/` | Halaman HTML, `css/` (base, layout, pages, themes, ui, print), `js/` (core, ui-base, ui-layout, modul per halaman), foto produk. |
+| `drizzle/` | Migrasi skema D1. |
+| `scripts/` | Build aset Cloudflare, cadangan dan impor data, persiapan token aktivasi. |
+| `tests/` | Tes backend (`*.test.mjs`) dan tes modul frontend (`tests/client/`). |
+| `docs/` | Dokumen proyek software dan catatan foto produk (`docs/foto-produk/`). |
 
 ## Hosting
 

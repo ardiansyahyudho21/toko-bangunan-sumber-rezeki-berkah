@@ -21,7 +21,7 @@ Pemeriksaan browser dilakukan pada 8 November 2026. Fokus pemeriksaan adalah men
 - Beranda dan katalog tidak meluap horizontal pada lebar 360 dan 390 piksel.
 - Saat kembali ke desktop 1710 piksel, susunan desktop dikembalikan dan komponen kartu khusus mobile dilepas.
 - Draf kasir yang sudah ada tetap tersedia. Tidak dibuat transaksi uji, tidak diubah kuantitas keranjang, dan tidak disimpan perubahan stok pada pemeriksaan ini.
-- 24 tes backend lulus. Aturan bisnis dan data tidak diubah oleh perbaikan antarmuka.
+- 22 tes backend lulus. Aturan bisnis dan data tidak diubah oleh perbaikan antarmuka.
 
 ## Pemeriksaan lanjutan bersama pengguna
 
