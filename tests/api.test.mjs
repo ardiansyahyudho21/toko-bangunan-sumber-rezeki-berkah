@@ -8,7 +8,7 @@ const owner={id:'local:admin',email:'owner@example.test'},cashier={id:'local:kas
 function suite(){
   const DB=sqliteDatabase();
   async function request(path='/api/bootstrap',who=owner,body,extra={}){
-    const headers={'oai-authenticated-user-id':who?.id||'','oai-authenticated-user-email':who?.email||'',...extra};
+    const headers={...extra};
     if(body)Object.assign(headers,{'Origin':origin,'X-SRB-Request':'app','Content-Type':'application/json',...extra});
     const response=await handleApi(new Request(origin+path,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{})}),{DB},who?{subject:who.id,email:who.email}:null);return {status:response.status,body:await response.json()};
   }

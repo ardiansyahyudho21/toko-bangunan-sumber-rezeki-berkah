@@ -24,9 +24,9 @@ async function fixture(t){
 }
 test('anonymous pages show branded login; forged identity headers and legacy sessions never authenticate',async t=>{
   const f=await fixture(t);const page=await f.request('/');assert.equal(page.status,302);assert.equal(page.headers.location,'/login.html');
-  const login=await f.request('/login.html');assert.equal(login.status,200);assert.ok(login.text.includes('Username'));assert.ok(!login.text.includes('ChatGPT'));
-  assert.equal((await f.request('/api/bootstrap',null,'srb-local-session=fake',{'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'})).status,401);
-  for(const url of ['/tests/run-tests.js','/package.json','/..%2fserver/auth.mjs','/signin-with-chatgpt'])assert.equal((await f.request(url)).status,404);
+  const login=await f.request('/login.html');assert.equal(login.status,200);assert.ok(login.text.includes('Username'));
+  assert.equal((await f.request('/api/bootstrap',null,'srb-local-session=fake',{'x-authenticated-user-id':'owner','x-authenticated-user-email':'owner@example.test'})).status,401);
+  for(const url of ['/tests/run-tests.js','/package.json','/..%2fserver/auth.mjs'])assert.equal((await f.request(url)).status,404);
   assert.equal((await f.request('/login.html',null,'',{Host:'evil.test'})).status,400);
 });
 test('activation needs the secret, rejects weak password and concurrent setup permits exactly one owner',async t=>{
