@@ -1,66 +1,63 @@
 # TB SRB
 
-Aplikasi web operasional untuk **Toko Bangunan Sumber Rezeki Berkah** yang mencakup pencatatan kasir, pengelolaan persediaan, piutang (BON), kas toko, dan laporan penjualan. Proyek ini disusun sebagai Proyek Software Program Studi S1 Informatika, Universitas Insan Mahardika (UIM).
+Aplikasi kasir dan stok barang untuk Toko Bangunan Sumber Rezeki Berkah. Dibuat untuk tugas Proyek Software (IF04-PR) Program Studi S1 Informatika, Universitas Insan Mahardika.
 
-Alamat produksi: https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev
+- Nama: M. S. Ardiansyah Yudho
+- NPM: 623C0007
+- Demo: https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev
 
-## Fitur Utama
+## Fitur
 
-- **Kasir & Riwayat Nota:** Pencatatan transaksi penjualan dengan penghitungan harga di server, pengurangan stok otomatis, dan pencegahan duplikasi (idempotensi).
-- **Katalog & Foto Produk:** Pengelolaan master barang, kategori, satuan, harga beli/jual, stok minimum, serta foto produk.
-- **Persediaan (Stok):** Pencatatan *Sell In* (pengajuan kasir dengan persetujuan *owner*), *Sell Out* otomatis dari kasir, *Retur Sell In* ke *supplier*, serta riwayat pergerakan stok per hari, bulan, atau tahun.
-- **BON / Piutang:** Pencatatan transaksi berutang dan pelunasan cicilan per pelanggan.
-- **Uang Toko & Retur:** Pencatatan kas masuk/keluar di luar penjualan dan retur penjualan pelanggan.
-- **Buka / Tutup Kasir:** Pencatatan modal awal *shift*, rincian uang laci, dan perhitungan selisih saat tutup kasir.
-- **Laporan & Cadangan Data:** Ringkasan penjualan, ekspor Excel, serta unduh/pulihkan cadangan data bisnis dalam format JSON (tanpa data kredensial).
+- Kasir dan riwayat nota
+- Katalog barang dan foto produk
+- Stok barang: Sell In (perlu approve owner), Sell Out, Retur Sell In
+- BON / piutang pelanggan
+- Uang toko dan retur penjualan
+- Buka / tutup kasir
+- Laporan penjualan, ekspor Excel, cadangan data JSON
+- Dua peran: owner dan kasir
 
 ## Teknologi
 
-- **Backend & Hosting:** Cloudflare Workers (API dan aset statis)
-- **Basis Data:** Cloudflare D1 (SQLite)
-- **Bahasa:** JavaScript (ES Modules)
-- **Build & Pengujian:** Node.js 24, Wrangler 4
+JavaScript, Cloudflare Workers, Cloudflare D1 (SQLite), Wrangler, Node.js 24.
 
-## Struktur Proyek
+## Menjalankan di lokal
 
-```text
-.
-├── drizzle/       # Skema migrasi SQL untuk Cloudflare D1
-├── public/        # Antarmuka web statis (HTML, CSS, JS, dan aset gambar)
-├── scripts/       # Skrip build, backup, dan persiapan lingkungan
-├── server/        # Logika API, autentikasi, dan worker Cloudflare
-├── tests/         # Pengujian otomatis backend, API, dan klien (tests/client/)
-├── HOSTING.md     # Panduan konfigurasi Cloudflare Workers & D1
-└── wrangler.jsonc # Konfigurasi deployment Wrangler
-```
-
-## Menjalankan dan Menguji
-
-Pastikan **Node.js 24** sudah terpasang, lalu jalankan perintah berikut dari direktori utama:
+Butuh Node.js 24.
 
 ```bash
-# Membangun aset produksi
-npm run build
+npm install
+SETUP_TOKEN=token-lokal npm run dev
+```
 
-# Menjalankan pengujian backend & API (SQLite)
+Buka http://127.0.0.1:8790/aktivasi.html#token=token-lokal untuk membuat password akun owner (`admin`), lalu masuk lewat halaman utama. Data lokal disimpan di folder `data/`.
+
+Pengujian:
+
+```bash
 npm test
-
-# Menjalankan pengujian logika bisnis sisi klien
 npm run test:client
 ```
 
-## Deployment
+## Deploy
 
-Aplikasi ditayangkan ke Cloudflare Workers (`tb-srb`) dengan basis data D1 (`tb-srb-db`). Panduan konfigurasi lengkap tersedia di [HOSTING.md](HOSTING.md).
+Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database D1 (`tb-srb-db`). Setiap push ke `main` otomatis di-build dan di-deploy lewat Workers Builds. Deploy manual:
 
 ```bash
 npm run build
 npx wrangler deploy
 ```
 
-## Keamanan & Hak Akses
+Database baru disiapkan dengan:
 
-- **Pembagian Peran:** Terdiri dari peran *Owner* (akses penuh termasuk katalog, persetujuan *Sell In*, laporan, akun, dan cadangan) dan *Kasir* (transaksi kasir, pengajuan *Sell In*, BON, kas/retur, dan *shift*).
-- **Autentikasi:** Kata sandi minimal 8 karakter, disimpan menggunakan hash `PBKDF2-SHA256` (100.000 iterasi dengan *salt* acak per akun).
-- **Sesi:** Menggunakan cookie `HttpOnly`, `Secure`, dan `SameSite=Strict` dengan masa berlaku maksimal 8 jam serta pembatasan percobaan login.
-- **Aktivasi:** Tidak ada pendaftaran publik. Aktivasi akun *owner* pertama dilindungi `SETUP_TOKEN` pada *secret* server yang dihapus setelah digunakan.
+```bash
+npx wrangler d1 migrations apply DB --remote
+```
+
+`SETUP_TOKEN` hanya dipasang sementara (`npx wrangler secret put SETUP_TOKEN`) saat aktivasi owner pertama, lalu dihapus lagi.
+
+## Tampilan
+
+![Halaman masuk](screenshot/login.jpg)
+![Dashboard owner](screenshot/dashboard.jpg)
+![Kasir](screenshot/kasir.jpg)
