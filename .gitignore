@@ -9,3 +9,8 @@ data/
 
 .dev.vars*
 .wrangler/
+
+# Laporan (bukan bagian proyek web)
+*.docx
+*.pdf
+docs/Draft/
