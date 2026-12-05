@@ -7,7 +7,7 @@ Aplikasi berjalan di Cloudflare Workers akun `ardiansyah.yudho21`: **https://tb-
 - Worker: `tb-srb`.
 - D1: `tb-srb-db`, binding `DB`.
 - Variabel `APP_ORIGIN`: alamat workers.dev di atas.
-- Secret `SETUP_TOKEN`: hanya dipasang sementara saat aktivasi atau pemulihan owner, lalu dihapus.
+- Secret `SETUP_TOKEN`: hanya dipasang sementara saat aktivasi owner pertama, lalu dihapus.
 
 Worker dan database proyek lain di akun yang sama tidak disentuh.
 
@@ -53,7 +53,7 @@ Salinan SQLite lokal dari cadangan JSON:
 node scripts/import-backup.mjs cadangan.json direktori-data-baru
 ```
 
-## Aktivasi dan pemulihan owner
+## Aktivasi owner
 
 1. `npx wrangler secret put SETUP_TOKEN` dengan token acak yang panjang.
 2. Pemilik membuka `/aktivasi.html#token=...` dan mengisi password sendiri.

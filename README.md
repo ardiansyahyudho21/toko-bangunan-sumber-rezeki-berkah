@@ -63,4 +63,4 @@ npx wrangler deploy
 - **Pembagian Peran:** Terdiri dari peran *Owner* (akses penuh termasuk katalog, persetujuan *Sell In*, laporan, akun, dan cadangan) dan *Kasir* (transaksi kasir, pengajuan *Sell In*, BON, kas/retur, dan *shift*).
 - **Autentikasi:** Kata sandi minimal 8 karakter, disimpan menggunakan hash `PBKDF2-SHA256` (100.000 iterasi dengan *salt* acak per akun).
 - **Sesi:** Menggunakan cookie `HttpOnly`, `Secure`, dan `SameSite=Strict` dengan masa berlaku maksimal 8 jam serta pembatasan percobaan login.
-- **Aktivasi:** Tidak ada pendaftaran publik. Aktivasi dan pemulihan akun *owner* dilindungi `SETUP_TOKEN` pada *secret* server yang dihapus setelah digunakan.
+- **Aktivasi:** Tidak ada pendaftaran publik. Aktivasi akun *owner* pertama dilindungi `SETUP_TOKEN` pada *secret* server yang dihapus setelah digunakan.
