@@ -1071,3 +1071,8 @@ html[data-theme] body .kpi.kpi .s{font-size:12.5px!important;line-height:1.45!im
 @media(max-width:600px){html[data-theme] body .kpi.kpi{padding:16px!important}}
 html[data-theme] body .kpi.kpi .v.io .up{color:#15803d;font-weight:600}html[data-theme] body .kpi.kpi .v.io .dn{color:#1677ff;font-weight:600}html[data-theme] body .kpi.kpi .v.io>div{font-size:16px;font-weight:700;color:var(--ink)}
 html[data-theme] body .kpi.kpi .v.io span.up{color:#15803d!important}html[data-theme] body .kpi.kpi .v.io span.dn{color:#1677ff!important}html[data-theme] body .kpi.kpi .l>span:first-child{white-space:nowrap}html[data-theme] body .kpi.kpi .v.io>div{font-size:15px!important;line-height:1.5}
+/* Lokasi gudang rapi: ikon sejajar baris pertama */
+html:not(.sb-rail)[data-theme] body .sidebar .loc>div,html.sb-rail[data-theme] body .sidebar.peek .loc>div{display:flex!important;align-items:flex-start!important;gap:10px!important;margin-top:8px}
+html[data-theme] body .sidebar .loc>div>[data-ic],html[data-theme] body .sidebar .loc>div>svg{flex:none;width:28px;height:28px;padding:6px;border-radius:8px;background:#eaf3ff;color:#1677ff!important;box-sizing:border-box}
+html[data-theme] body .sidebar .loc>div>span{min-width:0;white-space:normal!important}
+html[data-theme] body .sidebar .loc .warehouse-city{font-size:13px!important;line-height:1.45!important;-webkit-line-clamp:3!important;margin-top:4px!important;color:#374151!important}
