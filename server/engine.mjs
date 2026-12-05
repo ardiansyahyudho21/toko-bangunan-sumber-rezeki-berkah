@@ -1080,6 +1080,18 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
       pinBtn.addEventListener('click', toggle);
       pinBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
       requestAnimationFrame(() => { if (!pinned() && bar.matches(':hover')) bar.classList.add('peek'); });
+      // Perangkat sentuh (tablet, laptop layar sentuh): tidak ada hover, jadi ketuk untuk membuka/menutup.
+      const touch = w.matchMedia('(hover: none), (pointer: coarse)');
+      let lastTouch = 0;
+      bar.addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true });
+      bar.addEventListener('click', e => {
+        if (!desktop.matches || pinned()) return;
+        const isTouch = touch.matches || Date.now() - lastTouch < 800;
+        if (!isTouch) return;
+        if (!bar.classList.contains('peek')) { e.preventDefault(); e.stopPropagation(); clearTimeout(timer); bar.classList.add('peek'); }
+      }, true);
+      d.addEventListener('click', e => { if (bar.classList.contains('peek') && !bar.contains(e.target) && (touch.matches || Date.now() - lastTouch < 800)) bar.classList.remove('peek'); });
+      bar.addEventListener('mouseleave', () => { if (Date.now() - lastTouch < 800) clearTimeout(timer); });
     })();
     const tick = () => { const n = new Date(); d.getElementById('clock').textContent = HARI[n.getDay()] + ', ' + SRB.fmtDate(n) + ' · ' + SRB.fmtTime(n) + ':' + p2(n.getSeconds()); };
     const bellButton = d.getElementById('bell');
