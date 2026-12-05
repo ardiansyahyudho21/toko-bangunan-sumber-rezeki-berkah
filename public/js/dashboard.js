@@ -57,7 +57,7 @@
     $('k-month-s').innerHTML = mon.n + ' nota · ' + SRB.BLN_PANJANG[new Date(now).getMonth()] + (pmon.omzet ? ' · bulan lalu ' + SRB.rp(pmon.omzet) : '');
     const db = SRB.db.get(), masukHari = db.masuk.filter(m => !m.batal && m.t >= t0), keluarHari = db.tx.filter(x => !x.batal && x.t >= t0);
     const keluarQty = keluarHari.reduce((a, x) => a + x.items.length, 0);
-    $('k-io').innerHTML = '<div><span class="up">▲ Masuk</span> · ' + masukHari.length + ' jenis barang</div><div><span>Terjual</span> · ' + keluarQty + ' jenis barang</div>';
+    $('k-io').innerHTML = '<div><span class="up">Masuk</span> ' + masukHari.length + ' jenis</div><div><span class="dn">Terjual</span> ' + keluarQty + ' jenis</div>';
     $('k-io-s').textContent = today.n + ' nota dihitung' + (keluarHari.length > today.n ? ' · ' + (keluarHari.length - today.n) + ' menunggu konfirmasi' : '');
     const low = SRB.lowStock(), habis = low.filter(p => p.stok <= 0).length;
     SRB.countUp($('k-low'), low.length, n => n + ' barang', 500);
