@@ -1,66 +1,67 @@
 # TB SRB
 
-Aplikasi operasional toko bangunan milik M.S Ardiansyah. Y. Fitur meliputi kasir, katalog, persediaan, BON, uang toko/retur, shift, laporan, foto produk dan cadangan data.
+Aplikasi web operasional untuk **Toko Bangunan Sumber Rezeki Berkah** yang mencakup pencatatan kasir, pengelolaan persediaan, piutang (BON), kas toko, dan laporan penjualan. Proyek ini disusun sebagai Proyek Software Program Studi S1 Informatika, Universitas Insan Mahardika (UIM).
 
-Alamat aplikasi: **https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev**. Aplikasi berjalan pada Cloudflare Workers, data toko pada D1, dan password disimpan sebagai hash PBKDF2 pada D1. Pengguna memasukkan username dan password melalui halaman TB SRB.
+Alamat produksi: https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev
 
-## Dokumentasi Proyek Software
+## Fitur Utama
 
-Proyek ini mengikuti Buku Pedoman Proyek Software Informatika UIM (Rev01, 2026-09-28). Dokumen luaran ada di folder [docs](docs/): [checklist](docs/00-checklist-dokumen.md), [Project Charter](docs/01-project-charter.md), [PRD/SRS](docs/02-prd-srs.md), [Laporan Akhir](docs/03-laporan-akhir.md), [Buku Panduan](docs/04-buku-panduan-penggunaan.md), [Log Penggunaan AI](docs/05-log-penggunaan-ai.md), dan [Log Review Sprint](docs/06-log-review-sprint.md).
-
-Penggunaan AI dalam proyek ini dicatat pada Log Penggunaan AI.
+- **Kasir & Riwayat Nota:** Pencatatan transaksi penjualan dengan penghitungan harga di server, pengurangan stok otomatis, dan pencegahan duplikasi (idempotensi).
+- **Katalog & Foto Produk:** Pengelolaan master barang, kategori, satuan, harga beli/jual, stok minimum, serta foto produk.
+- **Persediaan (Stok):** Pencatatan *Sell In* (pengajuan kasir dengan persetujuan *owner*), *Sell Out* otomatis dari kasir, *Retur Sell In* ke *supplier*, serta riwayat pergerakan stok per hari, bulan, atau tahun.
+- **BON / Piutang:** Pencatatan transaksi berutang dan pelunasan cicilan per pelanggan.
+- **Uang Toko & Retur:** Pencatatan kas masuk/keluar di luar penjualan dan retur penjualan pelanggan.
+- **Buka / Tutup Kasir:** Pencatatan modal awal *shift*, rincian uang laci, dan perhitungan selisih saat tutup kasir.
+- **Laporan & Cadangan Data:** Ringkasan penjualan, ekspor Excel, serta unduh/pulihkan cadangan data bisnis dalam format JSON (tanpa data kredensial).
 
 ## Teknologi
 
-Cloudflare Workers (backend dan hosting aset), Cloudflare D1 (basis data), hash password PBKDF2-SHA256 pada D1, JavaScript (Node.js 24 untuk build dan pengujian). Peran pengguna: owner dan kasir.
+- **Backend & Hosting:** Cloudflare Workers (API dan aset statis)
+- **Basis Data:** Cloudflare D1 (SQLite)
+- **Bahasa:** JavaScript (ES Modules)
+- **Build & Pengujian:** Node.js 24, Wrangler 4
 
-## Menjalankan dan menguji sumber
+## Struktur Proyek
 
-Gunakan Node.js 24.22.1 atau pembaruan keamanan yang kompatibel.
+```text
+.
+├── docs/          # Dokumen proyek (Project Charter, PRD/SRS, log, pengujian)
+├── drizzle/       # Skema migrasi SQL untuk Cloudflare D1
+├── public/        # Antarmuka web statis (HTML, CSS, JS, dan aset gambar)
+├── scripts/       # Skrip build, backup, dan persiapan lingkungan
+├── server/        # Logika API, autentikasi, dan worker Cloudflare
+├── tests/         # Pengujian otomatis backend, API, dan klien (tests/client/)
+├── HOSTING.md     # Panduan konfigurasi Cloudflare Workers & D1
+└── wrangler.jsonc # Konfigurasi deployment Wrangler
+```
 
-```sh
+## Menjalankan dan Menguji
+
+Pastikan **Node.js 24** sudah terpasang, lalu jalankan perintah berikut dari direktori utama:
+
+```bash
+# Membangun aset produksi
 npm run build
+
+# Menjalankan pengujian backend & API (SQLite)
 npm test
+
+# Menjalankan pengujian logika bisnis sisi klien
 npm run test:client
 ```
 
-`npm test` menjalankan tes backend (`tests/`), `npm run test:client` menjalankan tes modul frontend (`tests/client/`). Hasil terbaru ada di [docs/hasil-pengujian.md](docs/hasil-pengujian.md). Pengujian Node memakai SQLite. UAT pengguna, uji beban, printer fisik dan perangkat toko tetap perlu dilaksanakan.
+## Deployment
 
-## Struktur folder
+Aplikasi ditayangkan ke Cloudflare Workers (`tb-srb`) dengan basis data D1 (`tb-srb-db`). Panduan konfigurasi lengkap tersedia di [HOSTING.md](HOSTING.md).
 
-| Folder | Isi |
-| --- | --- |
-| `server/` | Worker Cloudflare: API bisnis, autentikasi, sesi, hash password. |
-| `public/` | Halaman HTML, `css/` (base, layout, pages, themes, ui, print), `js/` (core, ui-base, ui-layout, modul per halaman), foto produk. |
-| `drizzle/` | Migrasi skema D1. |
-| `scripts/` | Build aset Cloudflare, cadangan dan impor data, persiapan token aktivasi. |
-| `tests/` | Tes backend (`*.test.mjs`) dan tes modul frontend (`tests/client/`). |
-| `docs/` | Dokumen proyek software dan catatan foto produk (`docs/foto-produk/`). |
+```bash
+npm run build
+npx wrangler deploy
+```
 
-## Hosting
+## Keamanan & Hak Akses
 
-Panduan konfigurasi tersedia pada [HOSTING.md](HOSTING.md). Nama Worker khusus proyek ini adalah `tb-srb` dan database D1 adalah `tb-srb-db`. Source memakai `wrangler.jsonc` untuk sumber daya TB SRB saja.
-
-Setiap push ke branch `main` di GitHub (`ardiansyahyudho21/toko-bangunan-sumber-rezeki-berkah`) dibangun dan dideploy otomatis oleh Cloudflare Workers Builds (build `npm run build`, deploy `npx wrangler deploy`, `NODE_VERSION=24`).
-
-## Autentikasi dan penyimpanan
-
-Owner awal memakai username `admin` dan nama tampilan `M.S Ardiansyah. Y`. Aktivasi dilindungi token acak yang disimpan sebagai secret server. Formulir aktivasi meminta pemilik membuat password minimal 8 karakter dan bukan password umum (misalnya `admin123`) atau sama dengan username. Panjang maksimal 72 byte.
-
-Backend menyimpan hash password (PBKDF2-SHA256, 100.000 iterasi, salt acak per akun) dan sesi aplikasi pada tabel D1 terpisah dari data bisnis. Pengguna masuk memakai username TB SRB.
-
-Cookie sesi bersifat HttpOnly, Secure dan SameSite Strict, dengan masa berlaku maksimal delapan jam. Logout mencabut sesi terkait. Perubahan password dan penonaktifan akun mencabut sesi akun yang bersangkutan. Perubahan password membutuhkan pemeriksaan password pengguna yang meminta tindakan; hanya owner yang dapat mengganti password akun lain.
-
-Tidak ada pendaftaran publik. Owner menambahkan akun melalui Pengaturan. Cadangan JSON bisnis tidak membawa password, referensi kredensial atau token sesi. Reset/pemulihan data bisnis mempertahankan hak akses akun yang telah terdaftar.
-
-Secret `SETUP_TOKEN` hanya dibutuhkan untuk aktivasi atau pemulihan owner dan boleh dihapus setelah aktivasi. Pemulihan owner: password `admin` direset lewat halaman aktivasi dengan `SETUP_TOKEN` baru; akun kasir direset owner lewat halaman Password akun. Identitas dari header browser atau localStorage tidak memberikan akses server. Backend memeriksa peran, harga, stok, idempotensi dan konflik perubahan data.
-
-## Batas layanan
-
-Paket gratis memiliki kuota. Kuota Workers tertentu berlaku per akun dan dipakai bersama Worker lain. Penggunaan nyata dan kebutuhan ketersediaan toko harus diperiksa sebelum mengandalkannya untuk operasional rutin.
-
-## Rujukan
-
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/)
-- [Cloudflare D1](https://developers.cloudflare.com/d1/)
-- [Batas Workers](https://developers.cloudflare.com/workers/platform/limits/)
+- **Pembagian Peran:** Terdiri dari peran *Owner* (akses penuh termasuk katalog, persetujuan *Sell In*, laporan, akun, dan cadangan) dan *Kasir* (transaksi kasir, pengajuan *Sell In*, BON, kas/retur, dan *shift*).
+- **Autentikasi:** Kata sandi minimal 8 karakter, disimpan menggunakan hash `PBKDF2-SHA256` (100.000 iterasi dengan *salt* acak per akun).
+- **Sesi:** Menggunakan cookie `HttpOnly`, `Secure`, dan `SameSite=Strict` dengan masa berlaku maksimal 8 jam serta pembatasan percobaan login.
+- **Aktivasi:** Tidak ada pendaftaran publik. Aktivasi dan pemulihan akun *owner* dilindungi `SETUP_TOKEN` pada *secret* server yang dihapus setelah digunakan.
