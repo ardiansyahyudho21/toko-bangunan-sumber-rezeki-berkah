@@ -15,7 +15,7 @@
     { v: 'in', t: 'Sell In', d: 'Barang masuk dari supplier. Catat di sini setiap barang datang supaya stok bertambah.', i: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', id: 'sc-in' },
     { v: 'out', t: 'Sell Out', d: 'Barang keluar karena terjual. Tercatat otomatis dari kasir, tidak perlu diisi.', i: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', id: 'sc-out' },
     { v: 'retur', t: 'Retur Sell In', d: 'Kembalikan barang ke supplier (rusak, salah kirim, kelebihan). Stok berkurang.', i: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', id: 'sc-retur' },
-    { v: 'history', t: 'Riwayat lengkap', d: 'Rekap Sell In, Sell Out, Restock, dan Retur Sell In. Pilih rekap per hari, per bulan, atau per tahun.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
+    { v: 'history', t: 'Riwayat lengkap', d: 'Rekap Sell In, Sell Out, dan Retur Sell In. Pilih rekap per hari, per bulan, atau per tahun.', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
   ].filter(c => own || c.v !== 'retur').map(c => own || c.href !== 'produk.html' ? c : Object.assign({}, c, { d: 'Cari barang, lihat harga jual, stok, dan letak rak.' }));
   menu.className = 'stock-menu card stock-cards';
   menu.innerHTML = '<div class="card-b"><p class="kasir-q">Mau mengurus apa?</p><div class="kasir-cards">' +
@@ -72,7 +72,7 @@
     const nIn = ev.filter(e => e.jenis === 'masuk').length, nOut = new Set(ev.filter(e => e.jenis === 'keluar').map(e => e.ref)).size;
     const rt = rsiEv().filter(e => e.t >= from), rq = rt.reduce((a, e) => a + e.qty, 0), rs = restockEv().filter(e => e.t >= from).reduce((a, e) => a + e.qty, 0);
     const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
-    $('sc-stats').innerHTML = tile('Sell In', S.num(sum('masuk')), nIn + ' kali barang datang', 'in') + tile('Sell Out', S.num(sum('keluar')), nOut + ' nota', 'out') + tile('Restock', S.num(rs), 'retur penjualan masuk stok', 'rf') + (own ? tile('Retur Sell In', S.num(rq), rt.length + ' ke supplier', 'out') : '');
+    $('sc-stats').innerHTML = tile('Sell In', S.num(sum('masuk')), nIn + ' kali barang datang', 'in') + tile('Sell Out', S.num(sum('keluar')), nOut + ' nota', 'out') + (own ? tile('Retur Sell In', S.num(rq), rt.length + ' ke supplier', 'out') : '');
     const ps0 = S.db.get().products.filter(p => p.aktif !== false), tot = ps0.length;
     const habis = ps0.filter(p => p.stok <= 0).length, tipis = ps0.filter(p => p.stok > 0 && p.stok <= p.min).length, aman = tot - habis - tipis;
     const pct = n => tot ? Math.round(n * 100 / tot) : 0;
@@ -133,9 +133,9 @@
   const BL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const rk = document.createElement('section'); rk.className = 'card'; rk.id = 'stock-rekap'; rk.hidden = true;
   const ico = d => ic(d);
-  rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Sell In, Sell Out, Restock &amp; Retur Sell In</h2></div><div class="card-b">' +
+  rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Sell In, Sell Out &amp; Retur Sell In</h2></div><div class="card-b">' +
     '<div class="rk-seg" role="tablist" aria-label="Periode rekap"><button type="button" data-rk="d" class="on">Per hari</button><button type="button" data-rk="m">Per bulan</button><button type="button" data-rk="y">Per tahun</button></div>' +
-    '<div class="rk-seg rk-kind" role="tablist" aria-label="Jenis catatan"><button type="button" data-rkk="all" class="on">Semua</button><button type="button" data-rkk="in">Sell In</button><button type="button" data-rkk="out">Sell Out</button><button type="button" data-rkk="rs">Restock</button>' + (own ? '<button type="button" data-rkk="rsi">Retur Sell In</button>' : '') + '</div>' +
+    '<div class="rk-seg rk-kind" role="tablist" aria-label="Jenis catatan"><button type="button" data-rkk="all" class="on">Semua</button><button type="button" data-rkk="in">Sell In</button><button type="button" data-rkk="out">Sell Out</button>' + (own ? '<button type="button" data-rkk="rsi">Retur Sell In</button>' : '') + '</div>' +
     '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
   content.appendChild(rk);
   let rkMode = 'd', rkN = 30, rkK = 'all';
@@ -143,7 +143,7 @@
     const db = S.db.get(), ev = [];
     db.masuk.forEach(m => { if (!m.batal && !m.pending) ev.push({ k: 'in', t: m.t, pid: m.pid, qty: m.qty, ref: m.supplier || m.sj || '' }); });
     db.tx.forEach(x => { if (!x.batal) x.items.forEach(l => ev.push({ k: 'out', t: x.t, pid: l[0], qty: l[1], ref: x.no })); });
-    ev.push(...restockEv(), ...rsiEv());
+    ev.push(...rsiEv());
     return ev.sort((a, b) => b.t - a.t);
   };
   const years = () => { const ev = events(), now = new Date().getFullYear(), min = ev.length ? new Date(ev[ev.length - 1].t).getFullYear() : now; const ys = []; for (let y = now; y >= min; y--) ys.push(y); return ys; };
@@ -167,7 +167,7 @@
     const q = k => ev.filter(e => e.k === k).reduce((s, e) => s + e.qty, 0), n = k => ev.filter(e => e.k === k).length;
     const nota = new Set(ev.filter(e => e.k === 'out').map(e => e.ref)).size;
     const tile = (l, v, sub, cls) => '<div class="ops-stat ' + cls + '"><span>' + l + '</span><b>' + v + '</b><small>' + sub + '</small></div>';
-    $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + tile('Restock', S.num(q('rs')), 'retur penjualan masuk stok', 'rf') + (own ? tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out') : '');
+    $('rk-stats').innerHTML = tile('Sell In', S.num(q('in')), n('in') + ' kali barang datang', 'in') + tile('Sell Out', S.num(q('out')), nota + ' nota terjual', 'out') + (own ? tile('Retur Sell In', S.num(q('rsi')), n('rsi') + ' ke supplier', 'out') : '');
     const shown = rkK === 'all' ? ev : ev.filter(e => e.k === rkK);
     $('rk-title').textContent = 'Catatan ' + lbl + ' (' + shown.length + ')';
     $('rk-list').innerHTML = shown.length ? '<div class="rk-rows">' + shown.slice(0, rkN).map(e => { const p = S.P(e.pid), k = KL[e.k]; return '<div class="rk-row rk-' + e.k + '"><span class="rk-dt">' + S.fmtDT(e.t) + '</span><span class="rk-nm"><b>' + S.esc(p ? p.nama : '-') + '</b>' + (e.ref ? '<small>' + S.esc(e.ref) + '</small>' : '') + '</span><span class="badge ' + k[1] + '">' + k[0] + '</span><span class="rk-qt">' + k[2] + S.num(e.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">Tidak ada catatan pada ' + lbl + '.</p>';
