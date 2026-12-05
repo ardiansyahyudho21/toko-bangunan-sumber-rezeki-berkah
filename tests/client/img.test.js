@@ -1,6 +1,6 @@
 /* Regression: correct product identity, user precedence, folder mapping and failure fallback. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const base = path.join(__dirname, '..'), listeners = {}, sandbox = { window: { SRB: { esc: s => String(s).replace(/"/g, '&quot;') } }, document: { addEventListener: (name, fn) => { listeners[name] = fn; } } };
+const base = path.join(__dirname, '../../public'), listeners = {}, sandbox = { window: { SRB: { esc: s => String(s).replace(/"/g, '&quot;') } }, document: { addEventListener: (name, fn) => { listeners[name] = fn; } } };
 vm.createContext(sandbox);
 ['foto-produk.js', 'img.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(base, 'js', f), 'utf8'), sandbox));
 const S = sandbox.window.SRB, rows = S.PHOTO_CATALOG;

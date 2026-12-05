@@ -3,7 +3,7 @@ global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v
 global.window=global;global.document={addEventListener(){},documentElement:{addEventListener(){}},contains(){return true}};
 global.Event=class{constructor(t){this.type=t}};global.addEventListener=()=>{};global.dispatchEvent=()=>{};global.matchMedia=()=>({matches:false});
 global.location={};
-for(const f of ['core','seed'])eval(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'));
+for(const f of ['core','seed'])eval(fs.readFileSync(__dirname+'/../../public/js/'+f+'.js','utf8'));
 const S=window.SRB;let ok=0,bad=0;const t=(n,c)=>{c?ok++:bad++;console.log(c?'PASS':'FAIL',n)};
 const thr=f=>{try{f();return null}catch(e){return e.message}};
 S.login('owner','admin123')||S.login('admin','admin123');

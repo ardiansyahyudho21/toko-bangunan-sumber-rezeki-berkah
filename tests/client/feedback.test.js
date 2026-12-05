@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=fs.readFileSync(__dirname+'/../js/core.js','utf8');
+const source=fs.readFileSync(__dirname+'/../../public/js/core.js','utf8');
 const nodes={};let timers=new Map(),sequence=0;
 function element(){return {children:[],set id(v){this._id=v;nodes[v]=this},get firstElementChild(){return this.children[0]},appendChild(e){this.children.push(e);e.parent=this},setAttribute(k,v){this[k]=v},remove(){this.parent.children=this.parent.children.filter(x=>x!==this)}};}
 const d={getElementById:id=>nodes[id],createElement:element,body:element()},SRB={};

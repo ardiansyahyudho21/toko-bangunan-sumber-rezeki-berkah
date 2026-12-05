@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const d = {addEventListener(){},documentElement:{addEventListener(){}},activeElement:null,createElement(){return {hidden:true,setAttribute(){},textContent:''};}};
 const box={document:d,window:{},navigator:{},console,addEventListener(){},dispatchEvent(){},matchMedia(){return {matches:false}},setTimeout,clearTimeout};box.window=box;vm.createContext(box);
-vm.runInContext(fs.readFileSync(__dirname+'/../js/core.js','utf8'),box);const S=box.SRB;let count=0;
+vm.runInContext(fs.readFileSync(__dirname+'/../../public/js/core.js','utf8'),box);const S=box.SRB;let count=0;
 function test(n,fn){fn();count++;console.log('PASS '+n)}
 function field(value,pos){const handlers={};return {value,type:'number',inputMode:'',autocomplete:'',dataset:{},min:'',max:'',required:false,selectionStart:pos??value.length,selectionEnd:pos??value.length,_errorEl:{},setCustomValidity(v){this.error=v},getAttribute(){return ''},setAttribute(){},insertAdjacentElement(){},setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b},addEventListener(n,f){handlers[n]=f},handlers};}
 test('live typing formats every thousand without changing value',()=>{const i=field('200000');d.activeElement=i;S.moneyField(i);assert.equal(i.value,'200.000');assert.equal(S.moneyValue(i.value),200000);});

@@ -35,7 +35,7 @@ export function createAppServer(env){
       if(req.method==='POST')return await send(authJson({error:'Tidak ditemukan.'},404));
       const name=url.pathname==='/'?'/index.html':url.pathname;
       const file=path.resolve(root,'public','.'+decodeURIComponent(name));
-      if(!file.startsWith(path.join(root,'public')+path.sep)||name.includes('/tests/')||path.basename(file)==='package.json'||!types[path.extname(file)]||!fs.existsSync(file)||!fs.statSync(file).isFile())return await send(new Response('Tidak ditemukan',{status:404}));
+      if(!file.startsWith(path.join(root,'public')+path.sep)||!types[path.extname(file)]||!fs.existsSync(file)||!fs.statSync(file).isFile())return await send(new Response('Tidak ditemukan',{status:404}));
       if(path.extname(file)==='.html'&&!publicPages.has(name)&&!await authenticated(request,env))return await send(new Response(null,{status:302,headers:{Location:'/login.html'}}));
       return await send(new Response(fs.readFileSync(file),{headers:{'Content-Type':types[path.extname(file)]}}));
     }catch{return await send(authJson({error:'Server belum dapat memproses permintaan.'},500));}

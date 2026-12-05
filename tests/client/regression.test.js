@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '../../public');
 let passed = 0, failed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('PASS ' + name); }

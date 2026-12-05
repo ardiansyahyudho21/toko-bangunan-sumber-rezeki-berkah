@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../js/motion-apple.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../../public/js/motion-apple.js'), 'utf8');
 function setup() {
   const events = {}, windowEvents = {}, motions = [];
   const preference = { matches: false, addEventListener(_, fn) { this.change = fn; } };

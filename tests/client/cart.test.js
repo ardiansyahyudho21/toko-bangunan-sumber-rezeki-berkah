@@ -3,8 +3,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const store={},elements=new Map();
 function el(id){if(!elements.has(id))elements.set(id,{id,get value(){return this._value||''},set value(v){this._value=String(v)},min:'',max:'',_errorEl:{},setCustomValidity(){},textContent:'',innerHTML:'',hidden:false,checked:false,dataset:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return[]},querySelector(){return el('nested')},setAttribute(){},focus(){this.focused=true},blur(){},scrollIntoView(){this.scrolled=true}});return elements.get(id)}
 const sandbox={console,Date,JSON,URL,URLSearchParams,setTimeout,clearTimeout,navigator:{},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>delete store[k]},document:{getElementById:el,createElement:()=>el('created'),querySelector:()=>el('cart-panel'),querySelectorAll:()=>[],contains:()=>true,activeElement:el('active'),documentElement:{addEventListener(){}},addEventListener(){}},addEventListener(){},dispatchEvent(){},scrollTo(){},matchMedia:()=>({matches:true}),Event:class{constructor(t){this.type=t}}};sandbox.window=sandbox;sandbox.global=sandbox;vm.createContext(sandbox);
-for(const f of ['core','seed'])vm.runInContext(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'),sandbox);
-const src=fs.readFileSync(__dirname+'/../js/kasir.js','utf8');
+for(const f of ['core','seed'])vm.runInContext(fs.readFileSync(__dirname+'/../../public/js/'+f+'.js','utf8'),sandbox);
+const src=fs.readFileSync(__dirname+'/../../public/js/kasir.js','utf8');
 const names=['renderList','addToCart','setQty','removeLine','renderCart','restoreDraft','goStep','resetForm'];
 const extracted=names.map(name=>{const begin=src.indexOf('  function '+name+'(');assert(begin>=0);const end=src.indexOf('\n  }',begin);assert(end>=0);return src.slice(begin,end+4)}).join('\n');
 const oneLines=['selectedQty','availableStock'].map(name=>src.match(new RegExp('  function '+name+'[^\\n]+'))[0]).join('\n');

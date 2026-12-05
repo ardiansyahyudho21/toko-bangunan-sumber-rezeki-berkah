@@ -8,7 +8,7 @@ global.navigator = global.navigator || {};
 global.location = {};
 global.Event = class { constructor(t){ this.type=t; } };
 global.addEventListener = () => {}; global.dispatchEvent = () => {}; global.matchMedia = () => ({matches:false});
-for (const file of ['core','seed','nota']) eval(fs.readFileSync(__dirname+'/../js/'+file+'.js','utf8'));
+for (const file of ['core','seed','nota']) eval(fs.readFileSync(__dirname+'/../../public/js/'+file+'.js','utf8'));
 const S = SRB; S.toast = () => {};
 S.login('owner','admin123') || S.login('admin','admin123'); S.db.reset('bersih');
 const ownerName=S.session().username;

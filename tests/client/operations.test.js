@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const store={},ctx={console,setTimeout,clearTimeout,Date:class extends Date{static now(){return Date.now()+ctx.clock++;}},clock:0,JSON,Math,Number,Map,Set,Event:class{constructor(t){this.type=t}},navigator:{},location:{},document:{addEventListener(){},documentElement:{addEventListener(){}},contains(){return true}},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>delete store[k]},addEventListener(){},dispatchEvent(){},matchMedia:()=>({matches:false})};ctx.window=ctx;ctx.global=ctx;vm.createContext(ctx);
-for(const f of ['core','seed','operations-core'])vm.runInContext(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'),ctx);
+for(const f of ['core','seed','operations-core'])vm.runInContext(fs.readFileSync(__dirname+'/../../public/js/'+f+'.js','utf8'),ctx);
 const S=ctx.SRB;S.toast=()=>{};S.login('admin','admin123');let checks=0;const t=(name,fn)=>{fn();checks++;console.log('PASS',name);};
 S.db.reset('bersih');S.addProducts([{nama:'Barang uji',kategori:'Lainnya',satuan:'pcs',stok:10,harga_beli:1000,harga_jual:2000,min:1}]);const pid=S.db.get().products[0].id;let p=()=>S.P(pid);
 t('label pembayaran tersedia pada halaman kas tanpa modul nota',()=>assert.equal(S.metodeLabel('T'),'Tunai'));
