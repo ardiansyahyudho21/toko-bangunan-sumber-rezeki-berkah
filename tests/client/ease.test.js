@@ -18,7 +18,7 @@ class Element {
 const document={createElement:tag=>new Element(tag),activeElement:null};
 const products=[{id:'a',nama:'Cat A',sku:'A01',stok:20,satuan:'kaleng',harga_beli:10000},{id:'b',nama:'Cat B',sku:'B01',stok:18,satuan:'kaleng',harga_beli:25000},{id:'c',nama:'Cat Nonaktif',sku:'C01',aktif:false}];
 const SRB={db:{get:()=>({products})},tokens:s=>s.toLowerCase().split(/\s+/).filter(Boolean),matchProduct:(p,t)=>t.every(s=>(p.nama+' '+p.sku).toLowerCase().includes(s)),productSpec:p=>p.satuan,num:String,esc:String,moneyText:String,rp:String,dusInfo:()=>'',qtyStep:()=>1,isDecimalUnit:()=>false};
-vm.runInNewContext(fs.readFileSync(__dirname+'/../../public/js/ease-of-use.js','utf8'),{window:{SRB},SRB,document});
+vm.runInNewContext(require('./section.js')('ui-base.js','ease-of-use'),{window:{SRB},SRB,document});
 let n=0; const test=(name,fn)=>{fn(); n++; console.log('PASS '+name);};
 const host=new Element('label'),input=new Element('input');host.append(input);let chosen=null;SRB.productPicker(input,p=>chosen=p);
 const results=input.parentNode.children[1];

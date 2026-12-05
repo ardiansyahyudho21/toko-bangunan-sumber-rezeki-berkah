@@ -1,3 +1,48 @@
+/* ===== ui-refinements.js ===== */
+/* Shared input ergonomics: money, phone feedback and keyboard photo previews. */
+(function () {
+  'use strict';
+  const moneySelector = '#bayar,#bon-awal,#diskon,#ongkir,#bp-amount,#e-hb,#e-hj,#f-hb,#awal,#hitung,input[data-k="tarif"]';
+  const phoneSelector = '#bon-tel,input[name="telp"]';
+  function prepare(root) {
+    if (!root.querySelectorAll) return;
+    const bind = (selector, fn) => { if (root.matches && root.matches(selector)) fn(root); root.querySelectorAll(selector).forEach(fn); };
+    bind(moneySelector, SRB.moneyField);
+    bind(phoneSelector, input => {
+      if (input._phoneReady) return;
+      input._phoneReady = true; input.type = 'tel'; input.inputMode = 'tel'; input.autocomplete = 'tel';
+      if (input.id === 'bon-tel') input.required = true;
+      input.placeholder = input.id === 'bon-tel' ? '0812 3456 7890' : '0812 3456 7890 / 0231 2345678';
+      input.addEventListener('input', () => { input._phoneTouched = true; SRB.validatePhoneField(input); });
+      input.addEventListener('blur', () => { input._phoneTouched = true; SRB.validatePhoneField(input, true); });
+      // Initially empty required inputs show feedback after interaction / submission.
+      SRB.validatePhoneField(input);
+    });
+    bind('img[data-product-photo],img.thumb', im => {
+      if (!im.closest('button,a')) im.tabIndex = 0;
+      im.setAttribute('aria-label', (im.alt || 'Foto produk') + '. Fokuskan atau arahkan kursor untuk memperbesar.');
+    });
+  }
+  prepare(document);
+  // Capture phase ensures dynamic forms are prepared before their own handlers run.
+  document.addEventListener('input', e => {
+    const input = e.target;
+    if (input.matches(moneySelector) && !e.isComposing) { SRB.moneyField(input); SRB.formatMoneyInput(input); }
+  }, true);
+  document.addEventListener('focusin', e => { if (e.target.matches(moneySelector + ',' + phoneSelector)) prepare(e.target); }, true);
+  document.addEventListener('submit', e => {
+    let first = null;
+    e.target.querySelectorAll(moneySelector).forEach(input => { if (!SRB.formatMoneyInput(input) && !first) first = input; });
+    e.target.querySelectorAll(phoneSelector).forEach(input => { if (!SRB.validatePhoneField(input, true) && !first) first = input; });
+    if (first) { e.preventDefault(); e.stopImmediatePropagation(); first.focus(); }
+  }, true);
+  if (window.MutationObserver) new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) prepare(node);
+  }).observe(document.body, { childList: true, subtree: true });
+  // Programmatic changes used by reset/draft restore receive the same formatting.
+  window.addEventListener('pageshow', () => document.querySelectorAll(moneySelector).forEach(SRB.formatMoneyInput));
+})();
+/* ===== ease-of-use.js ===== */
 /* pencarian yang bisa diketuk dan riwayat stok mobile. */
 (function () {
   'use strict';
@@ -124,3 +169,53 @@
     });
   };
 })();
+/* ===== motion-apple.js ===== */
+/* Web motion inspired by Apple HIG: immediate feedback, brief transitions, interruptible. */
+(function (w, d) {
+  'use strict';
+  const S = w.SRB, media = w.matchMedia('(prefers-reduced-motion: reduce)');
+  const active = new Set(), byElement = new WeakMap();
+  const easing = 'cubic-bezier(.22,1,.36,1)';
+  function animate(el, frames, duration) {
+    if (!el || typeof el.animate !== 'function' || media.matches) return;
+    const previous = byElement.get(el);
+    if (previous) { previous.cancel(); active.delete(previous); }
+    const motion = el.animate(frames, { duration, easing, fill: 'none' });
+    byElement.set(el, motion); active.add(motion);
+    const clean = () => { active.delete(motion); if (byElement.get(el) === motion) byElement.delete(el); };
+    motion.onfinish = clean; motion.oncancel = clean;
+  }
+  S.motionStage = (from, to) => {
+    if (from === to || !w.matchMedia('(max-width:1100px)').matches) return;
+    const steps = ['barang', 'keranjang', 'bayar'];
+    if (!steps.includes(from) || !steps.includes(to)) return;
+    const forward = steps.indexOf(to) > steps.indexOf(from), x = forward ? 22 : -18;
+    const panel = to === 'barang' ? d.getElementById('catalog-panel') : d.querySelector('.cart');
+    animate(panel, [{ opacity: .45, transform: 'translateX(' + x + 'px) scale(.995)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }], forward ? 320 : 270);
+  };
+  let pressed = null, start = null;
+  function release() { if (pressed) pressed.removeAttribute('data-motion-pressed'); pressed = null; start = null; }
+  d.addEventListener('pointerdown', e => {
+    release(); if (media.matches || e.button > 0) return;
+    const el = e.target.closest && e.target.closest('button,.btn,.chip,summary');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    pressed = el; start = { x: e.clientX, y: e.clientY }; el.setAttribute('data-motion-pressed', '');
+  }, { passive: true });
+  d.addEventListener('pointermove', e => { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) release(); }, { passive: true });
+  ['pointerup', 'pointercancel', 'dragstart'].forEach(name => d.addEventListener(name, release, { passive: true }));
+  d.addEventListener('keydown', e => {
+    if (media.matches || ![' ', 'Enter'].includes(e.key) || e.repeat) return;
+    const el = e.target.closest && e.target.closest('button');
+    if (el && !el.disabled) { release(); pressed = el; el.setAttribute('data-motion-pressed', ''); }
+  });
+  d.addEventListener('keyup', release); w.addEventListener('blur', release);
+  d.addEventListener('visibilitychange', () => { if (d.hidden) release(); });
+  d.addEventListener('toggle', e => {
+    if (e.target.tagName !== 'DETAILS' || !e.target.open) return;
+    const body = e.target.querySelector('.more-b,#customer-section');
+    animate(body, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }], 200);
+  }, true);
+  const preferenceChanged = () => { if (!media.matches) return; release(); for (const motion of [...active]) motion.cancel(); active.clear(); };
+  if (media.addEventListener) media.addEventListener('change', preferenceChanged);
+  else if (media.addListener) media.addListener(preferenceChanged);
+})(window, document);

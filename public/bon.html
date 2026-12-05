@@ -10,13 +10,15 @@
 <details class="note bon-help" style="margin-bottom:12px"><summary>Ketentuan pembayaran BON</summary><p>Maksimal <b>4 pembayaran per nota</b>, termasuk pembayaran awal. Jatuh tempo <b>satu bulan kalender</b> sejak transaksi. Pembayaran ke-4 wajib lunas. Pembayaran terlambat tetap bisa diterima dengan catatan.</p></details>
 <div class="card"><div class="card-h"><div class="toolbar"><input type="search" id="bon-q" placeholder="Cari nota, pelanggan, nomor HP" aria-label="Cari BON"><select id="bon-filter" aria-label="Status BON"><option value="open">Belum lunas</option><option value="late">Terlambat</option><option value="paid">Lunas</option><option value="all">Semua</option></select><details class="mobile-tools"><summary>Lainnya</summary><div class="record-options"><button class="btn" id="bon-csv">Unduh daftar BON (CSV)</button><button class="btn" id="bon-config">Atur rangkap nota</button></div></details></div></div><div class="card-b" id="bon-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="bon-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Nota / Pelanggan</th><th>Jatuh tempo</th><th>Total</th><th>Sudah dibayar</th><th>Sisa BON</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead><tbody id="bon-rows"></tbody></table></div><div class="card-b sm-t mut">Ringkasan mengikuti filter. Nominal uang diterima dan sisa piutang terpisah dari nilai penjualan. Riwayat BON tersimpan bersama cadangan data toko.</div></div>
 </main><script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js?v=kasir5"></script>
-<script src="js/ui-refinements.js"></script>
-<script src="js/ease-of-use.js?v=barang-stok"></script>
-<script src="js/motion-apple.js"></script><script src="js/seed.js"></script>
-<script src="js/operations-core.js?v=kasir5"></script>
-<script src="js/server-bridge.js?v=savefx"></script><script src="js/save-feedback.js?v=1"></script><script src="js/foto-produk.js"></script>
-<script src="js/img.js"></script><script src="js/boot.js"></script>
-<script src="js/operations-ui.js?v=no-backup-note"></script><script src="js/nota.js"></script><script src="js/bon.js?v=kwitansi"></script><script src="js/mobile-style.js?v=mobile-audit"></script>
-<script src="js/mobile-simple.js?v=barang-stok"></script>
-<script src="js/btn-icons.js?v=5"></script><script src="js/back-dock.js?v=1"></script></body></html>
+<script src="js/core.js"></script>
+<script src="js/ui-base.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/operations-core.js"></script>
+<script src="js/server-bridge.js"></script>
+<script src="js/img.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/operations-ui.js"></script>
+<script src="js/nota.js"></script>
+<script src="js/bon.js"></script>
+<script src="js/ui-layout.js"></script>
+</body></html>

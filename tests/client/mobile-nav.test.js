@@ -3,7 +3,7 @@ const core=fs.readFileSync(__dirname+'/../../public/js/core.js','utf8');
 const start=core.indexOf('  const NAV = ['),end=core.indexOf('\n  SRB.ok = false;',start);
 const SRB={},box={SRB,window:{SRB}};vm.createContext(box);
 vm.runInContext(core.slice(start,end)+'\nthis.items=NAV;',box);
-vm.runInContext(fs.readFileSync(__dirname+'/../../public/js/ease-of-use.js','utf8'),box);
+vm.runInContext(require('./section.js')('ui-base.js','ease-of-use'),box);
 const keys=items=>Array.from(items,n=>n.k);
 const owner=SRB.mobileNavItems(box.items,'owner'),cashier=SRB.mobileNavItems(box.items,'kasir');
 assert.deepEqual(keys(owner.primary),['index','stok','kasir','bon']);
