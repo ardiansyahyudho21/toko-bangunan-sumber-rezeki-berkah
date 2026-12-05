@@ -377,7 +377,7 @@ html[data-theme] body .mobile-bottom-nav{border-top:1px solid var(--line)!import
    ===================================================================== */
 html[data-theme] body[data-page="login"]{background:linear-gradient(160deg,#dbe7ff,#c3d6ff)!important;min-height:100vh}
 html[data-theme] body[data-page="login"] .lg{min-height:100vh;display:grid!important;grid-template-columns:1fr minmax(360px,440px)!important;gap:0;padding:clamp(16px,4vw,48px)!important;background:transparent!important}
-html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/foto-toko.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
+html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/foto-toko-2.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
 html[data-theme] body[data-page="login"] .lg>*{position:relative;z-index:1}
 html[data-theme] body[data-page="login"] .lg-hero{background:transparent!important;padding:28px!important;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 html[data-theme] body[data-page="login"] .lg-hero::before,html[data-theme] body[data-page="login"] .lg-hero::after{display:none!important}
@@ -418,7 +418,7 @@ html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{bac
    ===================================================================== */
 html[data-theme] body[data-page="login"]{background:#0f2a6b!important}
 html[data-theme] body[data-page="login"] .lg{padding:clamp(16px,3vw,32px)!important;grid-template-columns:1fr minmax(360px,420px)!important;gap:24px!important}
-html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/foto-toko.webp") center/cover no-repeat!important}
+html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/foto-toko-2.webp") center/cover no-repeat!important}
 html[data-theme] body[data-page="login"] .lg-hero{padding:clamp(16px,3vw,32px) 8px!important;justify-content:flex-start!important;gap:clamp(48px,14vh,140px)}
 html[data-theme] body[data-page="login"] .lg-brand{background:transparent!important;box-shadow:none!important;padding:0!important;color:#fff}
 html[data-theme] body[data-page="login"] .lg-brand strong{color:#fff!important;font-size:22px}
@@ -446,7 +446,7 @@ html[data-theme] body[data-page="login"] .lg-btn{border-radius:10px!important;he
 html[data-theme] body[data-page="login"] .lg-note{margin-top:22px!important;padding-top:18px;border-top:1px solid #dbe3f3;font-size:13px!important}
 @media(max-width:900px){
  html[data-theme] body[data-page="login"] .lg{grid-template-columns:1fr!important;padding:16px!important;gap:16px!important}
- html[data-theme] body[data-page="login"] .lg::before{background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.2) 45%,rgba(8,24,72,.55) 100%),url("../assets/foto-toko.webp") center/cover no-repeat!important}
+ html[data-theme] body[data-page="login"] .lg::before{background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.2) 45%,rgba(8,24,72,.55) 100%),url("../assets/foto-toko-2.webp") center/cover no-repeat!important}
  html[data-theme] body[data-page="login"] .lg-hero{min-height:0!important;padding:8px 4px!important;gap:28px}
  html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){display:block!important}
  html[data-theme] body[data-page="login"] .lg-hero h2{font-size:32px!important}
