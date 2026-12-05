@@ -9,7 +9,7 @@
   function fillOpts() { $('jml').innerHTML = OPSI[periode].map(o => '<option value="' + o[0] + '"' + (o[0] === DEF[periode] ? ' selected' : '') + '>' + o[1] + '</option>').join(''); $('jml').classList.toggle('hide', periode === 'tahunan'); }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; periode = b.dataset.p; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); fillOpts(); render(); });
   $('jml').addEventListener('change', render); $('krange').addEventListener('change', renderKat);
-  $('csv').addEventListener('click', () => SRB.csv([['Periode', 'Jumlah nota', 'Baris barang', 'Penjualan', 'Laba kotor']].concat(cur.map(b => [b.sub, b.n, b.baris, Math.round(b.omzet), Math.round(b.laba)])), 'laporan-penjualan-' + periode + '.csv'));
+  $('csv') && $('csv').addEventListener('click', () => SRB.csv([['Periode', 'Jumlah nota', 'Baris barang', 'Penjualan', 'Laba kotor']].concat(cur.map(b => [b.sub, b.n, b.baris, Math.round(b.omzet), Math.round(b.laba)])), 'laporan-penjualan-' + periode + '.csv'));
   $('xlsx').addEventListener('click', () => {
     const d = +$('krange').value, now = Date.now(), from = d ? SRB.addDays(SRB.startOfDay(now), -(d - 1)) : 0, nama = periode.charAt(0).toUpperCase() + periode.slice(1);
     SRB.excel.laporan({ periode: nama, buckets: cur, label: periode === 'tahunan' ? 'Semua tahun' : $('jml').selectedOptions[0].textContent, from, to: now + 1, katLabel: $('krange').selectedOptions[0].textContent });

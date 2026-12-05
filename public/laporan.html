@@ -22,13 +22,13 @@
 <link rel="stylesheet" href="css/themes.css?palette=azure2">
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/mobile-audit.css?v=stok-kembali">
-<link rel="stylesheet" href="css/tbsrb-ui.css?v=100">
+<link rel="stylesheet" href="css/tbsrb-ui.css?v=101">
 </head>
 <body data-page="laporan" data-title="Laporan Penjualan" data-roles="owner">
 <main id="page-content">
 <div class="card mb">
   <div class="card-h"><div class="tabs" id="tabs"><button data-p="harian" class="on">Harian</button><button data-p="mingguan">Mingguan</button><button data-p="bulanan">Bulanan</button><button data-p="tahunan">Tahunan</button></div>
-    <select id="jml" style="width:auto" aria-label="Jumlah periode ditampilkan"></select><div class="grow"></div><button class="btn sm green" id="xlsx" type="button" data-tip="Satu file Excel berisi 3 sheet: Penjualan, Kategori, Barang"><span data-ic="download" data-s="15"></span> Unduh Excel</button><button class="btn sm" id="csv"><span data-ic="download" data-s="15"></span> Unduh CSV</button></div>
+    <select id="jml" style="width:auto" aria-label="Jumlah periode ditampilkan"></select><div class="grow"></div><button class="btn sm green" id="xlsx" type="button" data-tip="Satu file Excel berisi 3 sheet: Penjualan, Kategori, Barang"><span data-ic="download" data-s="15"></span> Unduh Excel</button></div>
   <div class="card-b" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-bottom:1px solid var(--line)" id="sumrow"></div>
   <div class="card-b" id="chart"></div>
   <div class="tbl-wrap"><table><thead><tr><th>Periode</th><th class="r">Jumlah nota</th><th class="r">Baris barang</th><th class="r">Penjualan</th><th class="r">Laba kotor</th><th class="r">Rata-rata / nota</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -61,7 +61,7 @@
 <script src="js/operations-ui.js?v=no-backup-note"></script>
 <script src="js/xlsx.js"></script>
 <script src="js/export.js"></script>
-<script src="js/laporan.js?v=mobile-audit"></script>
+<script src="js/laporan.js?v=x2mobile-audit"></script>
 <script src="js/mobile-style.js?v=mobile-audit"></script>
 <script src="js/mobile-simple.js?v=barang-stok"></script>
 <script src="js/btn-icons.js?v=4"></script></body>

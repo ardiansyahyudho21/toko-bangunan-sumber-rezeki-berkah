@@ -24,7 +24,7 @@
   if (form && type) {
     const KEPERLUAN = {
       out: ['Bayar listrik', 'Beli bensin / solar', 'Makan & minum karyawan'],
-      in: ['Tambah uang kembalian ke laci', 'Modal tambahan dari pemilik', 'Pembayaran di luar nota']
+      in: ['Tambah uang ke laci']
     };
     const NOMINAL = [10000, 20000, 50000, 100000, 200000, 500000];
     const wrap = el('div', 'easy-cash full');

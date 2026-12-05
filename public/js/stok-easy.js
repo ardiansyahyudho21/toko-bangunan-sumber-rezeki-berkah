@@ -42,7 +42,7 @@
     const list = db.masuk.filter(m => !m.batal && !m.pending).slice().sort((a, b) => b.t - a.t).filter(m => { const p = S.P(m.pid); return !q || ((p ? p.nama : '') + ' ' + m.supplier).toLowerCase().includes(q); }).slice(0, 30);
     $('sr-list').innerHTML = list.length ? list.map(m => {
       const p = S.P(m.pid), r = S.round2(back[m.id] || 0), sisa = S.round2(Math.min(m.qty - r, p ? p.stok : 0));
-      return '<article class="si-item rsi-item"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><span class="si-qty">Sell In +' + S.num(m.qty) + ' ' + S.esc(p ? p.satuan : '') + '</span><small>' + S.fmtDT(m.t) + ' · ' + S.esc(m.supplier || '-') + '</small>' + (r ? '<small><i class="badge orange">Sudah diretur ' + S.num(r) + ' ' + S.esc(p ? p.satuan : '') + '</i></small>' : '') + '</div>' +
+      return '<article class="si-item rsi-item"><img class="si-img" src="' + S.esc(p ? S.img(p) : S.photoFallback()) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=SRB.photoFallback()"><div><b>' + S.esc(p ? p.nama : '-') + '</b><small>' + S.fmtDT(m.t) + ' · ' + S.esc(m.supplier || '-') + '</small>' + (r ? '<small><i class="badge orange">Sudah diretur ' + S.num(r) + ' ' + S.esc(p ? p.satuan : '') + '</i></small>' : '') + '</div>' +
         (sisa > 0 ? '<div class="si-acts"><button type="button" class="btn sm ghost" data-rsi="' + S.esc(m.id) + '" data-max="' + sisa + '" data-no-icon>' + S.icon('send', 15) + ' Retur ke supplier</button></div>' : '') + '</article>';
     }).join('') : '<p class="empty">Belum ada Sell In yang bisa diretur.</p>';
   };

@@ -1019,3 +1019,4 @@ html[data-theme] body[data-page="login"] .lg-card{background:rgba(255,255,255,.8
 /* Akun kasir di Barang & Stok: hanya Sell In (diajukan), Sell Out, dan riwayat */
 body.stok-kasir #koreksi,body.stok-kasir #f-hb,body.stok-kasir label:has(> #f-hb){display:none!important}
 body.stok-kasir #rk-stats,body.stok-kasir #sc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:600px){body.stok-kasir #rk-stats .ops-stat:last-child,body.stok-kasir #sc-stats .ops-stat:last-child{grid-column:1/-1}}
+#pay-back{display:none!important}
