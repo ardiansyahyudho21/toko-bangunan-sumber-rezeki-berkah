@@ -102,17 +102,3 @@ test('cashier cannot reset another password; owner reset requires the owner pass
   assert.equal((await f.request('/api/auth/password',{username:'kasir',currentPassword:password,password:newPassword},owner)).status,200);
   assert.equal((await f.request('/api/bootstrap',null,c)).status,401);assert.equal((await f.login('kasir',newPassword)).status,200);assert.equal((await f.request('/api/bootstrap',null,owner)).status,200);
 });
-
-test('migrated admin with a legacy supabase hash recovers with the setup token, other accounts are reset by the owner',async t=>{
-  const f=await fixture(t);await f.setup();
-  await f.DB.batch([f.DB.prepare("UPDATE auth_credentials SET password_hash='supabase:00000000-0000-4000-8000-000000000000:00000000-0000-4000-8000-000000000001@accounts.example.test' WHERE username='admin'")]);
-  assert.equal((await f.login('admin',password)).status,401);
-  assert.deepEqual((await f.request('/api/auth/status')).body,{ready:false,setupAvailable:true});
-  assert.equal((await f.request('/api/auth/setup',{token:'wrong',password:newPassword})).status,403);
-  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:'admin123'})).status,422);
-  const recovered=await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password:newPassword});assert.equal(recovered.status,200,recovered.text);
-  assert.equal((await f.login('admin',password)).status,401);
-  assert.equal((await f.login('admin',newPassword)).status,200);
-  assert.equal((await f.request('/api/auth/status')).body.ready,true);
-  assert.equal((await f.request('/api/auth/setup',{token:f.env.SETUP_TOKEN,password})).status,409);
-});

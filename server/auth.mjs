@@ -51,9 +51,7 @@ export async function handleAuth(request,env,initialize){
     const path=new URL(request.url).pathname;
     if(path==='/api/auth/status'&&request.method==='GET'){
       const any=(await rows(env.DB,'SELECT username FROM auth_credentials LIMIT 1')).length>0;
-      const legacyAdmin=(await rows(env.DB,"SELECT username FROM auth_credentials WHERE username='admin' AND password_hash LIKE 'supabase:%'")).length>0;
-      const ready=any&&!legacyAdmin;
-      return authJson({ready,setupAvailable:!ready&&!!env.SETUP_TOKEN});
+      return authJson({ready:any,setupAvailable:!any&&!!env.SETUP_TOKEN});
     }
     if(request.method!=='POST')fail(404,'API tidak ditemukan.');
     assertOrigin(request,env);const body=await input(request);
@@ -66,16 +64,7 @@ export async function handleAuth(request,env,initialize){
       await limit(env.DB,'setup:'+ip,10);
       const supplied=typeof body.token==='string'?body.token:'';
       if(!env.SETUP_TOKEN||!timingSafeEqual(Buffer.from(digest(supplied)),Buffer.from(digest(env.SETUP_TOKEN))))fail(403,'Tautan aktivasi tidak valid.');
-      // Pemulihan: akun admin hasil migrasi dari Supabase (hash berawalan "supabase:") boleh membuat password baru dengan token aktivasi.
-      const legacyAdmin=(await rows(env.DB,"SELECT username FROM auth_credentials WHERE username='admin' AND password_hash LIKE 'supabase:%'")).length>0;
-      if(!legacyAdmin&&(await rows(env.DB,'SELECT username FROM auth_credentials LIMIT 1')).length)fail(409,'Aktivasi sudah selesai. Silakan masuk.');
-      if(legacyAdmin){
-        const recoveryHash=await createCredential(body.password,env),recoveryEpoch=token();
-        const done=await run(env.DB,"UPDATE auth_credentials SET password_hash=?,epoch=?,busy_until=0 WHERE username='admin' AND password_hash LIKE 'supabase:%'",recoveryHash,recoveryEpoch);
-        if(!done)fail(409,'Aktivasi sudah selesai. Silakan masuk.');
-        await run(env.DB,"DELETE FROM auth_sessions WHERE username='admin' AND epoch<>?",recoveryEpoch);
-        return authJson({ok:true},200,{'Set-Cookie':await newSession(env,'admin',recoveryEpoch)});
-      }
+      if((await rows(env.DB,'SELECT username FROM auth_credentials LIMIT 1')).length)fail(409,'Aktivasi sudah selesai. Silakan masuk.');
       const passwordHash=await createCredential(body.password,env),epoch=token();
       // A fixed initial username and atomic condition prevent first-visitor takeover.
       const changed=await run(env.DB,"INSERT INTO auth_credentials(username,password_hash,epoch,created_at) SELECT 'admin',?,?,? WHERE NOT EXISTS(SELECT 1 FROM auth_credentials)",passwordHash,epoch,Date.now());
