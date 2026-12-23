@@ -38,6 +38,7 @@
   </section>
 
   <aside class="card cart">
+    <ol class="kh-langkah" aria-hidden="true"><li>Barang</li><li>Keranjang</li><li>Pembayaran</li></ol>
     <div class="card-h"><h2>Keranjang</h2><span class="badge blue" id="cart-count">0 jenis</span><div class="grow"></div><button class="btn sm ghost only-narrow" id="to-list" type="button">Tambah barang</button><button class="btn sm ghost" id="cart-clear" type="button">Kosongkan</button></div>
     <div class="cart-items" id="cart-items"></div>
     <div class="cart-foot">
@@ -58,9 +59,9 @@
         <div class="row total"><span>TOTAL</span><span class="num" id="s-total">Rp 0</span></div>
       </div>
       <div class="sum cart-pay">
-        <button type="button" id="pay-back" class="btn payment-back">Kembali ke keranjang</button><h2 class="payment-heading">Pembayaran</h2><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on">Tunai</button><button type="button" data-m="B">Transfer</button><button type="button" data-m="Q">QRIS</button><button type="button" data-m="BON">BON</button></div>
+        <button type="button" id="pay-back" class="btn payment-back">Kembali ke keranjang</button><h2 class="payment-heading">Pembayaran</h2><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Tunai</button><button type="button" data-m="B"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 9h16M6 9v9M10 9v9M14 9v9M18 9v9M3 21h18"/></svg>Transfer</button><button type="button" data-m="Q"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v4h-3"/></svg>QRIS</button><button type="button" data-m="BON"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>BON</button></div>
         <div id="order-opts" class="order-opts">
-          <div class="seg" id="ship-m" role="group" aria-label="Cara serah barang"><button type="button" data-ship="0" class="on">Ambil sendiri</button><button type="button" data-ship="1">Dikirim</button></div>
+          <div class="seg" id="ship-m" role="group" aria-label="Cara serah barang"><button type="button" data-ship="0" class="on"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Ambil sendiri</button><button type="button" data-ship="1"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l4 3v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Dikirim</button></div>
           <input type="checkbox" id="kirim" hidden>
           <div id="kirim-box" class="hide" style="display:flex;flex-direction:column;gap:7px">
             <select id="radius"></select>
@@ -72,14 +73,14 @@
           <label class="f"><span>Nomor PO / SO (opsional)</span><input id="po" maxlength="40" autocomplete="off"></label>
         </div>
         <details id="customer-options"><summary>Nama pelanggan (opsional)</summary><div id="customer-section" class="cust-wrap"><label class="f"><span id="customer-label">Nama pelanggan (opsional)</span><input id="pelanggan" placeholder="Umum, atau ketik nama pelanggan" autocomplete="off" maxlength="120"></label><div id="cust-suggest" class="cust-suggest" hidden></div><div id="cust-note" class="cust-note" role="status"></div></div></details><div id="pay-detail"></div><p id="payment-help" class="payment-help" role="status" aria-live="polite"></p>
-        <div id="desktop-submit-slot"><button class="btn primary lg" id="pay" type="button" disabled>Bayar &amp; Simpan Transaksi</button></div>
+        <div id="kh-ringkas"></div><div id="desktop-submit-slot"><button class="btn primary lg" id="pay" type="button" disabled>Bayar &amp; Simpan Transaksi</button></div>
       </div>
     </div>
   </aside>
 </div>
 <footer class="mobile-checkout-bar" aria-label="Lanjutkan transaksi">
   <div class="checkout-summary"><span id="mobile-count">Belum ada barang</span><b id="mobile-total">Rp 0</b></div>
-  <div class="checkout-actions"><button type="button" class="btn" id="mobile-back">Kembali</button><button type="button" class="btn primary" id="mobile-next">Lihat keranjang</button></div>
+  <div class="checkout-actions"><button type="button" class="btn" id="mobile-back">Kembali</button><button type="button" class="btn primary" id="mobile-next" data-no-save-fx>Lihat keranjang</button></div>
 </footer>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>

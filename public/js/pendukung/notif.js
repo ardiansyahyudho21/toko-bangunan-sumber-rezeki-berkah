@@ -43,7 +43,7 @@
     d.body.append(papan); waktu = setTimeout(() => papan.remove(), 7000);
   };
   const kirim = async (jenis, p) => {
-    if (!d.hidden) { if (!(jenis === 'izin' && d.querySelector('.izin-panel:not([hidden])'))) diLayar(p); return; }   // panel persetujuan sudah tampil
+    if (!d.hidden) { if (!(jenis === 'izin' && [...d.querySelectorAll('.izin-panel:not([hidden])')].some(e => e.getClientRects().length))) diLayar(p); return; }   // panel persetujuan sudah tampil
     if (!bisa || Notification.permission !== 'granted') return;
     try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.showNotification(p.judul, { body: p.isi, tag: 'srb-' + jenis, renotify: true, icon: 'assets/ikon/icon-192.png', badge: 'assets/ikon/icon-192.png', lang: 'id', data: { url: p.url || '' } }); } catch { }
   };

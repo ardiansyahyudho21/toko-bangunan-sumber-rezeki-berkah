@@ -27,7 +27,7 @@
     <select id="jml" style="width:auto" aria-label="Jumlah periode ditampilkan"></select><div class="grow"></div><button class="btn green" id="xlsx" type="button" data-tip="Satu file Excel berisi 3 sheet: Penjualan, Kategori, Barang"><span data-ic="download" data-s="15"></span> Unduh Excel</button></div>
   <div class="card-b" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-bottom:1px solid var(--line)" id="sumrow"></div>
   <div class="card-b" id="chart"></div>
-  <div class="tbl-wrap"><table><thead><tr><th>Periode</th><th class="r">Jumlah nota</th><th class="r" title="Jumlah jenis barang di semua nota. Contoh: 1 nota berisi semen, cat, dan paku = 3 jenis barang.">Jenis barang terjual</th><th class="r">Penjualan</th><th class="r">Untung kotor</th><th class="r">Rata-rata / nota</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="tbl-wrap"><table class="lap-per"><thead><tr><th>Periode</th><th class="r">Jumlah nota</th><th class="r" title="Jumlah jenis barang di semua nota. Contoh: 1 nota berisi semen, cat, dan paku = 3 jenis barang.">Jenis barang terjual</th><th class="r">Penjualan</th><th class="r">Untung kotor</th><th class="r">Rata-rata / nota</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <div class="card mb">
   <div class="card-h"><h2>Kategori Barang: Sering vs Jarang Dibeli</h2><span class="sub">Berdasarkan jumlah nota yang memuat kategori tersebut</span><div class="grow"></div>
@@ -39,8 +39,8 @@
   <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Kategori</th><th class="r">Jumlah nota</th><th class="r" title="Jumlah jenis barang di semua nota. Contoh: 1 nota berisi semen, cat, dan paku = 3 jenis barang.">Jenis barang terjual</th><th class="r">Penjualan</th><th class="r">Porsi</th></tr></thead><tbody id="cat-rows"></tbody></table></div>
 </div>
 <div class="grid g2">
-  <section class="card"><div class="card-h"><h2>10 Barang Paling Laku</h2></div><div class="tbl-wrap"><table><thead><tr><th>Barang</th><th class="r">Nota</th><th class="r">Terjual</th></tr></thead><tbody id="top-p"></tbody></table></div></section>
-  <section class="card"><div class="card-h"><h2>10 Barang Paling Sepi</h2></div><div class="tbl-wrap"><table><thead><tr><th>Barang</th><th class="r">Nota</th><th class="r">Stok</th></tr></thead><tbody id="slow-p"></tbody></table></div></section>
+  <section class="card"><div class="card-h"><h2>10 Barang Paling Laku</h2></div><div class="tbl-wrap"><table class="lap-brg"><thead><tr><th>Barang</th><th class="r">Nota</th><th class="r">Terjual</th></tr></thead><tbody id="top-p"></tbody></table></div></section>
+  <section class="card"><div class="card-h"><h2>10 Barang Paling Sepi</h2></div><div class="tbl-wrap"><table class="lap-brg"><thead><tr><th>Barang</th><th class="r">Nota</th><th class="r">Stok</th></tr></thead><tbody id="slow-p"></tbody></table></div></section>
 </div>
 </div>
 <div id="v-keuangan" hidden></div>

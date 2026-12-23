@@ -80,3 +80,7 @@ Gambar diambil dari data contoh, bukan data toko.
 | Riwayat nota | Kasir | Beranda Kepala Toko |
 | --- | --- | --- |
 | <img src="screenshot/hp-riwayat.jpg" width="240" alt="Riwayat nota di HP"> | <img src="screenshot/hp-kasir.jpg" width="240" alt="Kasir di HP"> | <img src="screenshot/hp-kepala.jpg" width="240" alt="Beranda Kepala Toko di HP"> |
+
+| Pembayaran | Laporan penjualan | Daftar barang |
+| --- | --- | --- |
+| <img src="screenshot/hp-bayar.jpg" width="240" alt="Pembayaran di HP"> | <img src="screenshot/hp-laporan.jpg" width="240" alt="Laporan penjualan di HP"> | <img src="screenshot/hp-barang.jpg" width="240" alt="Daftar barang di HP"> |

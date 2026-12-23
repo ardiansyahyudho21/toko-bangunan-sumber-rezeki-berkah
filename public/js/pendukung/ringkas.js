@@ -16,16 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
     buku: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>', rumah: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>', kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', saring: '<path d="M3 5h18M6 12h12M10 19h4"/>', hari: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', kosong: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m9.5 10.5 5 5M14.5 10.5l-5 5"/>', kiri: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>', panah: '<path d="m9 6 6 6-6 6"/>'
   };
   const T = (h, t, i, d) => ({ h, t, i, d });   // tautan tambahan, hanya di mobile
+  const V = (v, q, t, i, d) => ({ v, q, t, i, d });   // membuka satu bagian dari tampilan stok, tanpa bagian lainnya
   /* Tiap baris: judul kartu, ikon, isi halaman menunya (atau satu alamat langsung), keterangan. */
   const MENU = {
     index: { wadah: '.dash-quick .dq-grid', kartu: '.dq-card', grup: [
       ['Laporan', 'laporan', ['laporan.html#keuangan', 'laporan.html', 'laporan.html#beli', T('laporan.html#jurnal', 'Jurnal & Neraca Saldo', 'buku', 'Catatan debit, kredit, dan saldo akun')], 'Keuangan, penjualan, jurnal'],
       ['Nota & Persetujuan', 'nota', ['riwayat.html', 'izin.html'], 'Riwayat nota, izin harga'],
-      ['Barang', 'barang', ['.mobile-search', 'produk.html', T('produk.html?f=habis', 'Barang Habis', 'kosong', 'Barang yang stoknya 0')], 'Cari barang, harga, stok'],
+      ['Barang', 'barang', 'produk.html', 'Cari barang, harga, stok'],
       ['Pengaturan Toko', 'atur', 'pengaturan.html', 'Akun, nota, dan data toko']] },
     stok: { wadah: '#stock-menu .kasir-cards', kartu: '.kasir-card', grup: [
-      ['Barang', 'barang', ['produk.html', 'opname'], 'Daftar dan stok opname'],
-      ['Supplier', 'truk', ['in', 'retur', 'supplier'], 'Pesan, retur, dan tagihan'],
+      ['Barang', 'barang', ['produk.html', 'opname', V('out', '#tabs [data-j="koreksi"]', 'Koreksi Stok', 'atur', 'Cocokkan satu barang dan riwayatnya')], 'Daftar, opname, koreksi'],
+      ['Supplier', 'truk', ['in', 'retur', 'supplier', V('supplier', '#sup-tabs [data-t="tagihan"]', 'Tagihan Supplier', 'uang', 'Utang dan jatuh tempo'), V('supplier', '#sup-tabs [data-t="titip"]', 'Titip Jual', 'barang', 'Barang titipan supplier'), V('supplier', '#sup-tabs [data-t="sales"]', 'Sales & Jadwal', 'hari', 'Kontak sales dan jadwal datang')], 'Pesan, retur, dan tagihan'],
       ['Penjualan & Riwayat', 'nota', ['out', 'history', T('riwayat.html', 'Riwayat Nota', 'nota', 'Cari dan periksa semua nota')], 'Barang terjual dan nota'],
       ['Pelanggan & BON', 'orang', [T('pelanggan.html', 'Pelanggan', 'orang', 'Data dan riwayat belanja pelanggan'), T('bon.html', 'BON Pelanggan', 'buku', 'Tagihan dan jatuh tempo')], 'Data dan tagihan BON'],
       ['Uang Toko & Izin', 'uang', [T('operasional.html', 'Uang Toko & Retur', 'uang', 'Kas, karyawan, dan retur penjualan'), T('izin.html', 'Persetujuan Harga', 'cek', 'Permintaan harga dari kasir')], 'Kas, retur, izin harga'],
@@ -61,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof isi === 'string') { w.append(kartuMenu(judul, ikon, ket, isi)); return; }   // satu tujuan saja: langsung membuka halamannya
         const box = document.createElement('section'); box.className = 'rk-menu'; box.dataset.judul = judul; box.setAttribute('aria-label', judul);
         isi.forEach(k => {
+          if (k.v) { const b = document.createElement('button'); b.type = 'button'; b.className = m.kartu.slice(1) + ' rk-tambah'; b.dataset.noIcon = b.dataset.noSaveFx = ''; b.innerHTML = '<span class="ic">' + svg(I[k.i]) + '</span><b></b><small></small>'; b.querySelector('b').textContent = k.t; b.querySelector('small').textContent = k.d; b.addEventListener('click', () => { const a = $('[data-stock-view="' + k.v + '"]'), q = () => $(k.q); if (a) a.click(); if (q()) q().click(); }); box.append(b); return; }
           if (k.h) { const a = document.createElement('a'); a.href = k.h; a.className = m.kartu.slice(1) + ' rk-tambah'; a.innerHTML = '<span class="ic">' + svg(I[k.i]) + '</span><b></b><small></small>'; a.querySelector('b').textContent = k.t; a.querySelector('small').textContent = k.d; box.append(a); return; }
           const c = page !== 'pengaturan' && /^[.#]/.test(k) ? $(k) : cari(k); if (!c) return; pindah(c, box);
           const d = PENDEK[page + '|' + k], b = d && c.querySelector('b'); if (b) { const e = document.createElement('small'); e.className = 'rk-d'; e.textContent = d; b.after(e); baru.push(e); }
@@ -71,23 +73,53 @@ document.addEventListener('DOMContentLoaded', () => {
       w.classList.add('rk-wadah');
     }
     if (w) depan(w);
-    if (page === 'laporan') document.querySelectorAll('#v-penjualan .tbl-wrap').forEach(t => {
-      const h = t.closest('.card').querySelector('h2'), d = lipat(h ? 'Lihat rincian' : 'Rincian per periode', '', 'rk-tabel');
+    if (page === 'stok') { const k = $('#koreksi'), h = $('#sec-mutasi .card-h'); if (k && h) pindah(k, h); }   // tombol cocokkan stok berada di kartu Koreksi Stok
+    if (page === 'laporan') [$('#cat-rows').closest('.tbl-wrap')].forEach(t => {
+      const d = lipat('Semua kategori', '', 'rk-tabel');
       t.before(d); pindah(t, d.querySelector('.rk-isi')); baru.push(d);
     });
+    if (page === 'produk') { const k = $('#sku-all'), d = $('.simple-product-tools'); if (k && d) pindah(k, d); }
     const f = page === 'bon' && $('#bon-filter-bar');
     if (f) { const d = lipat('Filter & unduh', 'saring', 'rk-filter'); f.append(d); f.querySelectorAll(':scope > :is(.bf-s,.bf-d,.bf-act,.bf-more)').forEach(e => pindah(e, d.querySelector('.rk-isi'))); d.querySelector('small').textContent = 'Status, jatuh tempo, Excel, rangkap nota'; baru.push(d); }
   };
   /* Beranda HP: sapaan di bagian atas, satu kartu utama, lalu kartu menu. Kartu yang diketuk membuka halaman menunya;
      tombol kembali di kiri atas maupun tombol kembali HP menutupnya lagi. */
-  const depanAda = page === HOME && role !== 'kasir', body = document.body, DATA = 'Grafik & Cadangan';
-  let pantau = [], aktif = '', tampil = () => {}, judulAsal = null;
+  const depanAda = page === HOME && role !== 'kasir', body = document.body, RESTOK = 'Perlu Restok';
+  let pantau = [], aktif = '', tampil = () => {};
+  /* Judul di bagian atas mengikuti isi yang sedang dibuka, bukan nama halaman induknya. */
+  const LAP = { penjualan: 'Laporan Penjualan', keuangan: 'Laporan Keuangan', beli: 'Pembelian & Retur', jurnal: 'Jurnal & Neraca Saldo' };
+  const STOK = { in: 'Pesan Barang', retur: 'Retur ke Supplier', out: 'Penjualan Barang', history: 'Riwayat Stok', opname: 'Stok Opname' };
+  const OPS = { kas: 'Uang Masuk & Keluar', karyawan: 'Karyawan & Kasbon', retur: 'Retur Penjualan', jejak: 'Riwayat Perubahan' };
+  const bagian = () => {
+    const nyala = q => $(q + ' .on');
+    if (page === 'laporan') return ['', LAP[(nyala('#views') || { dataset: {} }).dataset.v]];
+    if (page === 'stok') {
+      const c = $('#stock-content'); if (!c || c.hidden) return [];
+      const m = c.dataset.mode || '', t = nyala('#sup-tabs'), j = nyala('#tabs');
+      if (m === 'supplier' && t) return ['sup-' + t.dataset.t, t.dataset.t === 'tagihan' ? 'Tagihan Supplier' : t.dataset.t === 'titip' ? 'Titip Jual' : 'Sales & Jadwal'];
+      if (m === 'out' && j && j.dataset.j === 'koreksi') return ['koreksi', 'Koreksi Stok'];
+      return [m, STOK[m]];
+    }
+    if (page === 'kasir') return ['', { keranjang: 'Keranjang', bayar: 'Pembayaran' }[body.dataset.checkoutStep]];
+    if (page === 'operasional') return ['', OPS[location.hash.slice(1)]];
+    if (page === 'pengaturan' && $('.set-tiles[hidden]')) return ['', ($('#set-title') || {}).textContent];
+    return [];
+  };
+  let judulHalaman = null;
+  const judulkan = () => {
+    const label = $('.mobile-brand span'); if (!label || !mq.matches) return;
+    if (judulHalaman === null) judulHalaman = label.textContent;
+    const [f, j] = bagian(), t = j || aktif || judulHalaman;
+    if (f) body.dataset.fokus = f; else delete body.dataset.fokus;
+    if (label.textContent !== t) label.textContent = t;
+  };
+  ['click', 'hashchange', 'popstate'].forEach(n => addEventListener(n, () => setTimeout(judulkan, 40)));
+  new MutationObserver(judulkan).observe(body, { attributes: true, attributeFilter: ['data-checkout-step'] });
   const buka = (judul, dariKetuk) => {
-    const daftar = [...document.querySelectorAll('.rk-menu')], t = daftar.find(e => e.dataset.judul === judul), label = $('.mobile-brand span');
+    const daftar = [...document.querySelectorAll('.rk-menu')], t = daftar.find(e => e.dataset.judul === judul);
     daftar.forEach(e => e.classList.toggle('buka', e === t)); aktif = t ? judul : '';
     if (t && t.matches('details')) { t.open = true; if (S.fitChart) S.fitChart(); }
-    if (label) { if (t) { if (judulAsal === null) judulAsal = label.textContent; label.textContent = judul; } else if (judulAsal !== null) { label.textContent = judulAsal; judulAsal = null; } }
-    tampil();
+    tampil(); judulkan();
     if (dariKetuk) { scrollTo(0, 0); const b = $('.rk-balik'); if (b) b.focus({ preventScroll: true }); }
   };
   addEventListener('popstate', e => { if (mq.matches && $('.rk-menu')) { buka((e.state || {}).rk || ''); scrollTo(0, 0); } });
@@ -97,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hero) {
       const i = document.createElement('span'); i.className = 'rk-ic'; i.innerHTML = svg(I.uang, 26); hero.prepend(i); baru.push(i);
       const g = $('.simple-reports');
-      if (g) { g.classList.add('rk-menu'); g.dataset.judul = DATA; w.append(kartuMenu(DATA, 'grafik', 'Dashboard dan cadangan')); }
+      if (g) { g.classList.add('rk-menu'); g.dataset.judul = RESTOK; w.append(kartuMenu(RESTOK, 'kosong', 'Barang menipis dan daftar belanja')); }
     }
     if (page === 'stok') {
       utama = document.createElement('section'); utama.className = 'rk-utama'; utama.setAttribute('aria-label', 'Kondisi stok');
@@ -123,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mundurDalam = () => {
     const buka = q => { const e = $(q); return e && !e.hidden; };
     const b = page === 'stok' && buka('#stock-content') ? $('#stock-back') : page === 'operasional' && $('main[data-ops="isi"]') ? $('.ops-back')
-      : page === 'tutup' && buka('.kasir-back') ? $('.kasir-back') : page === 'pengaturan' && $('.set-tiles[hidden]') ? $('#set-back') : null;
+      : page === 'kasir' && !$('#mobile-back').hidden ? $('#mobile-back') : page === 'tutup' && buka('.kasir-back') ? $('.kasir-back') : page === 'pengaturan' && $('.set-tiles[hidden]') ? $('#set-back') : null;
     if (b) { b.click(); scrollTo(0, 0); } return !!b;
   };
   S.mundurDalam = () => mq.matches && mundurDalam();
@@ -144,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const kepala = () => {
     const brand = $('.mobile-brand'), bell = $('.topbar .bell-wrap'), more = $('#mobile-more');
     if (!brand || !more || $('.rk-profil')) return;
-    if (page !== HOME || MENU[page]) {
+    if (page !== HOME || MENU[page] || page === 'kasir') {
       const k = document.createElement('button'); k.type = 'button'; k.className = 'rk-balik'; k.setAttribute('aria-label', 'Kembali'); k.innerHTML = svg(I.kiri, 22); brand.prepend(k);
       k.addEventListener('click', mundur);
     }
@@ -154,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (depanAda) {
       const t = (S.settings().toko || {}), k = document.createElement('small'), h = document.createElement('div');
       k.className = 'rk-tag'; k.textContent = t.subjudul || 'Material Bangunan dan Kelistrikan'; brand.querySelector('div').append(k);
-      h.className = 'rk-halo'; h.innerHTML = '<span>Halo,</span><strong></strong>'; h.querySelector('strong').textContent = (S.session() || {}).nama || ''; brand.after(h);
+      h.className = 'rk-halo'; h.innerHTML = '<span>Halo,</span><div><strong></strong><em class="rk-jabatan"></em></div>'; h.querySelector('strong').textContent = (S.session() || {}).nama || ''; h.querySelector('em').textContent = S.roleLabel(role); brand.after(h);
     }
     /* Tampilan menjadi baris menu biasa; saat diketuk terbuka kartu berisi pilihannya. */
     const tema = $('.mobile-menu-sheet > .mobile-theme'), sandi = $('.mobile-menu-sheet nav a[href="akun.html"]');
@@ -164,8 +196,10 @@ document.addEventListener('DOMContentLoaded', () => {
       t.addEventListener('click', () => { const m = S.modal({ title: 'Tampilan', compact: true, body: window.srbThemeSwitch() }); m.el.classList.add('rk-tema-ov'); window.srbApplyTheme(); });
       tema.remove(); sandi.after(t);
     }
+    /* Halaman yang sudah punya kartu di Beranda tidak diulang di menu profil. */
+    if (role !== 'kasir') { document.querySelectorAll('.mobile-menu-sheet nav > a:not(.mobile-profile-settings, [href="akun.html"])').forEach(a => a.remove()); const j = $('.mobile-profile-menu-title'); if (j) j.textContent = 'Menu akun'; }
     if (role === 'kasir') { const n = $('.mobile-menu-sheet nav'); if (n) n.insertAdjacentHTML('afterbegin', '<a href="kasir.html"' + (page === 'kasir' ? ' class="active"' : '') + '>' + S.icon('cart', 20) + '<span>Kasir</span></a><a href="tutup.html"' + (page === 'tutup' ? ' class="active"' : '') + '>' + S.icon('lock', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
   };
   const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
-  setTimeout(() => { kepala(); atur(); mq.addEventListener('change', atur); }, 0);
+  setTimeout(() => { kepala(); atur(); judulkan(); mq.addEventListener('change', atur); setTimeout(judulkan, 60); }, 0);
 });
