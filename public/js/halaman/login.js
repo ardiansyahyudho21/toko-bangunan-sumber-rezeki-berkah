@@ -83,10 +83,7 @@
   });
   form.addEventListener('submit',async event=>{
     event.preventDefault();button.disabled=true;button.textContent='Memeriksa…';err.classList.add('hide');
-    try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);button.textContent='Berhasil';
-      /* Sandi tersimpan di HP (bila dipilih). Gagal atau lambat tidak menahan proses masuk. */
-      try{if(window.srbSimpanSandi)await Promise.race([window.srbSimpanSandi(form.elements.username.value,form.elements.password.value),new Promise(ok=>setTimeout(ok,1500))]);}catch{}
-      form.elements.password.value='';let nm='';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();nm=b.session&&b.session.nama||'';}catch{}await welcome(nm,'/');}
+    try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);form.elements.password.value='';button.textContent='Berhasil';let nm='';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();nm=b.session&&b.session.nama||'';}catch{}await welcome(nm,'/');}
     catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');button.disabled=false;button.textContent='Masuk';}
   });
 })();

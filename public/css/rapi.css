@@ -548,16 +548,6 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   .potong-ov .modal .modal-f { padding: 14px 20px 20px !important; }
 }
 
-/* ===== Layar pembuka: logo memudar masuk ke aplikasi ===== */
-@media screen {
-  .pembuka { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: #fff; animation: pembuka-hilang .5s ease 1.25s forwards; }
-  .pembuka > img { width: min(46vw, 200px); height: auto; opacity: 0; animation: pembuka-logo .7s cubic-bezier(.2, .7, .2, 1) .1s forwards; }
-}
-@keyframes pembuka-logo { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-@keyframes pembuka-hilang { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .pembuka > img { animation-name: pembuka-hilang-balik; } }
-@keyframes pembuka-hilang-balik { to { opacity: 1; } }
-
 @media screen and (min-width: 861px) { #bon-rows td:nth-child(n+3):nth-child(-n+5), #bon-rows td:first-child > b { white-space: nowrap !important; } }
 
 @media screen and (max-width: 389px) { .rank-i { column-gap: 8px !important; font-size: 13.5px !important; } .rank-i .rk-n { gap: 8px !important; overflow-wrap: normal !important; word-break: normal !important; } }
@@ -751,21 +741,6 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   .cart > .card-h:has(> #cart-clear) > .btn svg { display: none !important; }
 }
 
-/* ===== Login HP: sandi tersimpan dan Face ID ===== */
-@media screen {
-  .lg-aksi { display: contents; }
-  .lg-wajah { display: none; }
-  .lg-simpan { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 500; color: #42526a; cursor: pointer; }
-  .lg-simpan input { flex: none; width: 20px !important; height: 20px !important; min-height: 0 !important; margin: 0 !important; accent-color: #0066D6; }
-}
-@media screen and (max-width: 899px) {
-  body[data-page="login"] .lg-aksi { display: flex !important; align-items: stretch !important; gap: 10px !important; width: 100%; margin-top: 6px !important; }
-  body[data-page="login"] .lg-aksi > .lg-btn { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 52px !important; margin: 0 !important; }
-  body[data-page="login"] .lg-aksi > .lg-wajah { display: grid !important; place-items: center !important; flex: 0 0 52px !important; width: 52px !important; height: 52px !important; margin: 0 !important; padding: 0 !important; border: 1px solid #cfe0f5 !important; border-radius: 14px !important; background: #eef5ff !important; color: #0066D6 !important; cursor: pointer; }
-  .lg-wajah:active { background: #dcebff !important; }
-  .lg-wajah:disabled { opacity: .55; }
-  .lg-wajah:focus-visible { outline: 3px solid #9cc8ff; outline-offset: 2px; }
-}
 @media screen and (max-width: 860px) {
   .cart #pay-detail svg.qr, .cart #pay-detail .qr { flex: none !important; width: 96px !important; height: 96px !important; max-width: none !important; padding: 8px !important; box-sizing: border-box !important; border: 1px solid var(--line); border-radius: 12px !important; background: #fff; }
 }
@@ -849,7 +824,6 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
 /* ===== Halaman masuk, mode gelap: halaman ini tidak ikut pembalik warna, jadi warnanya ditulis sendiri ===== */
 @media screen {
   html[data-theme="black"] body[data-page="login"] .lg-tip { color: #b9c7dc !important; }
-  html[data-theme="black"] body[data-page="login"] .lg-simpan { color: #c5d3e8; }
 }
 @media screen and (max-width: 899px) {
   html[data-theme="black"]:has(body[data-page="login"]) { background: #0b1220 !important; color-scheme: dark !important; }
@@ -863,7 +837,6 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > input { color: #f1f5f9 !important; -webkit-text-fill-color: #f1f5f9 !important; caret-color: #f1f5f9; }
   html[data-theme="black"] body[data-page="login"] .lg-card .lg-in :is(svg, button), html[data-theme="black"] body[data-page="login"] .lg-help { color: #a9b8ce !important; }
   html[data-theme="black"] body[data-page="login"] .lg-forgot { color: #7dbbff !important; }
-  html[data-theme="black"] body[data-page="login"] .lg-aksi > .lg-wajah { border-color: #33435c !important; background: #1d2b42 !important; color: #7dbbff !important; }
   html[data-theme="black"] body[data-page="login"] .lg-hero p.lg-addr { color: #a9b8ce !important; }
 }
 

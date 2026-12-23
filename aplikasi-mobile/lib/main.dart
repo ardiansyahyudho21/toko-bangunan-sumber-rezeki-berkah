@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -9,8 +8,6 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import 'sandi_tersimpan.dart';
 
 /// Alamat TB SRB. Bisa diganti saat merakit: --dart-define=ALAMAT=https://...
 const alamat = String.fromEnvironment(
@@ -23,11 +20,7 @@ const latar = Color(0xFFEEF5FD);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final jembatan = await rootBundle.loadString('assets/jembatan.js');
-  runApp(
-    TbSrb(
-      halaman: (siap) => HalamanToko(jembatan: jembatan, siap: siap),
-    ),
-  );
+  runApp(TbSrb(halaman: HalamanToko(jembatan: jembatan)));
 }
 
 /// Halaman milik toko sendiri; selain ini dibuka di aplikasi lain.
@@ -53,7 +46,7 @@ String namaAman(String nama) {
 class TbSrb extends StatelessWidget {
   const TbSrb({super.key, required this.halaman});
 
-  final Widget Function(VoidCallback siap) halaman;
+  final Widget halaman;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -63,94 +56,14 @@ class TbSrb extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0066D6)),
       scaffoldBackgroundColor: latar,
     ),
-    home: Pembuka(halaman: halaman),
-  );
-}
-
-/// Layar pembuka: logo muncul perlahan, lalu memudar ke aplikasi setelah halaman siap.
-class Pembuka extends StatefulWidget {
-  const Pembuka({super.key, required this.halaman});
-
-  final Widget Function(VoidCallback siap) halaman;
-
-  @override
-  State<Pembuka> createState() => _PembukaState();
-}
-
-class _PembukaState extends State<Pembuka> with SingleTickerProviderStateMixin {
-  late final _logo = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-  )..forward();
-  late final Widget _isi = widget.halaman(_halamanSiap);
-  Timer? _minimal, _batas;
-  bool _cukup = false, _siap = false, _hilang = false, _selesai = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _minimal = Timer(const Duration(milliseconds: 1400), () {
-      _cukup = true;
-      _periksa();
-    });
-    // Sambungan lambat: layar pembuka tetap ditutup supaya pengguna melihat keadaannya.
-    _batas = Timer(const Duration(seconds: 8), _halamanSiap);
-  }
-
-  void _halamanSiap() {
-    _siap = true;
-    _periksa();
-  }
-
-  void _periksa() {
-    if (mounted && _cukup && _siap && !_hilang) setState(() => _hilang = true);
-  }
-
-  @override
-  void dispose() {
-    _minimal?.cancel();
-    _batas?.cancel();
-    _logo.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      _isi,
-      if (!_selesai)
-        IgnorePointer(
-          ignoring: _hilang,
-          child: AnimatedOpacity(
-            key: const Key('pembuka'),
-            opacity: _hilang ? 0 : 1,
-            duration: const Duration(milliseconds: 500),
-            onEnd: () => setState(() => _selesai = true),
-            child: ColoredBox(
-              color: Colors.white,
-              child: Center(
-                child: FadeTransition(
-                  opacity: _logo,
-                  child: ScaleTransition(
-                    scale: Tween(begin: .92, end: 1.0).animate(
-                      CurvedAnimation(parent: _logo, curve: Curves.easeOut),
-                    ),
-                    child: Image.asset('assets/logo-srb.png', width: 200),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
+    home: halaman,
   );
 }
 
 class HalamanToko extends StatefulWidget {
-  const HalamanToko({super.key, required this.jembatan, required this.siap});
+  const HalamanToko({super.key, required this.jembatan});
 
   final String jembatan;
-  final VoidCallback siap;
 
   @override
   State<HalamanToko> createState() => _HalamanTokoState();
@@ -159,7 +72,6 @@ class HalamanToko extends StatefulWidget {
 class _HalamanTokoState extends State<HalamanToko> {
   InAppWebViewController? _web;
   HeadlessInAppWebView? _pencetak;
-  final _sandi = SandiTersimpan();
   bool _gagal = false;
 
   void _pesan(String teks) {
@@ -217,7 +129,7 @@ class _HalamanTokoState extends State<HalamanToko> {
       callback: (a) async {
         if (!milikToko(await c.getUrl())) return null;
         final hasil = await kerja(a);
-        // Halaman bisa berpindah selama menunggu (mis. saat memindai wajah).
+        // Halaman bisa berpindah selama menunggu.
         return milikToko(await c.getUrl()) ? hasil : null;
       },
     );
@@ -229,10 +141,6 @@ class _HalamanTokoState extends State<HalamanToko> {
       await _cetak('${a[0]}');
       return null;
     });
-    daftar('sandiStatus', (_) => _sandi.status());
-    daftar('sandiSimpan', (a) => _sandi.simpan('${a[0]}', '${a[1]}'));
-    daftar('sandiAmbil', (_) => _sandi.ambil());
-    daftar('sandiHapus', (_) => _sandi.hapus());
     daftar('buka', (a) async {
       final u = Uri.tryParse('${a[0]}');
       if (u == null) return null;
@@ -296,11 +204,9 @@ class _HalamanTokoState extends State<HalamanToko> {
                 await _bukaLuar(u);
                 return NavigationActionPolicy.CANCEL;
               },
-              onLoadStop: (_, __) => widget.siap(),
               onReceivedError: (_, permintaan, __) {
                 if (permintaan.isForMainFrame != true) return;
                 setState(() => _gagal = true);
-                widget.siap();
               },
             ),
             if (_gagal)

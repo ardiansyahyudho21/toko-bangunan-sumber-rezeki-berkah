@@ -2,8 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Dipakai untuk masuk ke TB SRB dengan sandi yang Anda simpan di HP ini.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Dipakai saat Anda mengambil foto profil atau foto barang.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
