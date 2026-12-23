@@ -2150,4 +2150,19 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
     html[data-theme="black"]:not(#a#a#a#a#a) body[data-page="login"] .lg-card { background: rgba(18, 26, 42, .95) !important; }
   }
 }
+/* Beranda HP dan iPad tegak: Persetujuan Harga punya kartu menu sendiri, rinciannya di halamannya */
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .izin-panel { display: none !important; }
+  html:not(#a#a#a#a#a) .rk-langsung.rk-perlu { border: 1.5px solid #f2a93b !important; background: #fff3dc !important; }
+  html:not(#a#a#a#a#a) .rk-langsung.rk-perlu > .rk-ic { border-color: #f2a93b !important; background: #ffc35c !important; color: #4d2c00 !important; }
+  html:not(#a#a#a#a#a) .rk-langsung.rk-perlu > .rk-tx > b { color: #6b3a00 !important; }
+  html:not(#a#a#a#a#a) .rk-langsung.rk-perlu > .rk-tx > small { color: #6d5633 !important; }
+  html:not(#a#a#a#a#a) .rk-langsung.rk-perlu > .rk-pn { color: #6b3a00 !important; }
+  html:not(#a#a#a#a#a) .rk-langsung > .rk-jml { flex: none !important; display: grid !important; place-items: center !important; min-width: 28px !important; height: 28px !important; margin-left: auto !important; padding: 0 8px !important; box-sizing: border-box !important; border-radius: 14px !important; background: #b45309 !important; color: #fff !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1 !important; }
+}
+/* Isian username dan password memakai font yang sama dengan isi otomatis browser, supaya tulisannya tidak berubah saat akun dipilih */
+@media screen {
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-card .lg-in > input { font-family: Arial, sans-serif !important; font: -webkit-small-control !important; font-size: 13.3333px !important; font-weight: 400 !important; letter-spacing: normal !important; }
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-card .lg-in:has(> input:-webkit-autofill) { box-shadow: none !important; }
+}
 }

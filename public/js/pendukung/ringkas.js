@@ -21,15 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const MENU = {
     index: { wadah: '.dash-quick .dq-grid', kartu: '.dq-card', grup: [
       ['Laporan', 'laporan', ['laporan.html#keuangan', 'laporan.html', 'laporan.html#beli', T('laporan.html#jurnal', 'Jurnal & Neraca Saldo', 'buku', 'Catatan debit, kredit, dan saldo akun')], 'Keuangan, penjualan, jurnal'],
-      ['Nota & Persetujuan', 'nota', ['riwayat.html', 'izin.html'], 'Riwayat nota, izin harga'],
+      ['Persetujuan Harga', 'cek', 'izin.html', 'Permintaan harga dari kasir'],
+      ['Riwayat Nota', 'nota', 'riwayat.html', 'Cari dan periksa semua nota'],
       ['Barang', 'barang', 'produk.html', 'Cari barang, harga, stok'],
       ['Pengaturan Toko', 'atur', 'pengaturan.html', 'Akun, nota, dan data toko']] },
     stok: { wadah: '#stock-menu .kasir-cards', kartu: '.kasir-card', grup: [
+      ['Persetujuan Harga', 'cek', 'izin.html', 'Permintaan harga dari kasir'],
       ['Barang', 'barang', ['produk.html', 'opname', V('out', '#tabs [data-j="koreksi"]', 'Koreksi Stok', 'atur', 'Cocokkan satu barang dan riwayatnya')], 'Daftar, opname, koreksi'],
       ['Supplier', 'truk', ['in', 'retur', 'supplier', V('supplier', '#sup-tabs [data-t="tagihan"]', 'Tagihan Supplier', 'uang', 'Utang dan jatuh tempo'), V('supplier', '#sup-tabs [data-t="titip"]', 'Titip Jual', 'barang', 'Barang titipan supplier'), V('supplier', '#sup-tabs [data-t="sales"]', 'Sales & Jadwal', 'hari', 'Kontak sales dan jadwal datang')], 'Pesan, retur, dan tagihan'],
       ['Penjualan & Riwayat', 'nota', ['out', 'history', T('riwayat.html', 'Riwayat Nota', 'nota', 'Cari dan periksa semua nota')], 'Barang terjual dan nota'],
       ['Pelanggan & BON', 'orang', [T('pelanggan.html', 'Pelanggan', 'orang', 'Data dan riwayat belanja pelanggan'), T('bon.html', 'BON Pelanggan', 'buku', 'Tagihan dan jatuh tempo')], 'Data dan tagihan BON'],
-      ['Uang Toko & Izin', 'uang', [T('operasional.html', 'Uang Toko & Retur', 'uang', 'Kas, karyawan, dan retur penjualan'), T('izin.html', 'Persetujuan Harga', 'cek', 'Permintaan harga dari kasir')], 'Kas, retur, izin harga'],
+      ['Uang Toko & Retur', 'uang', 'operasional.html', 'Kas, karyawan, dan retur penjualan'],
       ['Kegiatan Hari Ini', 'hari', ['#sc-stats'], 'Masuk, terjual, dan retur']] },
     pengaturan: { wadah: '.set-tiles', kartu: '.set-tile', grup: [
       ['Akun', 'orang', ['#profil', '#akun', '#password'], 'Profil, akun, password'],
@@ -54,6 +56,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!alamat) { a.setAttribute('role', 'button'); a.addEventListener('click', e => { e.preventDefault(); history.pushState({ rk: judul }, ''); buka(judul, true); }); }
     baru.push(a); return a;
   };
+  /* Kartu Persetujuan Harga: menyala jingga dan menampilkan jumlahnya selama ada permintaan yang belum dijawab. */
+  const tandaiIzin = () => {
+    const a = $('.rk-langsung[href="izin.html"]'); if (!a || !S.izinPending) return;
+    const n = S.izinPending().length, j = a.querySelector('.rk-jml');
+    a.classList.toggle('rk-perlu', n > 0);
+    a.querySelector('small').textContent = !n ? 'Tidak ada permintaan' : S.isKepala() ? 'Menunggu jawaban Anda' : 'Menunggu Kepala Toko';
+    if (j) j.remove();
+    if (n) { const b = document.createElement('span'); b.className = 'rk-jml'; b.textContent = n; b.setAttribute('aria-label', n + ' permintaan'); a.querySelector('.rk-pn').before(b); }
+  };
+  addEventListener('srb:update', tandaiIzin);
   const pasang = () => {
     const m = MENU[page], w = m && $(m.wadah);
     if (w) {
@@ -72,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       w.classList.add('rk-wadah');
     }
-    if (w) depan(w);
+    if (w) { depan(w); tandaiIzin(); }
     if (page === 'stok') { const k = $('#koreksi'), h = $('#sec-mutasi .card-h'); if (k && h) pindah(k, h); }   // tombol cocokkan stok berada di kartu Koreksi Stok
     if (page === 'laporan') [$('#cat-rows').closest('.tbl-wrap')].forEach(t => {
       const d = lipat('Semua kategori', '', 'rk-tabel');
@@ -146,7 +158,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const lepas = () => {
     if ($('.rk-menu')) buka('');
     pantau.splice(0).forEach(o => o.disconnect()); tampil = () => {}; body.classList.remove('rk-depan', 'rk-dalam');
-    const z = $('.izin-panel'); if (z) body.append(z);
     const g = $('.simple-reports'); if (g) g.classList.remove('rk-menu', 'buka');
     asal.splice(0).reverse().forEach(([el, m]) => m.replaceWith(el)); baru.splice(0).forEach(d => d.remove());
     document.querySelectorAll('.rk-wadah').forEach(w => w.classList.remove('rk-wadah'));
@@ -169,9 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (induk) try { sessionStorage.setItem('rk.buka', induk[0]); } catch (e) {}
     location.replace(HOME + '.html');
   };
-  /* Permintaan persetujuan harga ikut dalam susunan halaman, tidak menutupi isi saat layar digeser. */
-  const taruhIzin = () => { const z = $('body > .izin-panel'), u = $('.rk-utama'), pc = document.getElementById('page-content'); if (z && mq.matches) { if (u) u.after(z); else if (pc) pc.before(z); } };
-  new MutationObserver(taruhIzin).observe(body, { childList: true });
   /* Kasir di HP: status buka/tutup ditulis kecil di bawah judul halaman, "Pilih barang" berdiri sendiri. */
   if (page === 'kasir') {
     const st = $('.shift-state'), judul = $('.mobile-brand > div'), asal = document.createComment('status kasir');
@@ -221,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tm) tm.insertAdjacentHTML('beforebegin', '<h3 class="rk-bagian">Lainnya</h3>');
     if (role === 'kasir') { const n = $('.mobile-menu-sheet .rk-bagian'); if (n) n.insertAdjacentHTML('afterend', '<a href="tutup.html"' + (page === 'tutup' ? ' aria-current="page"' : '') + '>' + svg('<path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
   };
-  const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
+  const atur = () => { lepas(); if (mq.matches) pasang(); };
   setTimeout(() => { kepala(); atur(); judulkan(); mq.addEventListener('change', atur); setTimeout(judulkan, 60); }, 0);
 });
 
