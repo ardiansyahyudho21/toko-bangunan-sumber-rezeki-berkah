@@ -71,16 +71,24 @@ Gambar diambil dari data contoh, bukan data toko.
 ![Dashboard owner](screenshot/dashboard.jpg)
 ![Kasir](screenshot/kasir.jpg)
 
+### iPad
+
+<img src="screenshot/ipad-kasir.jpg" width="520" alt="Kasir di iPad">
+
 ### HP
 
-| Halaman masuk | Beranda owner | Menu di dalam kartu |
+| Halaman masuk | Beranda owner | Beranda Kepala Toko |
 | --- | --- | --- |
-| <img src="screenshot/hp-login.jpg" width="240" alt="Halaman masuk di HP"> | <img src="screenshot/hp-beranda.jpg" width="240" alt="Beranda owner di HP"> | <img src="screenshot/hp-menu.jpg" width="240" alt="Menu laporan di HP"> |
+| <img src="screenshot/hp-login.jpg" width="240" alt="Halaman masuk di HP"> | <img src="screenshot/hp-beranda.jpg" width="240" alt="Beranda owner di HP"> | <img src="screenshot/hp-kepala.jpg" width="240" alt="Beranda Kepala Toko di HP"> |
 
-| Riwayat nota | Kasir | Beranda Kepala Toko |
+| Kasir | Cari barang | Keranjang |
 | --- | --- | --- |
-| <img src="screenshot/hp-riwayat.jpg" width="240" alt="Riwayat nota di HP"> | <img src="screenshot/hp-kasir.jpg" width="240" alt="Kasir di HP"> | <img src="screenshot/hp-kepala.jpg" width="240" alt="Beranda Kepala Toko di HP"> |
+| <img src="screenshot/hp-kasir.jpg" width="240" alt="Kasir di HP"> | <img src="screenshot/hp-cari.jpg" width="240" alt="Pencarian barang di HP"> | <img src="screenshot/hp-keranjang.jpg" width="240" alt="Keranjang di HP"> |
 
-| Pembayaran | Laporan penjualan | Daftar barang |
+| Metode bayar | Riwayat nota | Daftar barang |
 | --- | --- | --- |
-| <img src="screenshot/hp-bayar.jpg" width="240" alt="Pembayaran di HP"> | <img src="screenshot/hp-laporan.jpg" width="240" alt="Laporan penjualan di HP"> | <img src="screenshot/hp-barang.jpg" width="240" alt="Daftar barang di HP"> |
+| <img src="screenshot/hp-bayar.jpg" width="240" alt="Metode bayar di HP"> | <img src="screenshot/hp-riwayat.jpg" width="240" alt="Riwayat nota di HP"> | <img src="screenshot/hp-barang.jpg" width="240" alt="Daftar barang di HP"> |
+
+| Menu di dalam kartu | Laporan penjualan | Profil |
+| --- | --- | --- |
+| <img src="screenshot/hp-menu.jpg" width="240" alt="Menu laporan di HP"> | <img src="screenshot/hp-laporan.jpg" width="240" alt="Laporan penjualan di HP"> | <img src="screenshot/hp-profil.jpg" width="240" alt="Profil di HP"> |
