@@ -40,6 +40,13 @@ function prepareRestore(S,txt,controlled){
   data.products.forEach(p=>safePhoto(p.foto||''));validSettings(data.settings);
   return data;
 }
+// Foto bukti pembayaran disimpan di tabel sendiri supaya data toko tetap ringan saat dimuat.
+const TABEL_BUKTI='CREATE TABLE IF NOT EXISTS payment_proofs (no TEXT PRIMARY KEY, image TEXT NOT NULL, uploaded_by TEXT NOT NULL, uploaded_at INTEGER NOT NULL)';
+async function fotoBukti(db,no){
+  let foto;try{foto=(await db.batch([db.prepare('SELECT image FROM payment_proofs WHERE no=?').bind(no)]))[0].results[0]?.image;}catch{}
+  const m=/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(foto||'');if(!m)fail(404,'Foto bukti tidak ditemukan.');
+  return new Response(Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)),{headers:{'Content-Type':m[1],'Content-Disposition':'inline'}});
+}
 export async function handleApi(request,env,trustedIdentity){
   try{
     if(!trustedIdentity)fail(401,'Masuk dengan akun TB SRB untuk mengakses toko.');
@@ -52,6 +59,10 @@ export async function handleApi(request,env,trustedIdentity){
     if(request.method!=='GET'){
       if(request.headers.get('Origin')!==url.origin||request.headers.get('X-SRB-Request')!=='app'||!request.headers.get('Content-Type')?.startsWith('application/json'))fail(403,'Permintaan harus berasal dari aplikasi toko ini.');
       if(Number(request.headers.get('Content-Length')||0)>8_000_000)fail(413,'Berkas terlalu besar (maksimal 8 MB).');
+    }
+    if(request.method==='GET'&&url.pathname.startsWith('/api/bukti/')){
+      if(!await readAccess(db,id.subject))fail(403,'Akun tidak aktif atau belum diberi akses.');
+      return await fotoBukti(db,decodeURIComponent(url.pathname.slice(11)));
     }
     let row=await readStore(db);
     if(!row){
@@ -131,6 +142,17 @@ export async function handleApi(request,env,trustedIdentity){
         S.db.importJSON(JSON.stringify(prepareRestore(S,txt,controlled)));
       }else{if(![undefined,null,'bersih','kosong'].includes(args[0]))fail(422,'Mode reset tidak valid.');S.db.reset(args[0]??undefined);}
       S.db.get().serverSnapshot={t:Date.now(),text:JSON.stringify(old)};
+    }else if(operation==='checkout'||operation==='confirmPayment'){
+      const jual=operation==='checkout',{bukti:lampiran,...isi}=jual?args[0]||{}:{},bukti=jual?lampiran:args[2];
+      if(bukti&&(typeof bukti!=='string'||bukti.length>220000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bukti)))fail(422,'Foto bukti terlalu besar atau bukan gambar.');
+      if(bukti&&!['B','Q'].includes(jual?isi.metode:S.db.get().tx.find(x=>x.no===args[0])?.metode))fail(422,'Foto bukti hanya untuk transfer atau QRIS.');
+      result=jual?S.checkout(isi):S.confirmPayment(args[0],args[1],undefined,args[3]);
+      if(bukti){
+        const no=jual?result.no:args[0],alamat='/api/bukti/'+encodeURIComponent(no);
+        S.db.get().tx.find(x=>x.no===no).bukti=alamat;if(result&&typeof result==='object')result.bukti=alamat;S.db.save();
+        await db.batch([db.prepare(TABEL_BUKTI)]);
+        authWrites.push((guard,nonce)=>db.prepare(`INSERT OR REPLACE INTO payment_proofs(no,image,uploaded_by,uploaded_at) SELECT ?,?,?,? WHERE ${guard}`).bind(no,bukti,actor.username,Date.now(),nonce));
+      }
     }else result=S[operation](...args);
     const data=S.db.get();data.members=next.members;data.requests=next.requests;data.users.forEach(u=>u.hash='credential-managed');
     // Restore/reset never changes authenticated memberships or their authoritative roles.

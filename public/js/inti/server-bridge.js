@@ -14,7 +14,8 @@
     if(x.status<200||x.status>=300){lastError=r.error||'Permintaan ditolak.';throw Error(lastError);}
     return r;
   }
-  try{install(request('/api/bootstrap'));}catch(e){lastError=e.message;data=fallback();baseline=clone(data);}
+  const SIAPA='srb.siapa',ingatSiapa=v=>{try{sessionStorage.setItem(SIAPA,v)}catch{}};
+  try{install(request('/api/bootstrap'));if(session)ingatSiapa(session.username);}catch(e){lastError=e.message;data=fallback();baseline=clone(data);}
   function notify(){window.dispatchEvent(new Event('srb:update'));}
   function rpc(operation,args){
     if(busy)throw Error('Tunggu penyimpanan sebelumnya.');
@@ -28,7 +29,16 @@
   }
   S.serverMode=true;S.revisi=()=>revision;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
   S.login=()=>{location.href='/login.html';};S.loginLock=()=>0;
-  S.logout=()=>{request('/api/auth/logout',{});if(window.srbSesi)window.srbSesi.selesai();location.href='/login.html';};
+  S.logout=()=>{request('/api/auth/logout',{});ingatSiapa('');if(window.srbSesi)window.srbSesi.selesai();location.href='/login.html';};
+  /* Halaman yang dibuka lagi lewat tombol kembali tampil seketika dari ingatan browser, lalu dicocokkan dengan server. */
+  window.addEventListener('pageshow',async e=>{
+    if(!e.persisted||!session)return;const tutup=ke=>{document.documentElement.style.visibility='hidden';ke();};
+    let siapa=session.username;try{siapa=sessionStorage.getItem(SIAPA)??siapa}catch{}
+    if(siapa==='')return tutup(()=>location.replace('/login.html'));
+    if(siapa!==session.username)return tutup(()=>location.reload());
+    try{const r=await fetch('/api/revision',{cache:'no-store'});if(r.status===401||r.status===403)return tutup(()=>location.replace('/login.html'));
+      if(r.ok&&(await r.json()).revision!==revision&&!busy){install(request('/api/bootstrap'));notify();}}catch{}
+  });
   S.P=id=>data.products.find(p=>p.id===id);
   S.db.get=()=>data;
   S.db.reload=()=>{install(request('/api/bootstrap'));};
@@ -89,7 +99,7 @@
   'use strict';
   if (!S) return;
   const SAVE = /simpan|approve|konfirmasi|ya, uangnya|retur ke|catat retur|terima pembayaran|bayar|lunas|tutup kasir|buka kasir|batalkan|hapus|tambah barang|tambah akun|kirim|^setujui|^tolak|potong gaji|buat kode|kesempatan|^(non)?aktifkan|minta (izin|persetujuan)|unduh cadangan/i;
-  const SKIP = '[data-no-save-fx], .kasir-card, .choice-chip, .tabs button, [data-x]';
+  const SKIP = '[data-no-save-fx], #ship-m button, .kasir-card, .choice-chip, .tabs button, [data-x]';
   let ov = null, timer = 0;
   const box = () => {
     if (ov) return ov;
@@ -102,12 +112,12 @@
     bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth;
     bar.style.transition = 'width ' + (ms || 800) + 'ms cubic-bezier(.3,.1,.3,1)'; bar.style.width = '92%';
   };
-  const done = (ok, text) => { const o = box(); clearTimeout(timer); o.querySelector('.save-fx-bar i').style.width = '100%'; if (!ok) { o.hidden = true; return; } o.dataset.st = 'ok'; o.querySelector('.save-fx-t').textContent = text || 'Tersimpan'; timer = setTimeout(() => { o.hidden = true; }, 1100); };
+  const done = (ok, text) => { const o = box(); clearTimeout(timer); o.querySelector('.save-fx-bar i').style.width = '100%'; if (!ok) { o.hidden = true; return; } o.dataset.st = 'ok'; o.querySelector('.save-fx-t').textContent = text || 'Tersimpan'; timer = setTimeout(() => { o.hidden = true; }, 700); };
   const later = fn => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fn, 0)));
   const words = t => /hapus|batalkan/i.test(t) ? { load: 'Menghapus…', ok: 'Terhapus' } : /^setujui/i.test(t) ? { load: 'Menyetujui…', ok: 'Disetujui' } : /^tolak/i.test(t) ? { load: 'Menolak…', ok: 'Ditolak' }
     : /unduh cadangan/i.test(t) ? { load: 'Menyiapkan cadangan…' } : /^minta|buat kode/i.test(t) ? { load: 'Memproses…', ok: 'Berhasil' } : {};
   S.muat = { tampil: show, selesai: done };   // dipakai unduhan Excel
-  const PAUSE = 800; // jeda sebentar dengan bilah progres sebelum perubahan diterapkan
+  const PAUSE = 150; // jeda sebentar dengan bilah progres sebelum perubahan diterapkan
   const run = (act, o) => { o = o || {}; const before = S.saveCount || 0; show(o.load, PAUSE); setTimeout(() => later(() => { try { act(); } finally { setTimeout(() => done(o.force || (S.saveCount || 0) > before, o.ok), 0); } }), PAUSE); };
   let replay = false;
   document.addEventListener('submit', e => {
@@ -127,7 +137,7 @@
   }, true);
   // Unggah foto / QRIS / cadangan: tampilkan proses sampai data tersimpan.
   document.addEventListener('change', e => {
-    const fi = e.target; if (!fi || fi.type !== 'file' || !S.serverMode) return;
+    const fi = e.target; if (!fi || fi.type !== 'file' || !S.serverMode || fi.closest('.qr-bukti, .pay-proof')) return;   // foto bukti baru tersimpan bersama notanya
     const before = S.saveCount || 0, t0 = Date.now(); show('Memproses…', 2500);
     const tick = () => { if ((S.saveCount || 0) > before) return done(true, 'Tersimpan'); if (Date.now() - t0 > 4000) return done(false); setTimeout(tick, 150); };
     setTimeout(tick, 150);

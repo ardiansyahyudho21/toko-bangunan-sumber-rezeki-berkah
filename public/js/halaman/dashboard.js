@@ -78,7 +78,7 @@
     const late = current.tx.filter(x => x.metode === 'BON' && SRB.bonStatus(x) === 'TERLAMBAT').length;
     const empty = current.products.filter(p => p.aktif !== false && p.stok <= 0).length;
     $('attention-list').innerHTML = [
-      ['riwayat.html?status=pending', pending, 'Pembayaran', 'Pembayaran belum dikonfirmasi', 'biru'],
+      ['riwayat.html?status=pending', pending, 'Pembayaran', 'Nota menunggu pembayaran', 'biru'],
       ['laporan.html#keuangan', late, 'BON telat', 'BON lewat jatuh tempo', 'kuning'],
       ['produk.html?f=habis', empty, 'Barang habis', 'Barang habis', 'merah']
     ].map(([href, count, title, help, warna]) => '<a class="cek cek-' + (count ? warna : 'aman') + '" href="' + href + '" title="' + help + '" aria-label="' + help + ': ' + count + '"><b>' + count + '</b><span>' + title + '</span></a>').join('');

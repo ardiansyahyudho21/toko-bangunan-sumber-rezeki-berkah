@@ -13,6 +13,27 @@
   SRB.photoSignature = p => ['sku', 'nama', 'kategori', 'merk', 'jenis', 'ukuran', 'motif', 'satuan'].map(k => norm(p[k])).join('|');
   const slug = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   SRB.photoRecord = p => { const r = photoMap.get(p.sku); return r && r.signature === SRB.photoSignature(p) ? r : null; };
+  /* Kode barang boleh berubah (tombol Perbarui Kode), jadi foto juga dikenali dari nama dan kategorinya. */
+  const kata = s => slug(String(s || '').replace(/(\d)[.,](\d)/g, '$1_$2').replace(/(\d)\s*(kg|gr|m|cm|mm|liter|watt)\b/gi, '$1 $2')).split('-').filter(Boolean).sort().join('-');
+  const perNama = new Map(), ganda = new Set();
+  photoRows.forEach(r => { const k = norm(r.kategori) + '|' + kata(r.nama); if (perNama.has(k)) ganda.add(k); perNama.set(k, r); });
+/* Nama yang ditambah keterangan ("Avian Avitex 5 kg") tetap cocok selama semua kata pada nama foto ada,
+     angkanya sama persis, dan hanya ada satu foto yang paling sesuai. */
+  const isi = s => kata(s).split('-').filter(Boolean), angka = a => a.filter(x => /\d/.test(x)).join('-');
+  const katalog = photoRows.map(r => ({ r, k: norm(r.kategori), w: isi(r.nama) })), ingat = new Map();
+  /* Merek dan ukuran harus tetap sama: barang yang diganti merek atau ukurannya tidak memakai foto lama. */
+  const sama = (p, r) => { const g = r.signature.split('|'), m = norm(p.merk), a = g[3]; return (!m || !a || m === a || m.includes(a) || a.includes(m)) && (!p.ukuran || !g[5] || angka(isi(p.ukuran)) === angka(isi(g[5]))); };
+  SRB.photoByName = p => { const r = cariNama(p); return r && sama(p, r) ? r : null; };
+  const cariNama = p => {
+    const k = norm(p.kategori) + '|' + kata(p.nama); if (ingat.has(k)) return ingat.get(k);
+    let hasil = ganda.has(k) ? null : perNama.get(k) || null;
+    if (!hasil && !ganda.has(k)) {
+      const w = isi(p.nama), punya = new Set(w), n = angka(w);
+      const calon = katalog.filter(c => c.k === norm(p.kategori) && angka(c.w) === n && c.w.every(x => punya.has(x))).sort((a, b) => b.w.length - a.w.length);
+      if (calon.length && (calon.length === 1 || calon[0].w.length > calon[1].w.length)) hasil = calon[0].r;
+    }
+    ingat.set(k, hasil); return hasil;
+  };
   SRB.photoFilename = p => { const r = SRB.photoRecord(p); return r ? r.file : slug(p.sku) + '-' + slug(p.nama) + '.jpg'; };
   SRB.photoPath = p => 'foto-produk/' + SRB.photoFilename(p);
   // Folder dulu bernama FOTO-PRODUK; data lama masih menyimpan jalur itu. Server aset peka huruf besar-kecil.
@@ -20,6 +41,7 @@
   SRB.photoFallback = () => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#eef2f7"/><rect x="220" y="170" width="160" height="120" rx="16" fill="none" stroke="#93a1b5" stroke-width="12"/><circle cx="300" cy="230" r="34" fill="none" stroke="#93a1b5" stroke-width="12"/><text x="300" y="365" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#54647a">FOTO BELUM TERSEDIA</text></svg>');
   SRB.img = p => {
     if (p.foto) return SRB.photoUrl(p.foto);
+    const n = SRB.photoRecord(p) || SRB.photoByName(p); if (n) return 'foto-produk/' + n.file;
     // Jangan memasangkan foto lama jika identitas barang bawaan telah berubah.
     if (photoMap.has(p.sku) && !SRB.photoRecord(p)) return SRB.photoFallback();
     return p.sku && p.nama ? SRB.photoPath(p) : SRB.photoFallback();
@@ -31,8 +53,11 @@
   // Menghindari gambar rusak bila berkas dipindah, dihapus, atau URL unggahan tidak tersedia.
   document.addEventListener('error', e => {
     const im = e.target;
-    if (im && im.matches && im.matches('img[data-product-photo]') && !String(im.getAttribute('src') || '').startsWith('data:')) {
-      im.src = SRB.photoFallback();
+    const src = String(im && im.getAttribute && im.getAttribute('src') || '');
+    if (im && im.matches && im.matches('img') && !src.startsWith('data:') && (im.matches('[data-product-photo]') || /foto-produk\//i.test(src))) {
+      // Alamat lama atau salah ketik: cari berkas dengan nama barang yang sama sebelum memakai gambar kosong.
+      const f = decodeURIComponent(src.split('?')[0].replace(/^.*\//, '')).toLowerCase(), r = im.srbCari ? null : photoRows.filter(x => f.endsWith('-' + slug(x.nama) + '.jpg') && x.file !== f).sort((a, b) => b.nama.length - a.nama.length)[0];
+      im.srbCari = true; im.src = r ? 'foto-produk/' + r.file : SRB.photoFallback();
     }
   }, true);
   /* Perkecil foto unggahan (maks 360 px) agar muat di penyimpanan browser. */

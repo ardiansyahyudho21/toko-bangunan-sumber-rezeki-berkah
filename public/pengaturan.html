@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#0b74e8">
 <link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Pengaturan · TB SRB</title>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/print.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/base.css?v=970c1068ff">
+<link rel="stylesheet" href="css/print.css?v=eb78ddb0b7">
+<link rel="stylesheet" href="css/layout.css?v=8dcb1028fa">
+<link rel="stylesheet" href="css/themes.css?v=4c2db2902a">
+<link rel="stylesheet" href="css/ui.css?v=a0ed71ef73">
 <link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/rapi.css">
-<script src="js/pendukung/theme.js"></script>
+<link rel="stylesheet" href="css/rapi.css?v=bd6f319329">
+<script src="js/pendukung/theme.js?v=df8fa14756"></script>
 </head>
 <body data-page="pengaturan" data-title="Pengaturan" data-roles="owner">
-<script src="js/pendukung/skeleton.js"></script>
+<script src="js/pendukung/skeleton.js?v=52366c1db3"></script>
 <main id="page-content">
 <div class="grid g2" style="align-items:start">
   <section class="card"><div class="card-h"><h2>Tema tampilan</h2></div><div class="card-b theme-options" role="group" aria-label="Pilih tema"><button type="button" class="btn" data-theme-choice="system" aria-pressed="false">Mengikuti sistem</button><button type="button" class="btn" data-theme-choice="blue" aria-pressed="false">Terang</button><button type="button" class="btn" data-theme-choice="black" aria-pressed="false">Gelap</button></div></section>
@@ -57,7 +57,7 @@
   <section class="card"><div class="card-h"><h2>Nota &amp; Pembayaran</h2></div>
     <form class="card-b form-grid" id="f-nota">
       <label class="f full"><span>Ukuran nota <span class="info" tabindex="0" data-tip="Thermal 80 mm = struk kasir standar · 58 mm = printer mini · A5 = kertas biasa. Di dialog cetak browser pilih Margin: None dan skala 100%."><span data-ic="info" data-s="14"></span></span></span>
-        <select name="ukuran"><option value="80">Thermal 80 mm (paling umum untuk kasir)</option><option value="58">Thermal 58 mm</option><option value="a5">Kertas A5 (148 × 210 mm)</option></select></label>
+        <select name="ukuran"><option value="80">Thermal 80 mm (paling umum)</option><option value="58">Thermal 58 mm</option><option value="a5">Kertas A5 (148 × 210 mm)</option></select></label>
       <label class="f full"><span>Teks bawah nota <span class="info" tabindex="0" data-tip="Tulisan penutup di bagian bawah nota, misalnya ucapan terima kasih atau syarat tukar barang."><span data-ic="info" data-s="14"></span></span></span><textarea name="footer"></textarea></label>
       <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="autoCetak"> Langsung buka dialog cetak setelah transaksi disimpan <span class="info" tabindex="0" data-tip="Dialog cetak terbuka otomatis setiap transaksi selesai. Matikan bila nota hanya dicetak saat diminta."><span data-ic="info" data-s="14"></span></span></label>
       <div class="full qris-box"><div class="qris-prev" id="qris-prev"></div><div style="min-width:0"><b>QRIS toko</b><div class="sm-t mut">Unggah gambar QRIS toko (PNG/JPG). Ditampilkan ke pelanggan di Kasir saat memilih QRIS.</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer"><input type="file" id="qris-file" accept="image/*" hidden> Unggah QRIS</label><button type="button" class="btn sm ghost hide" id="qris-del">Hapus</button></div></div></div>
@@ -124,22 +124,22 @@
   </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/inti/core.js"></script>
-<script src="js/pendukung/ui-base.js"></script>
-<script src="js/inti/seed.js"></script>
-<script src="js/inti/operations-core.js"></script>
-<script src="js/inti/server-bridge.js"></script>
-<script src="js/pendukung/img.js"></script>
-<script src="js/inti/boot.js"></script>
-<script src="js/inti/operations-ui.js"></script>
-<script src="js/pendukung/xlsx.js"></script>
-<script src="js/pendukung/export.js"></script>
-<script src="js/pendukung/nota.js"></script>
-<script src="js/halaman/pengaturan.js"></script>
-<script src="js/halaman/pengaturan-kartu.js"></script>
-<script src="js/pendukung/ui-layout.js"></script>
-<script src="js/pendukung/ringkas.js"></script>
-<script src="js/pendukung/foto-profil.js"></script>
-<script src="js/pendukung/notif.js"></script>
+<script src="js/inti/core.js?v=477fa338f2"></script>
+<script src="js/pendukung/ui-base.js?v=fe6eaf39d8"></script>
+<script src="js/inti/seed.js?v=3ee72cc878"></script>
+<script src="js/inti/operations-core.js?v=7b497f08d2"></script>
+<script src="js/inti/server-bridge.js?v=51eeab55ad"></script>
+<script src="js/pendukung/img.js?v=4523fd40c2"></script>
+<script src="js/inti/boot.js?v=20206ef597"></script>
+<script src="js/inti/operations-ui.js?v=e2e5f05698"></script>
+<script src="js/pendukung/xlsx.js?v=cf18cb62de"></script>
+<script src="js/pendukung/export.js?v=4679b75970"></script>
+<script src="js/pendukung/nota.js?v=2e3dcd1a1b"></script>
+<script src="js/halaman/pengaturan.js?v=19cef7b7fb"></script>
+<script src="js/halaman/pengaturan-kartu.js?v=42e731485b"></script>
+<script src="js/pendukung/ui-layout.js?v=4054486486"></script>
+<script src="js/pendukung/ringkas.js?v=9800453c2a"></script>
+<script src="js/pendukung/foto-profil.js?v=9b596e433e"></script>
+<script src="js/pendukung/notif.js?v=87c694fc7b"></script>
 </body>
 </html>

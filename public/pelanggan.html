@@ -1,31 +1,31 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon/favicon-bulat.png"><link rel="manifest" href="manifest.webmanifest"><title>Pelanggan · TB SRB</title><link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/print.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css">
+<html lang="id"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon/favicon-bulat.png"><link rel="manifest" href="manifest.webmanifest"><title>Pelanggan · TB SRB</title><link rel="stylesheet" href="css/base.css?v=970c1068ff">
+<link rel="stylesheet" href="css/print.css?v=eb78ddb0b7">
+<link rel="stylesheet" href="css/layout.css?v=8dcb1028fa">
+<link rel="stylesheet" href="css/themes.css?v=4c2db2902a">
+<link rel="stylesheet" href="css/ui.css?v=a0ed71ef73">
 <link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/rapi.css">
-<script src="js/pendukung/theme.js"></script>
+<link rel="stylesheet" href="css/rapi.css?v=bd6f319329">
+<script src="js/pendukung/theme.js?v=df8fa14756"></script>
 </head>
 <body data-page="pelanggan" data-title="Pelanggan" data-roles="kepala">
-<script src="js/pendukung/skeleton.js"></script><main id="page-content">
+<script src="js/pendukung/skeleton.js?v=52366c1db3"></script><main id="page-content">
 <details class="note bon-help" style="margin-bottom:12px"><summary>Kategori skor kredit BON</summary><p><b>A</b> 90–100 sangat baik · <b>B</b> 75–89 baik · <b>C</b> 55–74 waspada (sebaiknya ada uang muka) · <b>D</b> di bawah 55 <b>tidak layak BON</b>. Skor dimulai 100, dikurangi 10 untuk tiap pembayaran terlambat dan 20 untuk tiap cicilan yang lewat tempo dan belum dibayar. Pelanggan tanpa riwayat BON berstatus <b>Baru</b>. Kasir tidak bisa membuat BON untuk kategori D; owner masih bisa.</p></details>
-<div class="card"><div class="card-h"><div class="toolbar"><input type="search" id="pl-q" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan"><select id="pl-filter" aria-label="Kategori pelanggan"><option value="all">Semua pelanggan</option><option value="bon">Pelanggan BON</option><option value="A">BON · Kategori A</option><option value="B">BON · Kategori B</option><option value="C">BON · Kategori C</option><option value="D">BON · Kategori D (tidak layak)</option><option value="Baru">Belum pernah BON</option></select><button class="btn primary" id="pl-add">Tambah pelanggan</button></div></div><div class="card-b" id="pl-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="pl-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Pelanggan</th><th>HP</th><th>Alamat</th><th>Kategori BON</th><th>Sisa BON</th><th></th></tr></thead><tbody id="pl-rows"></tbody></table></div></div>
+<div class="card"><div class="card-h"><div class="toolbar"><input type="search" id="pl-q" placeholder="Cari pelanggan" aria-label="Cari pelanggan"><select id="pl-filter" aria-label="Kategori pelanggan"><option value="all">Semua pelanggan</option><option value="bon">Pelanggan BON</option><option value="A">BON · Kategori A</option><option value="B">BON · Kategori B</option><option value="C">BON · Kategori C</option><option value="D">BON · Kategori D (tidak layak)</option><option value="Baru">Belum pernah BON</option></select><button class="btn primary" id="pl-add">Tambah pelanggan</button></div></div><div class="card-b" id="pl-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="pl-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Pelanggan</th><th>HP</th><th>Alamat</th><th>Kategori BON</th><th>Sisa BON</th><th></th></tr></thead><tbody id="pl-rows"></tbody></table></div></div>
 </main><script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/inti/core.js"></script>
-<script src="js/pendukung/ui-base.js"></script>
-<script src="js/inti/seed.js"></script>
-<script src="js/inti/operations-core.js"></script>
-<script src="js/inti/server-bridge.js"></script>
-<script src="js/pendukung/img.js"></script>
-<script src="js/inti/boot.js"></script>
-<script src="js/inti/operations-ui.js"></script>
-<script src="js/pendukung/nota.js"></script>
-<script src="js/halaman/bon.js"></script>
-<script src="js/halaman/pelanggan.js"></script>
-<script src="js/pendukung/ui-layout.js"></script>
-<script src="js/pendukung/ringkas.js"></script>
-<script src="js/pendukung/foto-profil.js"></script>
-<script src="js/pendukung/notif.js"></script>
+<script src="js/inti/core.js?v=477fa338f2"></script>
+<script src="js/pendukung/ui-base.js?v=fe6eaf39d8"></script>
+<script src="js/inti/seed.js?v=3ee72cc878"></script>
+<script src="js/inti/operations-core.js?v=7b497f08d2"></script>
+<script src="js/inti/server-bridge.js?v=51eeab55ad"></script>
+<script src="js/pendukung/img.js?v=4523fd40c2"></script>
+<script src="js/inti/boot.js?v=20206ef597"></script>
+<script src="js/inti/operations-ui.js?v=e2e5f05698"></script>
+<script src="js/pendukung/nota.js?v=2e3dcd1a1b"></script>
+<script src="js/halaman/bon.js?v=446e5489b4"></script>
+<script src="js/halaman/pelanggan.js?v=fc58986fe8"></script>
+<script src="js/pendukung/ui-layout.js?v=4054486486"></script>
+<script src="js/pendukung/ringkas.js?v=9800453c2a"></script>
+<script src="js/pendukung/foto-profil.js?v=9b596e433e"></script>
+<script src="js/pendukung/notif.js?v=87c694fc7b"></script>
 </body></html>

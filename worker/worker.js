@@ -591,7 +591,7 @@ function createEngine(initial, actor) {
         if (x.sales !== void 0 && (typeof x.sales !== "string" || x.sales.length > 40) || x.po !== void 0 && (typeof x.po !== "string" || x.po.length > 40) || x.faktur !== void 0 && x.faktur !== "pajak") return "data sales, faktur, atau nomor PO nota tidak valid";
         if (x.batal !== void 0 && (!cancellation(x.batal) || x.batal.t < x.t)) return "data pembatalan nota tidak valid";
         if (x.lunasInfo !== void 0 && (!actor2(x.lunasInfo) || x.lunasInfo.t < x.t)) return "data penerimaan pembayaran tidak valid";
-        if (x.metode === "T" && (x.bayar < x.total || x.lunas === false)) return "pembayaran tunai tidak sesuai total";
+        if (x.metode === "T" && (x.lunas === false ? x.bayar !== 0 : x.bayar < x.total)) return "pembayaran tunai tidak sesuai total";
         if (["B", "Q"].includes(x.metode) && (x.lunas === false ? x.bayar !== 0 : x.bayar !== x.total || !text(x.ref) || x.ref.trim().length < 4)) return "saldo / referensi pembayaran non-tunai tidak valid";
       }
       for (const [key, delta] of [["masuk", false], ["koreksi", true]]) {
@@ -1149,7 +1149,8 @@ function createEngine(initial, actor) {
       }
       const total = sub - diskon + ongkir;
       if (![sub, diskon, ongkir, total].every(Number.isSafeInteger) || total <= 0) throw new Error("Total transaksi harus berupa rupiah bulat dan lebih dari 0");
-      if (o.metode === "T" && (!Number.isSafeInteger(o.bayar) || !(o.bayar >= total))) throw new Error("Uang diterima harus rupiah bulat dan tidak kurang dari total");
+      const nanti = o.metode === "T" && o.nanti === true;
+      if (o.metode === "T" && !nanti && (!Number.isSafeInteger(o.bayar) || !(o.bayar >= total))) throw new Error("Uang diterima harus rupiah bulat dan tidak kurang dari total");
       if (!["T", "B", "Q", "BON"].includes(o.metode)) throw new Error("Metode pembayaran tidak valid");
       const isBon = o.metode === "BON";
       if (isBon && !SRB.session()) throw new Error("Login dahulu untuk membuat BON");
@@ -1178,13 +1179,13 @@ function createEngine(initial, actor) {
           else throw new Error("Pelanggan ini kategori " + kr.k + " (skor " + kr.score + '), tidak layak BON. Minta izin Kepala Toko dahulu (tombol "Minta izin BON" di kasir).');
         }
       }
-      const nonTunai = o.metode === "B" || o.metode === "Q", lunas = !isBon && (!nonTunai || !!o.konfirmasi);
+      const nonTunai = o.metode === "B" || o.metode === "Q", lunas = !isBon && (nonTunai ? !!o.konfirmasi : !nanti);
       if (nonTunai && lunas && String(o.ref || "").trim().length < 4) throw new Error("Referensi pembayaran wajib diisi (min. 4 karakter) bila dana sudah masuk");
       const sales = String(o.sales || "").trim(), po = String(o.po || "").trim();
       if (sales.length > 40 || po.length > 40) throw new Error("Nama sales dan nomor PO / SO maksimal 40 karakter");
       if (o.faktur !== void 0 && !["non", "pajak"].includes(o.faktur)) throw new Error("Jenis faktur tidak valid");
       const s = SRB.session() || {}, t = Date2.now();
-      const tx = { no: SRB.nextNota(t), t, kasir: s.username || "kasir", pelanggan: (o.pelanggan || "").trim() || "Umum", metode: o.metode, bayar: o.metode === "T" ? o.bayar : lunas ? total : 0, lunas, ref: (o.ref || "").trim(), diskon, ongkir, alamat: ongkir > 0 ? o.alamat || "" : "", total, items: lines };
+      const tx = { no: SRB.nextNota(t), t, kasir: s.username || "kasir", pelanggan: (o.pelanggan || "").trim() || "Umum", metode: o.metode, bayar: o.metode === "T" ? nanti ? 0 : o.bayar : lunas ? total : 0, lunas, ref: (o.ref || "").trim(), diskon, ongkir, alamat: ongkir > 0 ? o.alamat || "" : "", total, items: lines };
       if (sales) tx.sales = sales;
       if (po) tx.po = po;
       if (o.faktur === "pajak") tx.faktur = "pajak";
@@ -1244,21 +1245,24 @@ function createEngine(initial, actor) {
       return tx;
     };
     SRB.counted = (x) => !x.batal && (x.metode === "BON" || x.lunas !== false);
-    SRB.confirmPayment = (no, ref, bukti) => {
+    SRB.confirmPayment = (no, ref, bukti, uang) => {
       if (bukti != null && bukti !== "" && (typeof bukti !== "string" || bukti.length > 22e4 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bukti))) throw new Error("Foto bukti terlalu besar atau bukan gambar");
       const tx = SRB.db.get().tx.find((x) => x.no === no);
       if (!tx) throw new Error("Nota tidak ditemukan");
       if (tx.batal) throw new Error("Nota sudah dibatalkan");
       if (tx.metode === "BON") throw new Error("Gunakan menu BON untuk mencatat cicilan");
       if (tx.lunas !== false) throw new Error("Nota ini sudah lunas");
-      if (String(ref || "").trim().length < 4) throw new Error("Referensi pembayaran wajib diisi (min. 4 karakter)");
+      const tunai = tx.metode === "T", active = SRB.db.get().openShifts.find((a) => !a.closedAt);
+      if (tunai) {
+        if (!Number.isSafeInteger(uang) || uang < tx.total) throw new Error("Uang diterima harus rupiah bulat dan tidak kurang dari total");
+        if (!active) throw new Error("Buka kasir dahulu, uang tunai masuk ke laci kasir");
+      } else if (String(ref || "").trim().length < 4) throw new Error("Referensi pembayaran wajib diisi (min. 4 karakter)");
       const s = SRB.session() || {};
       tx.lunas = true;
-      tx.bayar = tx.total;
-      tx.ref = String(ref).trim();
+      tx.bayar = tunai ? uang : tx.total;
+      if (!tunai) tx.ref = String(ref).trim();
       tx.lunasInfo = { t: Date2.now(), by: s.username || "" };
       if (bukti) tx.bukti = bukti;
-      const active = SRB.db.get().openShifts.find((a) => !a.closedAt);
       if (active) tx.lunasInfo.shiftId = active.id;
       SRB.db.save();
       return tx;
@@ -1364,7 +1368,7 @@ function createEngine(initial, actor) {
     };
     SRB.paymentReceipts = (from, to) => SRB.db.get().tx.filter((x) => x.metode !== "BON" && !x.batal && x.lunas !== false).map((x) => {
       const info = x.lunasInfo || {};
-      return { id: x.no + "-PAY", no: x.no, t: info.t === void 0 ? x.t : info.t, by: info.by || x.kasir, shiftId: info.shiftId || (x.metode === "T" ? x.shiftId : void 0), amount: x.total, metode: x.metode, ref: x.ref || "" };
+      return { id: x.no + "-PAY", no: x.no, t: info.t === void 0 ? x.t : info.t, by: info.by || x.kasir, shiftId: info.shiftId || (x.metode === "T" && info.t === void 0 ? x.shiftId : void 0), amount: x.total, metode: x.metode, ref: x.ref || "" };
     }).filter((p) => (from === void 0 || p.t >= from) && (to === void 0 || p.t < to));
     SRB.shiftState = (kasir) => {
       const db = SRB.db.get(), range = SRB.shiftWindow(kasir), r = { from: range.from, tunai: 0, transfer: 0, qris: 0, pending: 0, n: 0 };
@@ -1707,7 +1711,7 @@ function createEngine(initial, actor) {
       });
       return [...st.values()].filter((s) => s.p.aktif !== false || s.nota > 0).sort((a, b) => b.nota - a.nota || b.omzet - a.omzet);
     };
-    SRB.pendingPayments = () => SRB.db.get().tx.filter((x) => !x.batal && ["B", "Q"].includes(x.metode) && x.lunas === false);
+    SRB.pendingPayments = () => SRB.db.get().tx.filter((x) => !x.batal && x.metode !== "BON" && x.lunas === false);
     SRB.lowStock = () => SRB.db.get().products.filter((p) => p.aktif !== false && p.stok <= p.min).sort((a, b) => a.stok / (a.min || 1) - b.stok / (b.min || 1));
     SRB.csv = (rows2, name) => {
       const body = rows2.map((r) => r.map((v) => '"' + (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" : "") + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
@@ -3009,7 +3013,7 @@ function createEngine(initial, actor) {
       });
     }
     S2.metodeLabel = (m) => ({ T: "Tunai", B: "Transfer", Q: "QRIS", BON: "BON Pelanggan" })[m] || m;
-    S2.paymentDescription = (tx) => tx.batal ? "NOTA BATAL" : tx.metode === "BON" ? "BON \xB7 " + S2.bonStatus(tx) : !tx.lunas ? "BELUM LUNAS \xB7 Dana belum dikonfirmasi" : tx.metode === "T" ? "LUNAS \xB7 Pembayaran tunai" : "LUNAS \xB7 Dikonfirmasi kasir " + ((tx.lunasInfo || {}).by || tx.kasir) + " pada " + S2.fmtDT((tx.lunasInfo || {}).t || tx.t) + ". Bukan verifikasi bank otomatis.";
+    S2.paymentDescription = (tx) => tx.batal ? "NOTA BATAL" : tx.metode === "BON" ? "BON \xB7 " + S2.bonStatus(tx) : !tx.lunas ? tx.metode === "T" ? "BELUM LUNAS \xB7 Dibayar tunai nanti" : "BELUM LUNAS \xB7 Dana belum dikonfirmasi" : tx.metode === "T" ? "LUNAS \xB7 Pembayaran tunai" : "LUNAS \xB7 Dikonfirmasi kasir " + ((tx.lunasInfo || {}).by || tx.kasir) + " pada " + S2.fmtDT((tx.lunasInfo || {}).t || tx.t) + ". Bukan verifikasi bank otomatis.";
     S2.matchesStatus = (x, status) => !status || { paid: !x.batal && x.lunas, pending: !x.batal && x.metode !== "BON" && !x.lunas, bon: !x.batal && x.metode === "BON", void: !!x.batal, return: S2.db.get().returns.some((r) => r.no === x.no) }[status];
     S2.recordChanges = (old, next) => {
       if (!old) return;
@@ -4257,6 +4261,18 @@ function prepareRestore(S, txt, controlled) {
   return data;
 }
 __name(prepareRestore, "prepareRestore");
+var TABEL_BUKTI = "CREATE TABLE IF NOT EXISTS payment_proofs (no TEXT PRIMARY KEY, image TEXT NOT NULL, uploaded_by TEXT NOT NULL, uploaded_at INTEGER NOT NULL)";
+async function fotoBukti(db, no) {
+  let foto;
+  try {
+    foto = (await db.batch([db.prepare("SELECT image FROM payment_proofs WHERE no=?").bind(no)]))[0].results[0]?.image;
+  } catch {
+  }
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(foto || "");
+  if (!m) fail3(404, "Foto bukti tidak ditemukan.");
+  return new Response(Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)), { headers: { "Content-Type": m[1], "Content-Disposition": "inline" } });
+}
+__name(fotoBukti, "fotoBukti");
 async function handleApi(request, env, trustedIdentity) {
   try {
     if (!trustedIdentity) fail3(401, "Masuk dengan akun TB SRB untuk mengakses toko.");
@@ -4269,6 +4285,10 @@ async function handleApi(request, env, trustedIdentity) {
     if (request.method !== "GET") {
       if (request.headers.get("Origin") !== url.origin || request.headers.get("X-SRB-Request") !== "app" || !request.headers.get("Content-Type")?.startsWith("application/json")) fail3(403, "Permintaan harus berasal dari aplikasi toko ini.");
       if (Number(request.headers.get("Content-Length") || 0) > 8e6) fail3(413, "Berkas terlalu besar (maksimal 8 MB).");
+    }
+    if (request.method === "GET" && url.pathname.startsWith("/api/bukti/")) {
+      if (!await readAccess(db, id.subject)) fail3(403, "Akun tidak aktif atau belum diberi akses.");
+      return await fotoBukti(db, decodeURIComponent(url.pathname.slice(11)));
     }
     let row = await readStore(db);
     if (!row) {
@@ -4416,6 +4436,19 @@ async function handleApi(request, env, trustedIdentity) {
         S.db.reset(args[0] ?? void 0);
       }
       S.db.get().serverSnapshot = { t: Date.now(), text: JSON.stringify(old) };
+    } else if (operation === "checkout" || operation === "confirmPayment") {
+      const jual = operation === "checkout", { bukti: lampiran, ...isi } = jual ? args[0] || {} : {}, bukti = jual ? lampiran : args[2];
+      if (bukti && (typeof bukti !== "string" || bukti.length > 22e4 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bukti))) fail3(422, "Foto bukti terlalu besar atau bukan gambar.");
+      if (bukti && !["B", "Q"].includes(jual ? isi.metode : S.db.get().tx.find((x) => x.no === args[0])?.metode)) fail3(422, "Foto bukti hanya untuk transfer atau QRIS.");
+      result = jual ? S.checkout(isi) : S.confirmPayment(args[0], args[1], void 0, args[3]);
+      if (bukti) {
+        const no = jual ? result.no : args[0], alamat = "/api/bukti/" + encodeURIComponent(no);
+        S.db.get().tx.find((x) => x.no === no).bukti = alamat;
+        if (result && typeof result === "object") result.bukti = alamat;
+        S.db.save();
+        await db.batch([db.prepare(TABEL_BUKTI)]);
+        authWrites.push((guard, nonce) => db.prepare(`INSERT OR REPLACE INTO payment_proofs(no,image,uploaded_by,uploaded_at) SELECT ?,?,?,? WHERE ${guard}`).bind(no, bukti, actor.username, Date.now(), nonce));
+      }
     } else result = S[operation](...args);
     const data = S.db.get();
     data.members = next.members;
@@ -4480,7 +4513,12 @@ var worker_default = { async fetch(request, bindings) {
     headers.set("X-Frame-Options", "DENY");
     headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     if (url.protocol === "https:") headers.set("Strict-Transport-Security", "max-age=31536000");
-    if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".html") || url.pathname === "/") headers.set("Cache-Control", "no-store");
+    const halaman = url.pathname.endsWith(".html") || url.pathname === "/", utuh = result.status === 200 || result.status === 304;
+    if (url.pathname.startsWith("/api/") || (halaman && !utuh)) headers.set("Cache-Control", "no-store");
+    else if (halaman) headers.set("Cache-Control", "private, no-cache");
+    else if (utuh && url.searchParams.has("v")) headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    else if (utuh && url.pathname.startsWith("/assets/")) headers.set("Cache-Control", "public, max-age=604800");
+    else if (utuh && url.pathname.startsWith("/foto-produk/")) headers.set("Cache-Control", "public, max-age=86400");
     return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
   } catch {
     return authJson({ error: "Server belum dapat memproses permintaan." }, 500);

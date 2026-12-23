@@ -224,7 +224,7 @@
   }
   S.motionStage = (from, to) => {
     if (from === to || !w.matchMedia('(max-width:1100px)').matches) return;
-    const steps = ['barang', 'keranjang', 'bayar'];
+    const steps = ['barang', 'keranjang', 'metode', 'bayar', 'bukti'];
     if (!steps.includes(from) || !steps.includes(to)) return;
     const forward = steps.indexOf(to) > steps.indexOf(from), x = forward ? 22 : -18;
     const panel = to === 'barang' ? d.getElementById('catalog-panel') : d.querySelector('.cart');

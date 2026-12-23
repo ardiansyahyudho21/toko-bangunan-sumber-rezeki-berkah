@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (m === 'out' && j && j.dataset.j === 'koreksi') return ['koreksi', 'Koreksi Stok'];
       return [m, STOK[m]];
     }
-    if (page === 'kasir') return ['', { keranjang: 'Keranjang', bayar: 'Pembayaran' }[body.dataset.checkoutStep]];
+    if (page === 'kasir') return ['', { keranjang: 'Keranjang', bayar: { metode: 'Metode Bayar', bayar: 'Bayar', bukti: 'Bukti Bayar' }[body.dataset.tahap] }[body.dataset.checkoutStep]];
     if (page === 'operasional') return ['', OPS[location.hash.slice(1)]];
     if (page === 'pengaturan' && $('.set-tiles[hidden]')) return ['', ($('#set-title') || {}).textContent];
     return [];
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (label.textContent !== t) label.textContent = t;
   };
   ['click', 'hashchange', 'popstate'].forEach(n => addEventListener(n, () => setTimeout(judulkan, 40)));
-  new MutationObserver(judulkan).observe(body, { attributes: true, attributeFilter: ['data-checkout-step'] });
+  new MutationObserver(judulkan).observe(body, { attributes: true, attributeFilter: ['data-checkout-step', 'data-tahap'] });
   const buka = (judul, dariKetuk) => {
     const daftar = [...document.querySelectorAll('.rk-menu')], t = daftar.find(e => e.dataset.judul === judul);
     daftar.forEach(e => e.classList.toggle('buka', e === t)); aktif = t ? judul : '';
@@ -172,6 +172,11 @@ document.addEventListener('DOMContentLoaded', () => {
   /* Permintaan persetujuan harga ikut dalam susunan halaman, tidak menutupi isi saat layar digeser. */
   const taruhIzin = () => { const z = $('body > .izin-panel'), u = $('.rk-utama'), pc = document.getElementById('page-content'); if (z && mq.matches) { if (u) u.after(z); else if (pc) pc.before(z); } };
   new MutationObserver(taruhIzin).observe(body, { childList: true });
+  /* Kasir di HP: status buka/tutup ditulis kecil di bawah judul halaman, "Pilih barang" berdiri sendiri. */
+  if (page === 'kasir') {
+    const st = $('.shift-state'), judul = $('.mobile-brand > div'), asal = document.createComment('status kasir');
+    if (st && judul) { st.before(asal); const taruh = () => { if (mq.matches) judul.append(st); else asal.after(st); }; mq.addEventListener('change', taruh); taruh(); }
+  }
   /* Bagian atas: tombol kembali dan profil, pengganti bar menu bawah. */
   const kepala = () => {
     const brand = $('.mobile-brand'), bell = $('.topbar .bell-wrap'), more = $('#mobile-more');
@@ -203,3 +208,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
   setTimeout(() => { kepala(); atur(); judulkan(); mq.addEventListener('change', atur); setTimeout(judulkan, 60); }, 0);
 });
+
+/* Ikon di dalam kotak dibuat sama besar: tiap gambar punya ruang kosong berbeda, jadi bidang pandangnya
+   disesuaikan supaya sisi terpanjang semua ikon sama dan letaknya tepat di tengah. */
+(() => {
+  const Q = ':is(.ic, .rk-ic, .set-ic, .cat-ic, .rw-ic) > svg:not([data-rata])', ukuran = new Map(); let antre = 0;
+  const rata = () => {
+    antre = 0;
+    document.querySelectorAll(Q).forEach(s => {
+      const k = s.innerHTML; let b = ukuran.get(k);
+      if (b === undefined) {
+        const t = s.cloneNode(true); t.removeAttribute('class'); t.setAttribute('style', 'position:fixed;left:0;top:0;width:24px;height:24px;visibility:hidden;display:block'); document.body.append(t);
+        try { const r = t.getBBox(); b = r.width && r.height ? [r.x + r.width / 2, r.y + r.height / 2, Math.max(r.width, r.height) * 1.26] : null; } catch (e) { b = null; }
+        t.remove(); ukuran.set(k, b);
+      }
+      s.dataset.rata = '1'; if (b) s.setAttribute('viewBox', [b[0] - b[2] / 2, b[1] - b[2] / 2, b[2], b[2]].map(v => Math.round(v * 100) / 100).join(' '));
+    });
+  };
+  const minta = () => { if (!antre) antre = requestAnimationFrame(rata); };
+  document.addEventListener('DOMContentLoaded', () => { minta(); new MutationObserver(minta).observe(document.body, { childList: true, subtree: true }); });
+})();

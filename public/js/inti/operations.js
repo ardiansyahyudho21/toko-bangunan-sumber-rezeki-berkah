@@ -162,7 +162,7 @@
   if (owner && find) {
     const box = el('section', 'easy-return easy-panel');
     box.innerHTML = '<div class="choice-step">Pilih nota yang barangnya dikembalikan</div>' +
-      '<input type="search" id="return-pick-q" placeholder="Cari nama pelanggan atau nomor nota" aria-label="Cari nota">' +
+      '<input type="search" id="return-pick-q" placeholder="Cari nota" aria-label="Cari nota">' +
       '<div class="return-pick" id="return-pick" role="list"></div>' ;
     find.before(box); box.append(find);
     const RCPT = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';

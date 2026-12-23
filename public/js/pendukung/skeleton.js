@@ -14,6 +14,7 @@
   if (window.matchMedia && matchMedia('(max-width:860px)').matches) {
     var gaya = document.createElement('style');
     gaya.textContent = '#srb-muat{position:fixed;inset:0;z-index:9990;visibility:visible;display:grid;place-content:center;justify-items:center;gap:14px;background:#f0f8ff;color:#0b4a94;font:600 15px/1.4 Poppins,sans-serif;transition:opacity .18s ease}' +
+      '#srb-muat:not(.tipis)::before{content:"";position:absolute;inset:0 0 auto;height:calc(68px + env(safe-area-inset-top,0px));border-radius:0 0 24px 24px;background:linear-gradient(180deg,#0b74e8,#0053b0)}html[data-theme="black"] #srb-muat:not(.tipis)::before{background:linear-gradient(180deg,#9dcaff,#bcdaff)}' +
       '#srb-muat.tipis{background:rgba(240,248,255,.86)}#srb-muat.out{opacity:0;pointer-events:none}' +
       '#srb-muat i{width:46px;height:46px;box-sizing:border-box;border-radius:50%;border:4px solid #cfe3fb;border-top-color:#007FFF;animation:srb-putar .8s linear infinite}@keyframes srb-putar{to{transform:rotate(360deg)}}@media print{#srb-muat{display:none}}';
     document.head.appendChild(gaya);
@@ -111,8 +112,8 @@
   window.SRB_SKEL_BUILD = build;
   var el = build(page);
   b.insertBefore(el, b.firstChild);
-  /* Habis login: skeleton ditahan minimal 1,5 detik sejak halaman mulai dibuka. */
-  var hold = 0; try { if (sessionStorage.getItem('srbSkel')) { sessionStorage.removeItem('srbSkel'); hold = 1500; } } catch (e) {}
+  /* Habis login: skeleton hilang begitu halaman siap, tanpa ditahan. */
+  var hold = 0; try { if (sessionStorage.getItem('srbSkel')) { sessionStorage.removeItem('srbSkel'); hold = 0; } } catch (e) {}
   var cover = null;
   var gone = false, finish = function () { if (gone) return; gone = true; if (cover) { var c = cover; setTimeout(function () { c.style.opacity = '0'; setTimeout(function () { c.remove(); }, 450); }, 0); } el.classList.add('out'); setTimeout(function () { el.remove(); }, 220); };
   var done = function () { var wait = hold ? Math.max(0, hold - performance.now()) : 0; if (wait) setTimeout(finish, wait); else finish(); };

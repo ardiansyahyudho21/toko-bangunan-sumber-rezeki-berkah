@@ -82,3 +82,26 @@ test('display-name edits persist for the current account without changing identi
   assert.equal((await t.bootstrap(cashier)).session.role,'kasir');
   assert.equal((await t.operation('profile',[{nama:' '.repeat(5)}])).status,422);t.DB.close();
 });
+test('payment proof is stored outside shop data, readable by members only, and rejected for cash or non-images',async()=>{
+  const t=suite(),pid=await t.inventory();await t.invite();const gambar='data:image/jpeg;base64,/9j/4AAQSkZJRg==',jual={items:[{pid,qty:1}],metode:'Q',konfirmasi:true,ref:'8812'};
+  assert.equal((await t.operation('checkout',[{...jual,bukti:'data:text/html;base64,PGI+'}],cashier)).status,422);
+  assert.equal((await t.operation('checkout',[{...jual,metode:'T',bayar:2000,bukti:gambar}],cashier)).status,422);
+  const r=await t.ok('checkout',[{...jual,bukti:gambar}],cashier),no=r.result.no;assert.equal(r.result.bukti,'/api/bukti/'+no);
+  const b=await t.bootstrap();assert.equal(b.data.tx.length,1);assert.equal(b.data.tx[0].bukti,'/api/bukti/'+no);assert.ok(!JSON.stringify(b).includes('base64'));
+  const lihat=async(who,path='/api/bukti/'+no)=>handleApi(new Request(origin+path),{DB:t.DB},who?{subject:who.id,email:who.email}:null);
+  const foto=await lihat(cashier);assert.equal(foto.status,200);assert.equal(foto.headers.get('Content-Type'),'image/jpeg');assert.deepEqual([...new Uint8Array(await foto.arrayBuffer())].slice(0,3),[255,216,255]);
+  assert.equal((await lihat(null)).status,401);assert.equal((await lihat({id:'local:asing',email:'asing@example.test'})).status,403);assert.equal((await lihat(owner,'/api/bukti/TIDAK-ADA')).status,404);
+  const tunda=await t.ok('checkout',[{...jual,konfirmasi:false,ref:''}],cashier);await t.ok('confirmPayment',[tunda.result.no,'8813',gambar],cashier);assert.equal((await lihat(owner,'/api/bukti/'+tunda.result.no)).status,200);t.DB.close();
+});
+test('cash note paid later stays out of the drawer until received, then enters the open shift',async()=>{
+  const t=suite(),pid=await t.inventory();await t.invite();await t.ok('openShift',[100000],cashier);
+  const r=await t.ok('checkout',[{items:[{pid,qty:1}],metode:'T',nanti:true,bayar:0}],cashier),no=r.result.no;assert.equal(r.result.lunas,false);assert.equal(r.result.bayar,0);assert.equal(r.data.products[0].stok,9);
+  assert.equal((await t.operation('checkout',[{items:[{pid,qty:1}],metode:'T',bayar:0}],cashier)).status,422);
+  let close=await t.ok('closeShift',[{hitung:100000,catatan:''}],cashier);assert.equal(close.result.selisih,0);assert.equal(close.result.pending,1);
+  assert.equal((await t.operation('confirmPayment',[no,'',null,5000],cashier)).status,422);
+  await t.ok('openShift',[50000],cashier);
+  assert.equal((await t.operation('confirmPayment',[no,'',null,1999],cashier)).status,422);assert.equal((await t.operation('confirmPayment',[no,'1234'],cashier)).status,422);
+  const lunas=await t.ok('confirmPayment',[no,'',null,5000],cashier);assert.equal(lunas.result.lunas,true);assert.equal(lunas.result.bayar,5000);
+  assert.equal((await t.operation('confirmPayment',[no,'',null,5000],cashier)).status,422);
+  close=await t.ok('closeShift',[{hitung:52000,catatan:''}],cashier);assert.equal(close.result.tunai,2000);assert.equal(close.result.selisih,0);t.DB.close();
+});

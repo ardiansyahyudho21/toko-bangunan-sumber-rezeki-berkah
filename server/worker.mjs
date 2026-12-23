@@ -20,7 +20,12 @@ export default {async fetch(request,bindings){
     headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','same-origin');headers.set('X-Frame-Options','DENY');
     headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     if(url.protocol==='https:')headers.set('Strict-Transport-Security','max-age=31536000');
-    if(url.pathname.startsWith('/api/')||url.pathname.endsWith('.html')||url.pathname==='/')headers.set('Cache-Control','no-store');
+    const halaman=url.pathname.endsWith('.html')||url.pathname==='/',utuh=result.status===200||result.status===304;
+    if(url.pathname.startsWith('/api/')||(halaman&&!utuh))headers.set('Cache-Control','no-store');
+    else if(halaman)headers.set('Cache-Control','private, no-cache');
+    else if(utuh&&url.searchParams.has('v'))headers.set('Cache-Control','public, max-age=31536000, immutable');
+    else if(utuh&&url.pathname.startsWith('/assets/'))headers.set('Cache-Control','public, max-age=604800');
+    else if(utuh&&url.pathname.startsWith('/foto-produk/'))headers.set('Cache-Control','public, max-age=86400');
     return new Response(result.body,{status:result.status,statusText:result.statusText,headers});
   }catch{return authJson({error:'Server belum dapat memproses permintaan.'},500);}
 }};

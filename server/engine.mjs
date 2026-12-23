@@ -297,7 +297,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
       if (!money(subtotal) || !money(diskon) || diskon > subtotal || !money(ongkir) || x.total !== subtotal - diskon + ongkir) return 'total nota tidak sesuai rincian, diskon, dan ongkir';
       if (x.batal !== undefined && (!cancellation(x.batal) || x.batal.t < x.t)) return 'data pembatalan nota tidak valid';
       if (x.lunasInfo !== undefined && (!actor(x.lunasInfo) || x.lunasInfo.t < x.t)) return 'data penerimaan pembayaran tidak valid';
-      if (x.metode === 'T' && (x.bayar < x.total || x.lunas === false)) return 'pembayaran tunai tidak sesuai total';
+      if (x.metode === 'T' && (x.lunas === false ? x.bayar !== 0 : x.bayar < x.total)) return 'pembayaran tunai tidak sesuai total';
       if (['B','Q'].includes(x.metode) && (x.lunas === false ? x.bayar !== 0 : x.bayar !== x.total || !text(x.ref) || x.ref.trim().length < 4)) return 'saldo / referensi pembayaran non-tunai tidak valid';
     }
     for (const [key, delta] of [['masuk', false], ['koreksi', true]]) {
@@ -434,16 +434,17 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     const diskon = Math.max(0, Math.min(o.diskon || 0, SRB.maxDiskon(sub))), ongkir = Math.max(0, o.ongkir || 0);
     const total = sub - diskon + ongkir;
     if (![sub,diskon,ongkir,total].every(Number.isSafeInteger) || total <= 0) throw new Error('Total transaksi harus berupa rupiah bulat dan lebih dari 0');
-    if (o.metode === 'T' && (!Number.isSafeInteger(o.bayar) || !(o.bayar >= total))) throw new Error('Uang diterima harus rupiah bulat dan tidak kurang dari total');
+    const nanti = o.metode === 'T' && o.nanti === true;   // tunai dibayar nanti: nota menunggu, belum ada uang masuk laci
+    if (o.metode === 'T' && !nanti && (!Number.isSafeInteger(o.bayar) || !(o.bayar >= total))) throw new Error('Uang diterima harus rupiah bulat dan tidak kurang dari total');
     if (!['T','B','Q','BON'].includes(o.metode)) throw new Error('Metode pembayaran tidak valid');
     const isBon = o.metode === 'BON';
     if (isBon && !SRB.session()) throw new Error('Login dahulu untuk membuat BON');
     if (isBon && (!String(o.pelanggan || '').trim() || String(o.pelanggan).trim().toLowerCase() === 'umum')) throw new Error('Nama pelanggan BON wajib diisi');
     if (isBon) { const phone = SRB.phoneCheck(o.telepon, { required: true, mobileOnly: true }); if (!phone.valid) throw new Error(phone.error); }
-    const nonTunai = o.metode === 'B' || o.metode === 'Q', lunas = !isBon && (!nonTunai || !!o.konfirmasi);
+    const nonTunai = o.metode === 'B' || o.metode === 'Q', lunas = !isBon && (nonTunai ? !!o.konfirmasi : !nanti);
     if (nonTunai && lunas && String(o.ref || '').trim().length < 4) throw new Error('Referensi pembayaran wajib diisi (min. 4 karakter) bila dana sudah masuk');
     const s = SRB.session() || {}, t = Date.now();
-    const tx = { no: SRB.nextNota(t), t, kasir: s.username || 'kasir', pelanggan: (o.pelanggan || '').trim() || 'Umum', metode: o.metode, bayar: o.metode === 'T' ? o.bayar : (lunas ? total : 0), lunas, ref: (o.ref || '').trim(), diskon, ongkir, alamat: ongkir > 0 ? (o.alamat || '') : '', total, items: lines };
+    const tx = { no: SRB.nextNota(t), t, kasir: s.username || 'kasir', pelanggan: (o.pelanggan || '').trim() || 'Umum', metode: o.metode, bayar: o.metode === 'T' ? (nanti ? 0 : o.bayar) : (lunas ? total : 0), lunas, ref: (o.ref || '').trim(), diskon, ongkir, alamat: ongkir > 0 ? (o.alamat || '') : '', total, items: lines };
     const active = db.openShifts.find(a => a.username === s.username && !a.closedAt);
     if (active) tx.shiftId = active.id;
     if (isBon) {
@@ -467,17 +468,19 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
 
   /* Nota Transfer/QRIS yang belum dikonfirmasi berstatus lunas=false: stok sudah berkurang, tetapi belum dihitung di omzet/laporan. */
   SRB.counted = x => !x.batal && (x.metode === 'BON' || x.lunas !== false);
-  SRB.confirmPayment = (no, ref, bukti) => {
+  SRB.confirmPayment = (no, ref, bukti, uang) => {
     if (bukti != null && bukti !== '' && (typeof bukti !== 'string' || bukti.length > 220000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bukti))) throw new Error('Foto bukti terlalu besar atau bukan gambar');
     const tx = SRB.db.get().tx.find(x => x.no === no);
     if (!tx) throw new Error('Nota tidak ditemukan');
     if (tx.batal) throw new Error('Nota sudah dibatalkan');
     if (tx.metode === 'BON') throw new Error('Gunakan menu BON untuk mencatat cicilan');
     if (tx.lunas !== false) throw new Error('Nota ini sudah lunas');
-    if (String(ref || '').trim().length < 4) throw new Error('Referensi pembayaran wajib diisi (min. 4 karakter)');
-    const s = SRB.session() || {};
-    tx.lunas = true; tx.bayar = tx.total; tx.ref = String(ref).trim(); tx.lunasInfo = { t: Date.now(), by: s.username || '' }; if (bukti) tx.bukti = bukti;
-    const active = SRB.db.get().openShifts.find(a => a.username === s.username && !a.closedAt);
+    const s = SRB.session() || {}, tunai = tx.metode === 'T', active = SRB.db.get().openShifts.find(a => a.username === s.username && !a.closedAt);
+    if (tunai) {   // tunai yang dibayar nanti masuk ke laci kasir yang sedang buka
+      if (!Number.isSafeInteger(uang) || uang < tx.total) throw new Error('Uang diterima harus rupiah bulat dan tidak kurang dari total');
+      if (!active) throw new Error('Buka kasir dahulu, uang tunai masuk ke laci kasir');
+    } else if (String(ref || '').trim().length < 4) throw new Error('Referensi pembayaran wajib diisi (min. 4 karakter)');
+    tx.lunas = true; tx.bayar = tunai ? uang : tx.total; if (!tunai) tx.ref = String(ref).trim(); tx.lunasInfo = { t: Date.now(), by: s.username || '' }; if (bukti) tx.bukti = bukti;
     if (active) tx.lunasInfo.shiftId = active.id;
     SRB.db.save(); return tx;
   };
@@ -535,7 +538,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
   // Payment events are derived from immutable receipt information, not from the invoice creation date.
   SRB.paymentReceipts = (from, to) => SRB.db.get().tx.filter(x => x.metode !== 'BON' && !x.batal && x.lunas !== false).map(x => {
     const info = x.lunasInfo || {};
-    return { id: x.no + '-PAY', no: x.no, t: info.t === undefined ? x.t : info.t, by: info.by || x.kasir, shiftId: info.shiftId || (x.metode === 'T' ? x.shiftId : undefined), amount: x.total, metode: x.metode, ref: x.ref || '' };
+    return { id: x.no + '-PAY', no: x.no, t: info.t === undefined ? x.t : info.t, by: info.by || x.kasir, shiftId: info.shiftId || (x.metode === 'T' && info.t === undefined ? x.shiftId : undefined), amount: x.total, metode: x.metode, ref: x.ref || '' };
   }).filter(p => (from === undefined || p.t >= from) && (to === undefined || p.t < to));
   SRB.shiftState = kasir => {
     const db = SRB.db.get(), range = SRB.shiftWindow(kasir), r = { from: range.from, tunai: 0, transfer: 0, qris: 0, pending: 0, n: 0 };
@@ -712,7 +715,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     SRB.txBetween(from, to).forEach(x => { const amounts = SRB.lineAmounts(x); x.items.forEach((l, i) => { const s = st.get(l[0]); if (s) { s.nota++; s.qty = SRB.round2(s.qty + l[1]); s.omzet += amounts[i]; } }); });
     return [...st.values()].filter(s => s.p.aktif !== false || s.nota > 0).sort((a, b) => b.nota - a.nota || b.omzet - a.omzet);
   };
-  SRB.pendingPayments = () => SRB.db.get().tx.filter(x => !x.batal && ['B','Q'].includes(x.metode) && x.lunas === false);
+  SRB.pendingPayments = () => SRB.db.get().tx.filter(x => !x.batal && x.metode !== 'BON' && x.lunas === false);
   SRB.lowStock = () => SRB.db.get().products.filter(p => p.aktif !== false && p.stok <= p.min).sort((a, b) => (a.stok / (a.min || 1)) - (b.stok / (b.min || 1)));
   SRB.csv = (rows, name) => {
     const body = rows.map(r => r.map(v => '"' + (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" : '') + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
@@ -1416,7 +1419,7 @@ const window={document,navigator,location,addEventListener(){},dispatchEvent(){}
     w.addEventListener('pageshow', e => { if (e.persisted) acquire(); });
   }
   S.metodeLabel = m => ({T:'Tunai',B:'Transfer',Q:'QRIS',BON:'BON / Piutang'})[m] || m;
-  S.paymentDescription = tx => tx.batal ? 'NOTA BATAL' : tx.metode === 'BON' ? 'BON · ' + S.bonStatus(tx) : !tx.lunas ? 'BELUM LUNAS · Dana belum dikonfirmasi' : tx.metode === 'T' ? 'LUNAS · Pembayaran tunai' : 'LUNAS · Dikonfirmasi kasir ' + ((tx.lunasInfo || {}).by || tx.kasir) + ' pada ' + S.fmtDT((tx.lunasInfo || {}).t || tx.t) + '. Bukan verifikasi bank otomatis.';
+  S.paymentDescription = tx => tx.batal ? 'NOTA BATAL' : tx.metode === 'BON' ? 'BON · ' + S.bonStatus(tx) : !tx.lunas ? (tx.metode === 'T' ? 'BELUM LUNAS · Dibayar tunai nanti' : 'BELUM LUNAS · Dana belum dikonfirmasi') : tx.metode === 'T' ? 'LUNAS · Pembayaran tunai' : 'LUNAS · Dikonfirmasi kasir ' + ((tx.lunasInfo || {}).by || tx.kasir) + ' pada ' + S.fmtDT((tx.lunasInfo || {}).t || tx.t) + '. Bukan verifikasi bank otomatis.';
   S.matchesStatus = (x, status) => !status || ({paid:!x.batal && x.lunas, pending:!x.batal && x.metode !== 'BON' && !x.lunas, bon:!x.batal && x.metode === 'BON', void:!!x.batal, return:S.db.get().returns.some(r=>r.no===x.no)})[status];
   S.recordChanges = (old, next) => {
     if (!old) return;

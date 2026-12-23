@@ -6,7 +6,7 @@
   const st = SRB.settings();
   const mobile = window.matchMedia('(max-width:1100px)');
   const pageSize = () => mobile.matches ? 12 : 48;
-  let step = 'barang', draftPaused = false, draftWarning = false;
+  let step = 'barang', tahap = 'metode', draftPaused = false, draftWarning = false;
   const draftKey = 'tbsrb.cartDraft.v1.' + (SRB.session() || {}).username;
   let cart = [];            // [{pid, qty, unit, warna, harga}] - unit = satuan jual (roll / meter / sak / kg ...), warna untuk cat
   let cat = 'all', q = '', shown = pageSize(), metode = 'T';
@@ -39,6 +39,8 @@
       '<div class="hc-s" style="margin-top:6px">Kode: ' + SRB.esc(p.sku) + (inCart ? ' · di keranjang: ' + SRB.num(inCart.qty) : '') + '</div>';
   }, { delay: 450 });
 
+  const pandu = SRB.panduAlamat($('alamat'));
+
   /* ---------- Daftar barang ---------- */
   function renderChips() {
     if (cat !== 'all' && !SRB.KATEGORI.includes(cat)) cat = 'all';
@@ -62,7 +64,16 @@
   $('more').addEventListener('click', () => { shown += pageSize(); renderList(); });
   function filtered() {
     const tk = SRB.tokens(q);   // pencarian multi-kata: semua kata harus ada, urutan bebas
-    return SRB.db.get().products.filter(p => p.aktif !== false && (cat === 'all' || p.kategori === cat) && SRB.matchProduct(p, tk));
+    const hasil = SRB.db.get().products.filter(p => p.aktif !== false && (cat === 'all' || p.kategori === cat) && SRB.matchProduct(p, tk));
+    return cat === 'all' && !tk.length ? campur(hasil) : hasil;
+  }
+  /* "Semua": satu barang dari tiap kategori bergantian. Pilihan kategori dan hasil pencarian memakai urutan biasa. */
+  function campur(ps) {
+    const per = new Map(SRB.KATEGORI.map(k => [k, []]));
+    ps.forEach(p => { if (!per.has(p.kategori)) per.set(p.kategori, []); per.get(p.kategori).push(p); });
+    const baris = [...per.values()].filter(x => x.length), hasil = [];
+    for (let i = 0; hasil.length < ps.length; i++) baris.forEach(x => { if (i < x.length) hasil.push(x[i]); });
+    return hasil;
   }
   function renderList() {
     const all = filtered(), list = all.slice(0, shown);
@@ -336,18 +347,21 @@
     state.bonTenor = ['bulan','1','2','3','4'].includes(String(raw.bonTenor)) ? String(raw.bonTenor) : 'bulan';
     ['pelanggan','diskon','ongkir','alamat','radius','sales','po'].forEach(id => { if (o.fields && typeof o.fields[id] === 'string') $(id).value = o.fields[id]; });
     ['diskon','ongkir'].forEach(id => SRB.formatMoneyInput($(id)));
-    $('kirim').checked = !!o.kirim; $('kirim-box').classList.toggle('hide',!o.kirim); syncShip();
+    $('kirim').checked = !!o.kirim; $('kirim-box').classList.toggle('hide',!o.kirim); syncShip(); pandu.gambar();
     document.querySelectorAll('input[name="faktur"]').forEach(r => { r.checked = r.value === (o.faktur === 'pajak' ? 'pajak' : 'non'); });
     step = ['barang','keranjang','bayar'].includes(o.step) ? o.step : 'barang';
     document.querySelectorAll('#pay-m button').forEach(b => b.classList.toggle('on',b.dataset.m === metode));
   }
   function syncFlow(t) {
     t = t || totals();
-    document.body.dataset.checkoutStep = step;
-    $('mobile-step-title').textContent = {barang:'Pilih barang',keranjang:'Periksa keranjang',bayar:'Pembayaran'}[step];
+    document.body.dataset.checkoutStep = step; document.body.dataset.tahap = tahap;
+    $('mobile-step-title').textContent = {barang:'Pilih barang',keranjang:'Periksa keranjang',metode:'Metode bayar',bayar:'Bayar',bukti:'Bukti bayar'}[kini()];
+    /* Penunjuk tahap: Barang, Metode, Bayar, Bukti (hanya Transfer / QRIS), Nota. */
+    const no = {barang:0,keranjang:0,metode:1,bayar:2,bukti:3}[kini()];
+    document.querySelectorAll('.kh-langkah > li').forEach((li, i) => { li.classList.toggle('on', i === no); li.classList.toggle('lewat', i < no); li.hidden = i === 3 && !nonTunai(); });
     $('mobile-count').textContent = cart.length ? cart.length + ' jenis barang' : 'Pilih barang dahulu';
     $('mobile-total').textContent = SRB.rp(t.total);
-    $('mobile-next').textContent = step === 'barang' ? 'Lihat keranjang' : 'Lanjut ke pembayaran';
+    $('mobile-next').textContent = step === 'barang' ? 'Lihat keranjang' : 'Lanjut ke metode bayar';
     $('mobile-next').disabled = !cart.length || t.total<=0;
     $('mobile-back').hidden = step === 'barang';
     $('mobile-next').hidden = step === 'bayar';
@@ -356,18 +370,30 @@
 
     saveDraft();
   }
+  /* Di HP pembayaran dibagi per kartu: metode, bayar, lalu bukti. Di komputer semua kartu tampil berurutan. */
+  const nonTunai = () => metode === 'B' || metode === 'Q';
+  const kini = () => step === 'bayar' ? tahap : step;
+  const terakhir = () => !mobile.matches || tahap === 'bukti' || (tahap === 'bayar' && !(nonTunai() && state.konfirmasi));
+  function goTahap(t) {
+    const dari = kini(); step = 'bayar'; tahap = t; syncFlow(); validate();
+    if (SRB.motionStage) SRB.motionStage(dari, t);
+    if (mobile.matches) { document.activeElement.blur(); window.scrollTo({top:0,behavior:'instant'}); $('mobile-step-title').focus({preventScroll:true}); }
+  }
+  const mundur = () => step === 'bayar' && tahap !== 'metode' ? goTahap(tahap === 'bukti' ? 'bayar' : 'metode') : goStep(step === 'bayar' ? 'keranjang' : 'barang');
+  $('lanjut').onclick = () => goTahap(tahap === 'metode' ? 'bayar' : 'bukti');
   function goStep(next) {
     if (!cart.length && next !== 'barang') { SRB.toast('Tambahkan barang terlebih dahulu','err'); return; }
-    const previousStep = step;
+    if (next === 'bayar') { goTahap('metode'); return; }
+    const previousStep = kini();
     step = next; syncFlow(); validate();
     if (SRB.motionStage) SRB.motionStage(previousStep, next);
     if (mobile.matches) { document.activeElement.blur(); window.scrollTo({top:0,behavior:'instant'}); $('mobile-step-title').focus({preventScroll:true}); }
   }
   $('mobile-next').onclick = () => goStep(step === 'barang' ? 'keranjang' : 'bayar');
-  $('pay-back').onclick = () => goStep('keranjang');
-  $('mobile-back').onclick = () => goStep(step === 'bayar' ? 'keranjang' : 'barang');
+  $('pay-back').onclick = mundur;
+  $('mobile-back').onclick = mundur;
   $('to-list').onclick = () => { goStep('barang'); if (!mobile.matches) $('q').focus(); };
-  const resized = () => { shown = Math.max(pageSize(),Math.min(shown,filtered().length)); renderList(); syncFlow(); };
+  const resized = () => { shown = Math.max(pageSize(),Math.min(shown,filtered().length)); renderList(); syncFlow(); validate(); };
   if (mobile.addEventListener) mobile.addEventListener('change',resized); else mobile.addListener(resized);
   const checkoutBar = document.querySelector('.mobile-checkout-bar');
   if (checkoutBar && window.ResizeObserver) {
@@ -406,7 +432,7 @@
     if (!list.length) { box.hidden = true; return; }
     box.innerHTML = list.map(c => '<button type="button" data-cid="' + SRB.esc(c.id) + '"><span class="cs-main"><b>' + SRB.esc(c.nama) + '</b><small>' + SRB.esc([c.telepon, c.alamat].filter(Boolean).join(' · ') || 'HP / alamat belum diisi') + '</small></span>' + katBadge(c) + '</button>').join(''); box.hidden = false;
   }
-  function fillCustomerAddress() { const c = custSel(); if (c && c.alamat && $('kirim').checked && !$('alamat').value.trim()) $('alamat').value = c.alamat; }
+  function fillCustomerAddress() { const c = custSel(); if (c && c.alamat && $('kirim').checked && !$('alamat').value.trim()) $('alamat').value = c.alamat; pandu.gambar(); }
   function pickCustomer(c) {
     state.custId = c.id; $('pelanggan').value = c.nama;
     if (c.telepon) { state.bonTel = c.telepon; if ($('bon-tel')) $('bon-tel').value = c.telepon; }
@@ -448,7 +474,8 @@
   ['diskon', 'ongkir'].forEach(id => $(id).addEventListener('input', updateTotals));
 
   /* ---------- Pembayaran ---------- */
-  $('pay-m').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; metode = b.dataset.m; state.konfirmasi = false; state.ref = ''; document.querySelectorAll('#pay-m button').forEach(x => x.classList.toggle('on', x === b)); renderPayDetail(); validate(); saveDraft(); });
+  $('pay-m').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pilihMetode(b.dataset.m); });
+  function pilihMetode(m) { metode = m; state.konfirmasi = false; state.nanti = false; state.ref = ''; bukti = ''; document.querySelectorAll('#pay-m button').forEach(x => x.classList.toggle('on', x.dataset.m === m)); renderPayDetail(); syncFlow(); validate(); }
   function qrSvg() { // gambar QR contoh (bukan QRIS sungguhan)
     let s = '<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/>', r = 7;
     const fin = (x, y) => '<rect x="' + x + '" y="' + y + '" width="7" height="7" fill="#000"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3" fill="#000"/>';
@@ -460,10 +487,12 @@
     const box = $('pay-detail'), t = totals();
     document.body.dataset.paymentMethod = metode;
     const customer = $('customer-options');
-    if (metode === 'BON') { box.before(customer); customer.open = true; } else { box.after(customer); if (!soft) customer.open = false; }
+    if (metode === 'BON') { if (customer.nextElementSibling !== box) box.before(customer); customer.open = true; } else { const d = $('kt-data'); if (customer.parentElement !== d) d.querySelector('h3').after(customer); if (!soft) customer.open = false; }
     if (metode === 'T') {
       if (soft && $('bayar')) { renderQuick(); updateKembali(); return; }
-      box.innerHTML = '<div class="pay-cash"><label class="f">Uang diterima (Rp)<input id="bayar" type="number" min="0" step="500" value="' + (state.bayar ? SRB.moneyText(state.bayar) : '') + '" placeholder="0"></label><div class="kb"><span>Kembalian</span><b class="num" id="kembali">Rp 0</b></div></div><div class="quick" id="quick"></div>';
+      box.innerHTML = '<section class="kt kt-bayar"><h3>Bayar tunai</h3><div class="pay-cash"><label class="f">Uang diterima (Rp)<input id="bayar" type="number" min="0" step="500" value="' + (state.bayar ? SRB.moneyText(state.bayar) : '') + '" placeholder="0"></label><div class="kb"><span>Kembalian</span><b class="num" id="kembali">Rp 0</b></div></div><div class="quick" id="quick"></div><label class="qr-cek"><input type="checkbox" id="nanti"' + (state.nanti ? ' checked' : '') + '><span><b>Bayar nanti</b><small>Nota disimpan, menunggu pembayaran</small></span></label></section>';
+      const tunda = () => { state.nanti = $('nanti').checked; box.querySelector('.pay-cash').hidden = $('quick').hidden = state.nanti; };
+      tunda(); $('nanti').addEventListener('change', () => { tunda(); validate(); });
       SRB.moneyField($('bayar'));
       $('bayar').addEventListener('input', e => { state.bayar = SRB.moneyValue(e.target.value); updateKembali(); validate(); });
       $('quick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; state.bayar = +b.dataset.q; $('bayar').value = SRB.moneyText(state.bayar); SRB.formatMoneyInput($('bayar')); updateKembali(); validate(); });
@@ -471,19 +500,47 @@
     } else if (metode === 'BON') {
       if (soft && $('bon-awal')) { $('bon-sisa').textContent = SRB.rp(t.total - state.bonAwal); return; }
       $('more-opt').open = true;
-      box.innerHTML = '<div class="note bon-rule">Maksimal 4 pembayaran. Jatuh tempo: <b id="bon-due">' + SRB.fmtDate(SRB.bonDue(Date.now(), state.bonTenor === 'bulan' ? 0 : +state.bonTenor)) + '</b>. Pembayaran ke-4 wajib lunas.</div><label class="f">Tenor (jangka waktu BON)<select id="bon-tenor" aria-label="Tenor BON">' + [['bulan', '1 bulan (tanggal yang sama bulan depan)'], ['1', '1 minggu'], ['2', '2 minggu'], ['3', '3 minggu'], ['4', '4 minggu']].map(o => '<option value="' + o[0] + '"' + (String(state.bonTenor) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label><label class="f">Nomor HP pelanggan (wajib)<input id="bon-tel" type="tel" required autocomplete="tel-national" placeholder="0812 3456 7890" maxlength="25" value="' + SRB.esc(state.bonTel) + '"></label><label class="f">Pembayaran awal (Rp, boleh 0)<input id="bon-awal" type="number" min="0" step="1" value="' + SRB.moneyText(state.bonAwal) + '"></label><label class="f" id="bon-method-field">Metode pembayaran awal<select id="bon-metode" aria-label="Metode pembayaran awal"><option value="T">Tunai</option><option value="B">Transfer</option><option value="Q">QRIS</option></select></label><label class="f" id="bon-ref-field">Referensi transfer / QRIS (wajib)<input id="bon-ref" value="' + SRB.esc(state.bonRef) + '"></label><div class="row"><span>Sisa BON</span><b id="bon-sisa">' + SRB.rp(t.total - state.bonAwal) + '</b></div>';
+      box.innerHTML = '<section class="kt kt-bayar"><h3>Bayar nanti (BON)</h3><div class="note bon-rule">Maksimal 4 pembayaran. Jatuh tempo: <b id="bon-due">' + SRB.fmtDate(SRB.bonDue(Date.now(), state.bonTenor === 'bulan' ? 0 : +state.bonTenor)) + '</b>. Pembayaran ke-4 wajib lunas.</div><label class="f">Tenor (jangka waktu BON)<select id="bon-tenor" aria-label="Tenor BON">' + [['bulan', '1 bulan (tanggal yang sama bulan depan)'], ['1', '1 minggu'], ['2', '2 minggu'], ['3', '3 minggu'], ['4', '4 minggu']].map(o => '<option value="' + o[0] + '"' + (String(state.bonTenor) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label><label class="f">Nomor HP pelanggan (wajib)<input id="bon-tel" type="tel" required autocomplete="tel-national" placeholder="0812 3456 7890" maxlength="25" value="' + SRB.esc(state.bonTel) + '"></label><label class="f">Pembayaran awal (Rp, boleh 0)<input id="bon-awal" type="number" min="0" step="1" value="' + SRB.moneyText(state.bonAwal) + '"></label><label class="f" id="bon-method-field">Metode pembayaran awal<select id="bon-metode" aria-label="Metode pembayaran awal"><option value="T">Tunai</option><option value="B">Transfer</option><option value="Q">QRIS</option></select></label><label class="f" id="bon-ref-field">Referensi transfer / QRIS (wajib)<input id="bon-ref" value="' + SRB.esc(state.bonRef) + '"></label><div class="row"><span>Sisa BON</span><b id="bon-sisa">' + SRB.rp(t.total - state.bonAwal) + '</b></div></section>';
       SRB.moneyField($('bon-awal'));
       $('bon-metode').value = state.bonMetode;
       ['bon-tel','bon-awal','bon-metode','bon-ref','bon-tenor'].forEach(id => $(id).addEventListener('input', () => { state.bonTenor = $('bon-tenor').value; $('bon-due').textContent = SRB.fmtDate(SRB.bonDue(Date.now(), state.bonTenor === 'bulan' ? 0 : +state.bonTenor)); state.bonTel = $('bon-tel').value; state.bonAwal = SRB.moneyValue($('bon-awal').value); state.bonMetode = $('bon-metode').value; state.bonRef = $('bon-ref').value; $('bon-sisa').textContent = SRB.rp(totals().total - state.bonAwal); validate(); }));
     } else if (!soft) {
       const b = st.bank;
-      box.innerHTML = (metode === 'B' ? '<div class="note">Transfer ke <b>' + SRB.esc(b.nama) + ' ' + SRB.esc(b.rek) + '</b><br>a.n. ' + SRB.esc(b.an) + '</div>' : (SRB.settings().qris ? '<div style="display:flex;gap:12px;align-items:center"><img class="qr-img" id="qr-img" src="' + SRB.esc(SRB.settings().qris) + '" alt="QRIS toko"><div class="sm-t mut">Tunjukkan QRIS ke pelanggan. Ketuk gambar untuk memperbesar.</div></div>' : '<div style="display:flex;gap:12px;align-items:center">' + qrSvg() + '<div class="sm-t mut">Gambar ini hanya contoh. Unggah QRIS toko di Pengaturan › Nota &amp; Pembayaran.</div></div>')) +
-        '<label class="f" style="margin-top:8px">Referensi / 4 digit akhir / nama pengirim (wajib bila dana sudah masuk)<input id="ref" value="' + SRB.esc(state.ref) + '" placeholder="mis. 8812 atau Pak Slamet"></label><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600;cursor:pointer"><input type="checkbox" id="konf"> Saya sudah mengecek dana masuk di rekening / aplikasi QRIS</label><div class="sm-t mut" style="margin-top:4px">Pemeriksaan ini dilakukan kasir, bukan verifikasi bank otomatis. Bila belum dicentang, nota disimpan <b>Menunggu pembayaran</b> dan baru dihitung di laporan setelah dikonfirmasi di Riwayat Nota.</div>';
+      box.innerHTML = '<section class="kt kt-bayar"><h3>' + (metode === 'B' ? 'Bayar transfer' : 'Bayar QRIS') + '</h3>' + (metode === 'B' ? '<div class="note">Transfer ke <b>' + SRB.esc(b.nama) + ' ' + SRB.esc(b.rek) + '</b><br>a.n. ' + SRB.esc(b.an) + '</div>' : (SRB.settings().qris ? '<div style="display:flex;gap:12px;align-items:center"><img class="qr-img" id="qr-img" src="' + SRB.esc(SRB.settings().qris) + '" alt="QRIS toko"><div class="sm-t mut">Tunjukkan QRIS ke pelanggan. Ketuk gambar untuk memperbesar.</div></div>' : '<div style="display:flex;gap:12px;align-items:center">' + qrSvg() + '<div class="sm-t mut">Gambar ini hanya contoh. Unggah QRIS toko di Pengaturan › Nota &amp; Pembayaran.</div></div>')) +
+        '<div class="kt-status" role="radiogroup" aria-label="Status pembayaran">' +
+        '<label class="qr-cek"><input type="radio" name="status-bayar" id="konf"' + (state.konfirmasi ? ' checked' : '') + '><span><b>Sudah dibayar</b><small>Dana sudah saya cek di ' + (metode === 'B' ? 'rekening toko' : 'aplikasi QRIS') + '</small></span></label>' +
+        '<label class="qr-cek"><input type="radio" name="status-bayar" id="nanti"' + (state.nanti ? ' checked' : '') + '><span><b>Bayar nanti</b><small>Nota disimpan, menunggu pembayaran</small></span></label></div></section>' +
+        '<section class="kt kt-bukti" id="kt-bukti"' + (state.konfirmasi ? '' : ' hidden') + '><h3>Bukti bayar</h3><div class="qr-bukti" id="qr-bukti"></div>' +
+        '<label class="f qr-ref" id="qr-ref">Nama pengirim<input id="ref" maxlength="80" autocomplete="off" value="' + SRB.esc(state.ref) + '" placeholder="atau 4 angka akhir"></label></section>';
+      gambarBukti();
       const qi = $('qr-img'); if (qi) qi.addEventListener('click', () => SRB.modal({ title: 'QRIS ' + st.toko.nama, body: '<div style="text-align:center"><img data-product-photo src="' + SRB.esc(SRB.settings().qris) + '" alt="QRIS toko" style="max-width:100%;max-height:68vh"></div>' }));
       $('ref').addEventListener('input', e => { state.ref = e.target.value; validate(); });
-      $('konf').addEventListener('change', e => { state.konfirmasi = e.target.checked; validate(); });
+const status = () => { state.konfirmasi = $('konf').checked; state.nanti = $('nanti').checked; $('kt-bukti').hidden = !state.konfirmasi; if (state.konfirmasi && !state.ref && !mobile.matches) $('ref').focus({ preventScroll: true }); validate(); };
+      $('konf').addEventListener('change', status); $('nanti').addEventListener('change', status);
     }
   }
+  /* Foto bukti transfer / QRIS: difoto atau diunggah, diperkecil di perangkat, lalu ikut tersimpan bersama nota. */
+  let bukti = '';
+  function gambarBukti() {
+    const z = $('qr-bukti'); if (!z) return;
+    z.innerHTML = (bukti ? '<img src="' + bukti + '" alt="Foto bukti pembayaran"><span class="qr-ada"><b>Bukti terpasang</b><button type="button" data-hapus data-no-icon data-no-save-fx>Lepas</button></span>'
+      : '<span class="qr-judul">Foto bukti <small>opsional</small></span>') +
+      (bukti ? '' : '<label class="btn sm" data-no-icon>' + SRB.icon('camera', 18) + '<span>Foto</span><input type="file" accept="image/*" capture="environment" aria-label="Foto bukti pembayaran"></label>') +
+      '<label class="btn sm" data-no-icon>' + SRB.icon('upload', 18) + '<span>' + (bukti ? 'Ganti' : 'Unggah') + '</span><input type="file" accept="image/*" aria-label="Unggah bukti pembayaran"></label>';
+  }
+  $('pay-detail').addEventListener('change', async e => {
+    if (e.target.type !== 'file') return; const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      let q = 0.7, d = await SRB.resizeImage(f, 1000, q);
+      while (d.length > 210000 && q > 0.3) { q -= 0.15; d = await SRB.resizeImage(f, 800, q); }
+      if (d.length > 210000) throw new Error('besar');
+      bukti = d; gambarBukti();
+    } catch (_) { SRB.toast('Foto tidak bisa dipakai, coba foto lain.', 'err'); }
+  });
+  $('pay-detail').addEventListener('click', e => {
+    if (e.target.closest('[data-hapus]')) { bukti = ''; gambarBukti(); return; }
+    if (e.target.matches('.qr-bukti > img')) SRB.modal({ title: 'Bukti pembayaran', body: '<div style="text-align:center"><img src="' + bukti + '" alt="Bukti pembayaran" style="max-width:100%;max-height:68vh"></div>' });
+  });
   function renderQuick() { // tombol cepat uang diterima: uang pas + pecahan di atas total
     const t = totals(), q = $('quick'); if (!q) return;
     const opts = [t.total, 50000, 100000, 200000, 500000, 1000000].filter((v, i, a) => v >= t.total && v > 0 && a.indexOf(v) === i).slice(0, 4);
@@ -496,42 +553,48 @@
     if (!reason) { const ds = diskonState(t); if (ds === 'menunggu') reason = 'Menunggu Kepala Toko menyetujui potongan harga.'; else if (ds !== 'ok') reason = 'Potongan ' + SRB.rp(t.diskon) + ' belum disetujui Kepala Toko. Tekan "Minta persetujuan Kepala Toko" di bawah potongan.'; }
     if (!reason && custMatch() && !state.custId) reason = 'Nama pelanggan sudah terdaftar. Pilih dari daftar, atau beri pembeda pada nama.';
     if (!reason && metode === 'BON' && custSel()) { const kr = SRB.bonCredit(custSel()); if (!kr.layak && !kr.kesempatan && !SRB.isOwner()) reason = 'Pelanggan kategori ' + kr.k + ' tidak layak BON. ' + (bonState(custSel()) === 'menunggu' ? 'Menunggu izin Kepala Toko…' : 'Minta izin BON ke Kepala Toko dahulu.'); }
-    if (!reason && metode === 'T') reason = !Number.isSafeInteger(state.bayar) ? 'Masukkan nominal uang dalam rupiah bulat.' : state.bayar<t.total ? 'Uang diterima masih kurang ' + SRB.rp(t.total-state.bayar) + '.' : '';
+    if (!reason && metode === 'T' && !state.nanti) reason = !Number.isSafeInteger(state.bayar) ? 'Masukkan nominal uang dalam rupiah bulat.' : state.bayar<t.total ? 'Uang diterima masih kurang ' + SRB.rp(t.total-state.bayar) + '.' : '';
     if (!reason && metode === 'BON') reason = !$('pelanggan').value.trim() || $('pelanggan').value.trim().toLowerCase()==='umum' ? 'Isi nama pelanggan untuk BON.' : !SRB.phoneCheck(state.bonTel, { required: true, mobileOnly: true }).valid ? SRB.phoneCheck(state.bonTel, { required: true, mobileOnly: true }).error : !Number.isSafeInteger(state.bonAwal) || state.bonAwal<0 || state.bonAwal>=t.total ? 'Pembayaran awal harus Rp 0 atau kurang dari total belanja.' : state.bonAwal>0 && state.bonMetode!=='T' && state.bonRef.trim().length<4 ? 'Isi referensi pembayaran awal (minimal 4 karakter).' : '';
-    if (!reason && ['B','Q'].includes(metode) && state.konfirmasi && state.ref.trim().length<4) reason = 'Isi referensi dana yang diterima (minimal 4 karakter).';
+    if (!reason && nonTunai() && !state.konfirmasi && !state.nanti) reason = 'Pilih "Sudah dibayar" atau "Bayar nanti".';
+    if (!reason && nonTunai() && state.konfirmasi && terakhir() && state.ref.trim().length<4) reason = 'Isi nama pengirim atau 4 angka akhir (minimal 4 karakter).';
     if (!reason && (!Number.isSafeInteger(t.diskon) || !Number.isSafeInteger(t.ongkir))) reason = 'Periksa nominal diskon dan ongkir.';
     let ok = !reason;
     if (metode === 'BON') ok = ok && $('pelanggan').value.trim() && SRB.phoneCheck(state.bonTel, { required: true, mobileOnly: true }).valid && Number.isSafeInteger(state.bonAwal) && state.bonAwal >= 0 && state.bonAwal < t.total && (!state.bonAwal || state.bonMetode === 'T' || state.bonRef.trim().length >= 4);
-    else if (metode === 'T') ok = ok && state.bayar >= t.total; else ok = ok && (!state.konfirmasi || state.ref.trim().length >= 4);
+    else if (metode === 'T') ok = ok && (state.nanti || state.bayar >= t.total); else ok = ok && (state.nanti || state.konfirmasi && state.ref.trim().length >= 4);
     if ($('bon-method-field')) { $('bon-method-field').hidden = !(state.bonAwal > 0); $('bon-ref-field').hidden = !(state.bonAwal > 0 && state.bonMetode !== 'T'); }
     custNote();
     $('customer-label').textContent = metode === 'BON' ? 'Nama pelanggan (wajib untuk BON)' : 'Nama pelanggan (opsional)';
     $('pelanggan').required = metode === 'BON';
-    $('payment-help').textContent = reason || (['B','Q'].includes(metode) && !state.konfirmasi ? 'Dana belum dikonfirmasi. Nota akan disimpan sebagai BELUM DIBAYAR.' : 'Sudah sesuai. Periksa kembali sebelum menyimpan.');
+    $('payment-help').textContent = reason || (metode !== 'BON' && state.nanti ? (metode === 'T' ? 'Saat pelanggan membayar, buka lonceng lalu terima uangnya.' : 'Ditandai lunas oleh Kepala Toko setelah uangnya masuk.') : 'Sudah sesuai. Periksa kembali sebelum menyimpan.');
     $('payment-help').classList.toggle('needs-input',!!reason);
-    $('pay').disabled = !ok; $('pay').textContent = metode === 'BON' ? 'Simpan BON' : ['B','Q'].includes(metode) && !state.konfirmasi ? 'Simpan — Belum Dibayar' : 'Simpan Pembayaran';
+    $('pay').disabled = !ok; $('pay').textContent = metode === 'BON' ? 'Simpan BON' : metode !== 'BON' && state.nanti ? 'Simpan, bayar nanti' : 'Simpan Pembayaran';
+    const akhir = terakhir(), kembar = !!custMatch() && !state.custId;
+    $('pay').hidden = !akhir; $('lanjut').hidden = akhir; $('lanjut').textContent = tahap === 'metode' ? 'Lanjut bayar' : 'Lanjut ke bukti bayar';
+    $('lanjut').disabled = !cart.length || t.total <= 0 || (tahap === 'metode' && metode !== 'BON' && kembar);
+    $('payment-help').hidden = !akhir && !$('lanjut').disabled;
   }
 
   /* ---------- Simpan transaksi ---------- */
   $('pay').addEventListener('click', () => {
     if (draftPaused || !cart.length) return;
     validate(); if ($('pay').disabled) return;
+    if ($('kirim').checked) pandu.rapikan();
     const t = totals();
     draftPaused = true; $('pay').disabled = true;
     try {
-      const tx = SRB.checkout({ items: cart.map(l => ({ pid: l.pid, qty: l.qty, harga: l.harga, unit: l.unit, warna: l.warna || undefined, izin: l.izin || undefined })), izinDiskon: state.izinDiskon || undefined, sales: $('sales').value, faktur: faktur(), po: $('po').value, pelanggan: $('pelanggan').value, pelangganId: state.custId || undefined, diskon: t.diskon, ongkir: t.ongkir, alamat: $('alamat').value, metode, bayar: metode === 'BON' ? state.bonAwal : state.bayar, telepon: state.bonTel, tenor: metode === 'BON' ? state.bonTenor : undefined, bonMetode: state.bonMetode, ref: metode === 'BON' ? state.bonRef : state.ref, konfirmasi: state.konfirmasi });
+      const tx = SRB.checkout({ items: cart.map(l => ({ pid: l.pid, qty: l.qty, harga: l.harga, unit: l.unit, warna: l.warna || undefined, izin: l.izin || undefined })), izinDiskon: state.izinDiskon || undefined, sales: $('sales').value, faktur: faktur(), po: $('po').value, pelanggan: $('pelanggan').value, pelangganId: state.custId || undefined, diskon: t.diskon, ongkir: t.ongkir, alamat: $('alamat').value, metode, bayar: metode === 'BON' ? state.bonAwal : state.nanti ? 0 : state.bayar, nanti: metode === 'T' && state.nanti || undefined, telepon: state.bonTel, tenor: metode === 'BON' ? state.bonTenor : undefined, bonMetode: state.bonMetode, ref: metode === 'BON' ? state.bonRef : state.ref, konfirmasi: state.konfirmasi, bukti: nonTunai() && state.konfirmasi && bukti || undefined });
       if (tx.metode === 'BON') SRB.toast('BON tersimpan. Kelola cicilan dan kwitansi di menu BON Pelanggan.', 'ok');
       // The result dialog carries pending status; avoid a second overlapping notice.
       resetForm(); draftPaused = false; try { localStorage.removeItem(draftKey); } catch (_) {} renderList();
       if (st.nota.autoCetak) SRB.printNota(tx);
-      const usai = SRB.modal({ title: tx.metode === 'BON' ? 'BON tersimpan · Belum lunas' : tx.lunas === false ? 'Nota tersimpan · BELUM LUNAS' : 'Pembayaran tersimpan', body: '<div style="display:flex;flex-direction:column;gap:8px">' + (tx.lunas === false ? '<div class="note warn"><b>BELUM LUNAS</b></div>' : '<div class="ok-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ok-c" cx="26" cy="26" r="24" pathLength="100"/><path class="ok-t" d="M15 27l8 8 15-17" pathLength="100"/></svg></div>') + '<div class="kv" style="display:flex;justify-content:space-between"><span class="mut">No. Nota</span><b>' + SRB.esc(tx.no) + '</b></div><div style="display:flex;justify-content:space-between"><span class="mut">Total</span><b class="num">' + SRB.rp(tx.total) + '</b></div><div style="display:flex;justify-content:space-between"><span class="mut">Pembayaran</span><b>' + SRB.metodeLabel(tx.metode) + '</b></div>' + (tx.metode === 'T' ? '<div style="display:flex;justify-content:space-between;font-size:18px"><span>Kembalian</span><b class="num">' + SRB.rp(tx.bayar - tx.total) + '</b></div>' : '') + '<div class="note">' + SRB.esc(SRB.paymentDescription(tx)) + '<br>Stok barang sudah otomatis berkurang.</div></div>', actions: [{ label: SRB.icon('printer', 16) + ' Cetak Nota', cls: 'primary', close: false, onClick() { SRB.printNota(tx); } }, { label: 'Transaksi Baru', cls: 'ghost', onClick() { if (!mobile.matches) $('q').focus(); } }] });
+      const usai = SRB.modal({ title: tx.metode === 'BON' ? 'BON tersimpan · Belum lunas' : tx.lunas === false ? 'Menunggu pembayaran' : 'Pembayaran tersimpan', body: '<div style="display:flex;flex-direction:column;gap:8px">' + (tx.lunas === false ? '<div class="note warn"><b>BELUM LUNAS</b>' + (tx.metode === 'BON' ? '' : (tx.metode === 'T' ? '<br>Saat pelanggan membayar, buka lonceng lalu terima uangnya.' : '<br>Ditandai lunas oleh Kepala Toko setelah uangnya masuk.')) + '</div>' : '<div class="ok-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ok-c" cx="26" cy="26" r="24" pathLength="100"/><path class="ok-t" d="M15 27l8 8 15-17" pathLength="100"/></svg></div>') + '<div class="kv" style="display:flex;justify-content:space-between"><span class="mut">No. Nota</span><b>' + SRB.esc(tx.no) + '</b></div><div style="display:flex;justify-content:space-between"><span class="mut">Total</span><b class="num">' + SRB.rp(tx.total) + '</b></div><div style="display:flex;justify-content:space-between"><span class="mut">Pembayaran</span><b>' + SRB.metodeLabel(tx.metode) + '</b></div>' + (tx.metode === 'T' && tx.lunas !== false ? '<div style="display:flex;justify-content:space-between;font-size:18px"><span>Kembalian</span><b class="num">' + SRB.rp(tx.bayar - tx.total) + '</b></div>' : '') + '<div class="note">' + (tx.lunas === false && tx.metode !== 'BON' ? '' : SRB.esc(SRB.paymentDescription(tx)) + '<br>') + 'Stok barang sudah otomatis berkurang.</div></div>', actions: [{ label: SRB.icon('printer', 16) + ' Cetak Nota', cls: 'primary', close: false, onClick() { SRB.printNota(tx); } }, { label: 'Selesai', cls: 'ghost', onClick() { if (!mobile.matches) $('q').focus(); } }] });
       usai.el.classList.add('kasir-usai');
     } catch (e) { draftPaused = false; SRB.toast(e.message, 'err'); renderList(); renderCart(); }
   });
   function resetForm() {
-    step = 'barang';
-    cart = []; removing.clear(); state.bayar = 0; state.konfirmasi = false; state.ref = ''; state.bonAwal = 0; state.bonTel = ''; state.bonRef = ''; state.bonMetode = 'T'; state.bonTenor = 'bulan'; state.custId = ''; state.izinDiskon = '';
-    $('pelanggan').value = ''; $('cust-suggest').hidden = true; $('diskon').value = 0; $('diskon-pct').value = ''; if (state.dmode === 'pct') setDiskonMode('rp'); $('kirim').checked = false; $('kirim-box').classList.add('hide'); $('ongkir').value = 0; $('alamat').value = ''; $('sales').value = ''; $('po').value = ''; syncShip();
+    step = 'barang'; tahap = 'metode'; state.nanti = false;
+    cart = []; removing.clear(); bukti = ''; state.bayar = 0; state.konfirmasi = false; state.ref = ''; state.bonAwal = 0; state.bonTel = ''; state.bonRef = ''; state.bonMetode = 'T'; state.bonTenor = 'bulan'; state.custId = ''; state.izinDiskon = '';
+    $('pelanggan').value = ''; $('cust-suggest').hidden = true; $('diskon').value = 0; $('diskon-pct').value = ''; if (state.dmode === 'pct') setDiskonMode('rp'); $('kirim').checked = false; $('kirim-box').classList.add('hide'); $('ongkir').value = 0; $('alamat').value = ''; pandu.gambar(); $('sales').value = ''; $('po').value = ''; syncShip();
     document.querySelectorAll('input[name="faktur"]').forEach(r => { r.checked = r.value === 'non'; });
     renderPayDetail(); renderCart();
   }

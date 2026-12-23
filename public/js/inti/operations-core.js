@@ -21,7 +21,7 @@
     w.addEventListener('pageshow', e => { if (e.persisted) acquire(); });
   }
   S.metodeLabel = m => ({T:'Tunai',B:'Transfer',Q:'QRIS',BON:'BON Pelanggan'})[m] || m;
-  S.paymentDescription = tx => tx.batal ? 'NOTA BATAL' : tx.metode === 'BON' ? 'BON · ' + S.bonStatus(tx) : !tx.lunas ? 'BELUM LUNAS · Dana belum dikonfirmasi' : tx.metode === 'T' ? 'LUNAS · Pembayaran tunai' : 'LUNAS · Dikonfirmasi kasir ' + ((tx.lunasInfo || {}).by || tx.kasir) + ' pada ' + S.fmtDT((tx.lunasInfo || {}).t || tx.t) + '. Bukan verifikasi bank otomatis.';
+  S.paymentDescription = tx => tx.batal ? 'NOTA BATAL' : tx.metode === 'BON' ? 'BON · ' + S.bonStatus(tx) : !tx.lunas ? (tx.metode === 'T' ? 'BELUM LUNAS · Dibayar tunai nanti' : 'BELUM LUNAS · Dana belum dikonfirmasi') : tx.metode === 'T' ? 'LUNAS · Pembayaran tunai' : 'LUNAS · Dikonfirmasi kasir ' + ((tx.lunasInfo || {}).by || tx.kasir) + ' pada ' + S.fmtDT((tx.lunasInfo || {}).t || tx.t) + '. Bukan verifikasi bank otomatis.';
   S.matchesStatus = (x, status) => !status || ({paid:!x.batal && x.lunas, pending:!x.batal && x.metode !== 'BON' && !x.lunas, bon:!x.batal && x.metode === 'BON', void:!!x.batal, return:S.db.get().returns.some(r=>r.no===x.no)})[status];
   S.recordChanges = (old, next) => {
     if (!old) return;

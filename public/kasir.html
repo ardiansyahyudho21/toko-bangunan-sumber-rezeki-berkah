@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#0b74e8">
 <link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Kasir · TB SRB</title>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/print.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/base.css?v=970c1068ff">
+<link rel="stylesheet" href="css/print.css?v=eb78ddb0b7">
+<link rel="stylesheet" href="css/layout.css?v=8dcb1028fa">
+<link rel="stylesheet" href="css/themes.css?v=4c2db2902a">
+<link rel="stylesheet" href="css/ui.css?v=a0ed71ef73">
 <link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/rapi.css">
-<script src="js/pendukung/theme.js"></script>
+<link rel="stylesheet" href="css/rapi.css?v=bd6f319329">
+<script src="js/pendukung/theme.js?v=df8fa14756"></script>
 </head>
 <body data-page="kasir" data-title="Kasir" data-roles="kasir">
-<script src="js/pendukung/skeleton.js"></script>
+<script src="js/pendukung/skeleton.js?v=52366c1db3"></script>
 <main id="page-content">
 <section class="mobile-flow-head" aria-label="Tahap transaksi">
   <div class="flow-heading"><h2 id="mobile-step-title" tabindex="-1">Pilih barang</h2></div>
@@ -28,7 +28,7 @@
   <section class="card" id="catalog-panel">
     <div class="card-h">
       <div class="toolbar" style="flex:1">
-        <div class="search" data-tip="Ketik kode barang lalu tekan Enter untuk langsung memasukkannya ke keranjang."><span data-ic="search"></span><input id="q" type="search" aria-label="Cari barang atau kode barang" placeholder="Cari barang / ketik kode, mis. CTN-5 lalu Enter" autocomplete="off"></div>
+        <div class="search" data-tip="Ketik kode barang lalu tekan Enter untuk langsung memasukkannya ke keranjang."><span data-ic="search"></span><input id="q" type="search" aria-label="Cari barang atau kode barang" placeholder="Cari barang" autocomplete="off"></div>
       </div>
     </div>
     <div class="card-b" style="padding-bottom:0"><div class="kbd-hint hover-only">Pintasan: <kbd>/</kbd> cari barang · <kbd>F2</kbd> uang diterima · <kbd>Enter</kbd> bayar</div><div class="category-picker"><div class="chips" id="cat-chips"></div><button type="button" class="btn sm" id="all-categories">Semua kategori</button></div></div>
@@ -38,7 +38,7 @@
   </section>
 
   <aside class="card cart">
-    <ol class="kh-langkah" aria-hidden="true"><li>Barang</li><li>Keranjang</li><li>Pembayaran</li></ol>
+    <ol class="kh-langkah" aria-hidden="true"><li>Barang</li><li>Metode</li><li>Bayar</li><li>Bukti</li><li>Nota</li></ol>
     <div class="card-h"><h2>Keranjang</h2><span class="badge blue" id="cart-count">0 jenis</span><div class="grow"></div><button class="btn sm ghost only-narrow" id="to-list" type="button">Tambah barang</button><button class="btn sm ghost" id="cart-clear" type="button">Kosongkan</button></div>
     <div class="cart-items" id="cart-items"></div>
     <div class="cart-foot">
@@ -59,21 +59,25 @@
         <div class="row total"><span>TOTAL</span><span class="num" id="s-total">Rp 0</span></div>
       </div>
       <div class="sum cart-pay">
-        <button type="button" id="pay-back" class="btn payment-back">Kembali ke keranjang</button><h2 class="payment-heading">Pembayaran</h2><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Tunai</button><button type="button" data-m="B"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 9h16M6 9v9M10 9v9M14 9v9M18 9v9M3 21h18"/></svg>Transfer</button><button type="button" data-m="Q"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v4h-3"/></svg>QRIS</button><button type="button" data-m="BON"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>BON</button></div>
-        <div id="order-opts" class="order-opts">
+        <button type="button" id="pay-back" class="btn payment-back">Kembali ke keranjang</button><h2 class="payment-heading">Pembayaran</h2>
+        <section class="kt kt-metode"><h3>Metode bayar</h3><div class="pay-m" id="pay-m"><button type="button" data-m="T" class="on"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Tunai</button><button type="button" data-m="B"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 9h16M6 9v9M10 9v9M14 9v9M18 9v9M3 21h18"/></svg>Transfer</button><button type="button" data-m="Q"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v4h-3"/></svg>QRIS</button><button type="button" data-m="BON"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>BON</button></div></section>
+        <section class="kt kt-serah order-opts"><h3>Penyerahan barang</h3>
           <div class="seg" id="ship-m" role="group" aria-label="Cara serah barang"><button type="button" data-ship="0" class="on"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Ambil sendiri</button><button type="button" data-ship="1"><svg class="kh-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l4 3v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Dikirim</button></div>
           <input type="checkbox" id="kirim" hidden>
           <div id="kirim-box" class="hide" style="display:flex;flex-direction:column;gap:7px">
             <select id="radius"></select>
             <div class="row"><span class="mut sm-t">Ongkir (Rp)</span><input id="ongkir" type="number" min="0" step="1000" value="0"></div>
-            <input id="alamat" placeholder="Alamat pengiriman">
+            <textarea id="alamat" rows="2" maxlength="300" aria-label="Alamat pengiriman" placeholder="Tulis alamat, urutannya bebas"></textarea>
           </div>
+        </section>
+        <section class="kt kt-data order-opts" id="kt-data"><h3>Data nota <small>opsional</small></h3>
+          <details id="customer-options"><summary>Nama pelanggan (opsional)</summary><div id="customer-section" class="cust-wrap"><label class="f"><span id="customer-label">Nama pelanggan (opsional)</span><input id="pelanggan" placeholder="Umum, atau ketik nama pelanggan" autocomplete="off" maxlength="120"></label><div id="cust-suggest" class="cust-suggest" hidden></div><div id="cust-note" class="cust-note" role="status"></div></div></details>
           <label class="f"><span>Sales (opsional)</span><input id="sales" list="sales-list" maxlength="40" placeholder="Nama sales / pengantar" autocomplete="off"><datalist id="sales-list"></datalist></label>
           <div class="faktur" role="radiogroup" aria-label="Faktur"><span class="sm-t mut">Faktur</span><label><input type="radio" name="faktur" value="non" checked> Non-faktur pajak</label><label><input type="radio" name="faktur" value="pajak"> Faktur pajak</label></div>
           <label class="f"><span>Nomor PO / SO (opsional)</span><input id="po" maxlength="40" autocomplete="off"></label>
-        </div>
-        <details id="customer-options"><summary>Nama pelanggan (opsional)</summary><div id="customer-section" class="cust-wrap"><label class="f"><span id="customer-label">Nama pelanggan (opsional)</span><input id="pelanggan" placeholder="Umum, atau ketik nama pelanggan" autocomplete="off" maxlength="120"></label><div id="cust-suggest" class="cust-suggest" hidden></div><div id="cust-note" class="cust-note" role="status"></div></div></details><div id="pay-detail"></div><p id="payment-help" class="payment-help" role="status" aria-live="polite"></p>
-        <div id="kh-ringkas"></div><div id="desktop-submit-slot"><button class="btn primary lg" id="pay" type="button" disabled>Bayar &amp; Simpan Transaksi</button></div>
+        </section>
+        <div id="pay-detail"></div><p id="payment-help" class="payment-help" role="status" aria-live="polite"></p>
+        <div id="kh-ringkas"></div><div id="desktop-submit-slot"><button class="btn primary lg" id="lanjut" type="button" data-no-save-fx data-no-icon hidden>Lanjut</button><button class="btn primary lg" id="pay" type="button" disabled>Bayar &amp; Simpan Transaksi</button></div>
       </div>
     </div>
   </aside>
@@ -84,20 +88,21 @@
 </footer>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/inti/core.js"></script>
-<script src="js/pendukung/ui-base.js"></script>
-<script src="js/inti/seed.js"></script>
-<script src="js/inti/operations-core.js"></script>
-<script src="js/inti/server-bridge.js"></script>
-<script src="js/halaman/foto-produk.js"></script>
-<script src="js/pendukung/img.js"></script>
-<script src="js/inti/boot.js"></script>
-<script src="js/inti/operations-ui.js"></script>
-<script src="js/pendukung/nota.js"></script>
-<script src="js/halaman/kasir.js"></script>
-<script src="js/pendukung/ui-layout.js"></script>
-<script src="js/pendukung/ringkas.js"></script>
-<script src="js/pendukung/foto-profil.js"></script>
-<script src="js/pendukung/notif.js"></script>
+<script src="js/inti/core.js?v=477fa338f2"></script>
+<script src="js/pendukung/ui-base.js?v=fe6eaf39d8"></script>
+<script src="js/inti/seed.js?v=3ee72cc878"></script>
+<script src="js/inti/operations-core.js?v=7b497f08d2"></script>
+<script src="js/inti/server-bridge.js?v=51eeab55ad"></script>
+<script src="js/halaman/foto-produk.js?v=b0c83e9172"></script>
+<script src="js/pendukung/img.js?v=4523fd40c2"></script>
+<script src="js/inti/boot.js?v=20206ef597"></script>
+<script src="js/inti/operations-ui.js?v=e2e5f05698"></script>
+<script src="js/pendukung/nota.js?v=2e3dcd1a1b"></script>
+<script src="js/pendukung/alamat.js?v=8be014556f"></script>
+<script src="js/halaman/kasir.js?v=5086d66d34"></script>
+<script src="js/pendukung/ui-layout.js?v=4054486486"></script>
+<script src="js/pendukung/ringkas.js?v=9800453c2a"></script>
+<script src="js/pendukung/foto-profil.js?v=9b596e433e"></script>
+<script src="js/pendukung/notif.js?v=87c694fc7b"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@
       const paint = () => {
         const k = c.kesempatan, aktif = !!(k && k.sisa > 0), last = (c.riwayatKesempatan || []).slice(-3).reverse();
         box.innerHTML = '<b>Kesempatan BON</b><br>' + (aktif ? 'Kasir boleh membuat <b>1 nota BON lagi</b> untuk pelanggan ini. Diberikan ' + SRB.fmtDT(k.t) + ' · alasan: ' + esc(k.alasan) + '<div style="margin-top:8px"><button type="button" class="btn sm" data-k="cabut">Cabut kesempatan</button></div>'
-          : 'Skor pelanggan ini jelek (tidak layak BON). Bila pelanggan memohon dan Anda setuju, beri <b>1 kali kesempatan</b> BON lagi. Kesempatan terpakai saat nota BON berikutnya dibuat.<label class="f" style="margin-top:8px">Alasan / janji pelanggan<input id="pk-alasan" maxlength="200" placeholder="mis. janji lunas tanggal 15, sudah bayar sebagian"></label><div style="margin-top:8px"><button type="button" class="btn sm primary" data-k="beri">Beri 1 kesempatan BON</button></div>') +
+          : 'Skor pelanggan ini jelek (tidak layak BON). Bila pelanggan memohon dan Anda setuju, beri <b>1 kali kesempatan</b> BON lagi. Kesempatan terpakai saat nota BON berikutnya dibuat.<label class="f" style="margin-top:8px">Alasan / janji pelanggan<input id="pk-alasan" maxlength="200" placeholder="mis. janji lunas tanggal 15"></label><div style="margin-top:8px"><button type="button" class="btn sm primary" data-k="beri">Beri 1 kesempatan BON</button></div>') +
           (last.length ? '<div class="sm-t mut" style="margin-top:8px">Riwayat kesempatan: ' + last.map(r => SRB.fmtDate(r.t) + ' (' + esc(r.alasan) + ')').join('; ') + '</div>' : '');
       };
       paint();

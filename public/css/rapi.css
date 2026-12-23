@@ -1590,4 +1590,232 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   html:not(#a#a#a) select { font-weight: 500 !important; }
   html:not(#a#a#a) :is(#history-cards time, .kasir-card > em) { font-weight: 400 !important; }
 }
+/* ===== Ukuran ikon =====
+   Kartu menu 24 px dalam kotak 48 px, header 22 px, tombol 18 px, bantuan 18 px. Tebal garis sama. */
+@media screen {
+  html:not(#a#a#a) svg[data-rata] * { vector-effect: non-scaling-stroke !important; }
+  html:not(#a#a#a) :is(.dq-card > .ic, .kasir-card > .ic, .set-ic, .rk-ic, .rw-ic) > svg { width: 24px !important; height: 24px !important; margin: 0 !important; stroke-width: 2 !important; }
+  html:not(#a#a#a) :is(.kasir-card > .ic, .set-ic, .rk-ic, .rw-ic) { display: grid !important; place-items: center !important; flex: none !important; width: 48px !important; min-width: 48px !important; height: 48px !important; padding: 0 !important; }
+  html:not(#a#a#a) .rank-i .cat-ic > svg { width: 18px !important; height: 18px !important; stroke-width: 1.8 !important; }
+  html:not(#a#a#a) .btn svg { flex: none !important; width: 18px !important; height: 18px !important; stroke-width: 2 !important; }
+  html:not(#a#a#a) .btn img.xl-ic { flex: none !important; width: 20px !important; height: 20px !important; object-fit: contain !important; }
+  html:not(#a#a#a) .btn > span:has(> svg:only-child) { display: inline-grid !important; place-items: center !important; flex: none !important; width: auto !important; margin: 0 !important; }
+  html:not(#a#a#a) :is(.tip, .search > span) > svg { width: 18px !important; height: 18px !important; }
+  html:not(#a#a#a) :is(.side nav > a, .bell, .loc > div) > svg { width: 20px !important; height: 20px !important; stroke-width: 2 !important; }
+  html:not(#a#a#a) .theme-switch svg { width: 16px !important; height: 16px !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a) :is(.rk-menu > .dq-card > .ic, .rk-menu > .kasir-card > .ic) { width: 48px !important; min-width: 48px !important; height: 48px !important; }
+  html:not(#a#a#a) #cat-chips .cat-ic > svg { width: 24px !important; height: 24px !important; stroke-width: 2 !important; }
+  html:not(#a#a#a) :is(.topbar .bell, .rk-balik, .rk-profil .mobile-profile-avatar) > svg { width: 22px !important; height: 22px !important; stroke-width: 2 !important; }
+}
+
+/* ===== Kolom tanggal: di iPhone lebarnya mengikuti kolom, tidak keluar kartu ===== */
+input:is([type="date"], [type="time"], [type="month"], [type="datetime-local"]) { -webkit-appearance: none !important; appearance: none !important; box-sizing: border-box !important; min-width: 0 !important; max-width: 100% !important; text-align: left !important; }
+input::-webkit-date-and-time-value { margin: 0 !important; text-align: left !important; }
+label:has(> input:is([type="date"], [type="month"], [type="time"])) { min-width: 0 !important; }
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="month"]) { padding-right: 34px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6b80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 18px !important; }
+  /* di bawah 16 px, iPhone memperbesar layar sendiri saat kolom diketuk */
+  @media screen and (max-width: 860px) { html:not(#a#a#a) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px !important; } }
+}
+@media screen and (max-width: 860px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .record-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 14px 12px !important; }
+  .record-options > label.f { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; font-size: 13.5px !important; }
+  .record-options > label.f > :is(input, select) { width: 100% !important; height: 48px !important; min-height: 48px !important; margin: 0 !important; padding-left: 12px !important; border: 1px solid #d5e3f4 !important; border-radius: 14px !important; background-color: #f7fafe !important; font-weight: 500 !important; }
+  .record-options > :is(#m, label:has(> #m)) { grid-column: 1 / -1 !important; width: 100% !important; height: 48px !important; min-height: 48px !important; margin: 0 !important; border: 1px solid #d5e3f4 !important; border-radius: 14px !important; background-color: #f7fafe !important; }
+  body[data-page="riwayat"] .toolbar > .mobile-tools[open] { padding-bottom: 18px !important; }
+  body[data-page="riwayat"] .toolbar > .mobile-tools[open] > summary { margin: 0 0 6px !important; font-size: 15px !important; }
+}
+
+/* ===== Skala huruf =====
+   HP      : 22 angka utama, 20 nama dan angka ringkasan, 18 judul halaman, 16 judul bagian, 15 nama baris, 14 isi dan tombol, 13 keterangan, 12 label kecil.
+   Desktop : 28 angka utama, 22 judul halaman, 20 angka ringkasan, 18 judul bagian, 16 nama dan angka, 15 isi dan tombol, 14 label, 13 keterangan, 12 label kecil.
+   Nota dan struk tidak ikut. :where() membuat bobot semua aturan sama, jadi urutan yang menentukan. */
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a) :where(body, p, .empty, .note, .choice-hint, label, .bon-tl-main > b, .po-chip, .op-sum > span, .op-sum > span > b, .ops-record b, .ops-record p, .pcell b, .cek-l, dd, .rank-i b):not(:is(.nota, .struk, #print-area) *) { font-size: 14px !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a) :where(body, p, .empty, .note, label, .po-chip, .op-sum > span, .op-sum > span > b, .ops-record b, .ops-record p, .pcell b, dd):not(:is(.nota, .struk, #print-area) *) { font-size: 15px !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a) :where(.btn, .btn > span, .tabs > button, .rk-seg > button, .seg > button, .rw-pil > button, summary, label.f, .f > span, td, td > :is(b, span, a, strong), .stock-line > *, .pi > .n, .izin-item > b, .izin-harga, .izin-harga > :is(b, s), .audit-product-title > strong, .rank-i > *, .rk-halo > span, .note p, .note p > b, form.card-b > p, .kd-kv *, .kv *, .row > *):not(:is(.nota, .struk, #print-area) *) { font-size: 14px !important; }
+  html:not(#a#a#a#a) :where(small, .mut, .sm-t, em, .sub, .btn.sm, .badge, .kat, .record-kv > *, .record-summary, .ops-stat > span, .ops-stat > small, .pager > span, .tip-row > span, .side-foot, .side-foot > small, .side-theme > span, .audit-product-title > span, .mobile-hero > p, .mobile-hero > span, .checkout-summary > span, .lap-r > span, .lap-u > span, .izin-alasan, .izin-who, .chip, .pi .sp, .pi .pr > .sm-t, .lap-cin > b, .donut li > *, li > b, li > span, h3 > a):not(:is(.nota, .struk, #print-area) *) { font-size: 13px !important; }
+  html:not(#a#a#a#a) :where(.cek > span, .badge, .kat, time, .lap-tren, .rk-jabatan, .lap-kol span, .lap-grid span, .audit-product-stock > .badge, .pi b.num > small, a.ops-stat > span, summary.record-head small):not(:is(.nota, .struk, #print-area) *) { font-size: 12px !important; }
+  html:not(#a#a#a#a) :where(.record-card h3, #history-cards h3, summary.record-head > strong, .bon-row-main > b, .bon-row-amt > b, .amt, .ops-rec b, .izin-panel h3, .pi .pr > b, .checkout-actions .btn, .dq-card > b, .kasir-card > b, .set-tx > b, .side nav > a > span):not(:is(.nota, .struk, #print-area) *) { font-size: 15px !important; }
+  html:not(#a#a#a#a) :where(.card-h > h2, .card-h h2, .kasir-q, .flow-heading > h2, .rk-tx > b, .lap-r > b, .lap-u > b, .shift-state > a, .mobile-brand strong):not(:is(.nota, .struk, #print-area) *) { font-size: 16px !important; }
+  html:not(#a#a#a#a) :where(.checkout-summary > b, .modal-h > h3, .record-stat b):not(:is(.nota, .struk, #print-area) *) { font-size: 18px !important; }
+  html:not(#a#a#a#a) :where(.rk-halo strong, .ops-stat > b, .cek > b):not(:is(.nota, .struk, #print-area) *) { font-size: 20px !important; }
+  html:not(#a#a#a#a) :where(.mobile-hero > strong, .record-amount):not(:is(.nota, .struk, #print-area) *) { font-size: 22px !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a) :where(.btn, .btn > span, .tabs > button, .rk-seg > button, .seg > button, .chip, summary, td, td > :is(b, span, a, strong), .side nav > a > span, .row > *, .pi > .n, .empty, form.card-b > p, .who > strong, .catalog-feedback, .pay-m > button, .izin-panel h3, .dq-card > b, .f > input, .f > select, .kv *):not(:is(.nota, .struk, #print-area) *) { font-size: 15px !important; }
+  html:not(#a#a#a#a) :where(.btn.sm, .logout-label, th, .sub, .clock, label.f, .f > span, .rank-i > *, .set-val, .ops-stat > span, .kpi .l, .kpi .l > span, .payment-help, .izin-item > b, .izin-harga, .izin-harga > :is(b, s), .note p, .note p > b, .faktur > label, .kb > span, .lap-r > span, .lap-u > span, .row > .sm-t, h3 > a, .bf-act .btn):not(:is(.nota, .struk, #print-area) *) { font-size: 14px !important; }
+  html:not(#a#a#a#a) :where(small, .mut, .sm-t, em, .badge, .kat, .ops-stat > small, .kpi .s, .pager > span, .tip-row > span, .side-foot, .side-foot > small, .side-theme > span, .who > span, .pi .sp, .pi .pr > .sm-t, .izin-alasan, .izin-who, .sc-sub, .faktur > span):not(:is(.nota, .struk, #print-area) *) { font-size: 13px !important; }
+  html:not(#a#a#a#a) :where(.cek > span, .bell > b):not(:is(.nota, .struk, #print-area) *) { font-size: 12px !important; }
+  html:not(#a#a#a#a) :where(.kasir-card > b, .set-tx > b, .pi .pr > b, .kb > b, .amt, .ops-rec b, .payment-heading, .shift-state > a, .topbar > .avatar):not(:is(.nota, .struk, #print-area) *) { font-size: 16px !important; }
+  html:not(#a#a#a#a) :where(.card-h > h2, .kasir-q, .modal-h > h3):not(:is(.nota, .struk, #print-area) *) { font-size: 18px !important; }
+  html:not(#a#a#a#a) :where(.ops-stat > b, .cek > b, .row.total > *, .lap-r > b):not(:is(.nota, .struk, #print-area) *) { font-size: 20px !important; }
+  html:not(#a#a#a#a) :where(.topbar > h1, .flow-heading > h2, .lap-u > b):not(:is(.nota, .struk, #print-area) *) { font-size: 22px !important; }
+  html:not(#a#a#a#a) :where(.kpi > .v):not(:is(.nota, .struk, #print-area) *) { font-size: 28px !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a) :where(.catalog-feedback, .bon-credit-kv > span, .kat-inline label > span, .ops-totals > div, #sumrow > div, .f > b > span, summary > span, .brand-t > span, dt):not(:is(.nota, .struk, #print-area) *) { font-size: 13px !important; }
+  html:not(#a#a#a#a) :where(.choice-step, .mc-txt > b, .mc-price, .po-head > b, .izin-item > a > b, .bon-tl-amt, .si-item b, .laci-r b, .brand-t > strong, #prof-nama, .sidebar nav > a > span):not(:is(.nota, .struk, #print-area) *) { font-size: 15px !important; }
+  html:not(#a#a#a#a) :where(.card-b > h3, .modal-b h3, .laci-r.tot > b):not(:is(.nota, .struk, #print-area) *) { font-size: 16px !important; }
+  html:not(#a#a#a#a) :where(.topbar .mobile-brand > div > span, .ops-totals b, #sumrow b, #bon-summary b, #pl-summary b, #emp-summary b, #cash-summary b):not(:is(.nota, .struk, #print-area) *) { font-size: 18px !important; }
+  html:not(#a#a#a#a) #sumrow b { font-size: clamp(14px, 4.1vw, 16px) !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a) :where(.sidebar nav > a > span):not(:is(.nota, .struk, #print-area) *) { font-size: 15px !important; }
+  html:not(#a#a#a#a) :where(.izin-item > a > b, .choice-step, .mc-txt > b, .kpi .v.io > div, .kpi .up, .kpi .dn, .kpi .v.io b):not(:is(.nota, .struk, #print-area) *) { font-size: 16px !important; }
+  html:not(#a#a#a#a) :where(#bon-summary b, #pl-summary b, #sumrow b, .ops-totals b):not(:is(.nota, .struk, #print-area) *) { font-size: 18px !important; }
+}
+
+/* ===== Alas biru lembut di belakang foto barang =====
+   Birunya biru toko dengan kepekatan rendah; foto tetap di atas dasar putih supaya warna aslinya benar. */
+@media screen {
+  html:not(#a#a#a#a) :is(.pcard, .cart-items .ci, .photo-item) { border: 1px solid rgba(10, 124, 255, .13) !important; background: linear-gradient(115deg, rgba(10, 124, 255, .13), rgba(10, 124, 255, .03) 72%) #fff !important; }
+  html:not(#a#a#a#a) .pcard[data-dipilih] { border-color: #6fb2ff !important; }
+  html:not(#a#a#a#a) :is(.pcard > img, .ci > .ci-img, .photo-item > img, .audit-product-row > img, .kd-foto > img) { background: #fff !important; }
+  html:not(#a#a#a#a) :is(.thumb, .hc-pc img) { border: 0 !important; background: #fff !important; box-shadow: 0 0 0 3px rgba(10, 124, 255, .1) !important; }
+  html:not(#a#a#a#a) .kd-foto { background: linear-gradient(180deg, rgba(10, 124, 255, .13), rgba(10, 124, 255, .05)) #fff !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a) :is(.pcard, .photo-item) { background: linear-gradient(180deg, rgba(10, 124, 255, .12), rgba(10, 124, 255, .03) 78%) #fff !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a) .audit-product-row { border: 1px solid rgba(10, 124, 255, .13) !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c8ca3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat, linear-gradient(115deg, rgba(10, 124, 255, .13), rgba(10, 124, 255, .03) 72%) #fff !important; }
+}
+
+/* ===== Temuan audit ===== */
+input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important; }
+@media screen and (max-width: 860px) {
+  #return-find { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 10px !important; align-items: end !important; }
+  #return-find > label { grid-column: 1 / -1 !important; min-width: 0 !important; }
+  #return-find input { width: 100% !important; min-width: 0 !important; }
+  #return-find > .btn { grid-column: 1 / -1 !important; width: 100% !important; margin: 0 !important; }
+  .kat-inline { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .kat-inline select { padding: 0 30px 0 10px !important; font-size: 14px !important; }
+  #history-cards .record-actions > .btn:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  #history-cards summary h3 { display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; white-space: normal !important; line-height: 1.35 !important; }
+}
+
+/* ===== Status kasir: tulisan kecil dengan satu titik, bukan kapsul ===== */
+@media screen {
+  html:not(#a#a#a#a#a) .shift-state { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  html:not(#a#a#a#a#a) .shift-state > a.shift-indicator { display: inline-flex !important; align-items: center !important; gap: 7px !important; width: auto !important; min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 6px !important; background: none !important; box-shadow: none !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1.5 !important; color: #4a596f !important; }
+  html:not(#a#a#a#a#a) .shift-state > a.shift-indicator::before { content: "" !important; flex: none !important; width: 8px !important; height: 8px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important; background: #1a9b57 !important; box-shadow: none !important; }
+  html:not(#a#a#a#a#a) .shift-state > a.shift-indicator[data-active="false"]::before { background: #d97706 !important; }
+  html:not(#a#a#a#a#a) .shift-state > a.shift-indicator > svg { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .flow-heading { display: flex !important; align-items: center !important; justify-content: space-between !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .flow-heading > .shift-state { order: 2 !important; margin-left: auto !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .mobile-brand .shift-state { display: block !important; line-height: 1 !important; }
+  html:not(#a#a#a#a#a) .mobile-brand .shift-state > a.shift-indicator { position: relative !important; font-size: 13px !important; line-height: 18px !important; color: var(--kp-t, #fff) !important; }
+  html:not(#a#a#a#a#a) .mobile-brand .shift-state > a.shift-indicator::before { background: #5ff0a0 !important; }
+  html:not(#a#a#a#a#a) .mobile-brand .shift-state > a.shift-indicator[data-active="false"]::before { background: #ffc45c !important; }
+  /* daerah sentuh dilebarkan tanpa mengubah tampilan */
+  html:not(#a#a#a#a#a) .mobile-brand .shift-state > a.shift-indicator::after { content: "" !important; position: absolute !important; inset: -26px -14px -10px -6px !important; }
+}
+
+/* ===== Kolom isian: ukuran huruf sama dengan isi halaman ===== */
+@media screen { html:not(#a#a#a) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 15px !important; } }
+@supports (-webkit-touch-callout: none) {
+  /* iPhone memperbesar layar sendiri bila kolom di bawah 16 px */
+  @media screen and (max-width: 860px) { html:not(#a#a#a) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px !important; } }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .cart-items .ci .cart-stock { font-size: 0 !important; line-height: 0 !important; }
+  html:not(#a#a#a#a#a) .cart-items .ci .cart-stock > b { font-size: 13px !important; line-height: 1.5 !important; }
+}
+
+/* ===== Pembayaran QRIS / transfer: bukti bayar dan tanda dana masuk ===== */
+@media screen {
+  html:not(#a#a#a#a#a) .qr-bukti { display: flex !important; align-items: center !important; gap: 8px !important; min-width: 0 !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .qr-judul, html:not(#a#a#a#a#a) .qr-bukti > .qr-ada { flex: 1 1 auto !important; min-width: 0 !important; font-size: 14px !important; font-weight: 500 !important; line-height: 1.4 !important; color: #15233a !important; }
+  html:not(#a#a#a#a#a) .qr-bukti small { font-size: 13px !important; font-weight: 400 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .qr-ada { display: grid !important; justify-items: start !important; gap: 0 !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .qr-ada > b { font-weight: 500 !important; white-space: nowrap !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .qr-ada > button { width: auto !important; min-height: 0 !important; height: 24px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font-size: 13px !important; font-weight: 400 !important; color: #b3261e !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > img { flex: none !important; width: 44px !important; height: 44px !important; border-radius: 10px !important; border: 1px solid #d5e3f4 !important; object-fit: cover !important; background: #fff !important; cursor: zoom-in !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .btn { position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; flex: none !important; width: auto !important; height: 40px !important; min-height: 40px !important; margin: 0 !important; padding: 0 12px !important; border: 1px solid #cfe0f5 !important; border-radius: 12px !important; background: #fff !important; font-size: 13px !important; font-weight: 500 !important; color: #0a57b5 !important; cursor: pointer !important; overflow: hidden !important; }
+  html:not(#a#a#a#a#a) .qr-bukti input[type="file"] { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; font-size: 16px !important; cursor: pointer !important; }
+  html:not(#a#a#a#a#a) .qr-bukti > .btn:focus-within { outline: 2px solid #0a7cff !important; outline-offset: 2px !important; }
+  html:not(#a#a#a#a#a) .qr-cek { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; margin: 0 !important; padding: 12px 14px !important; border: 1px solid #d5e3f4 !important; border-radius: 14px !important; background: #f7fafe !important; cursor: pointer !important; }
+  html:not(#a#a#a#a#a) .qr-cek:has(input:checked) { border-color: #6fb2ff !important; background: #eaf4ff !important; }
+  html:not(#a#a#a#a#a) .qr-cek > input { flex: none !important; width: 20px !important; height: 20px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; accent-color: #0a68d8 !important; }
+  html:not(#a#a#a#a#a) .qr-cek > span { display: grid !important; gap: 1px !important; min-width: 0 !important; line-height: 1.4 !important; }
+  html:not(#a#a#a#a#a) .qr-cek b { font-size: 14px !important; font-weight: 500 !important; color: #15233a !important; }
+  html:not(#a#a#a#a#a) .qr-cek small { font-size: 13px !important; font-weight: 400 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .qr-ref[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .qr-ref:not([hidden]) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; margin: 0 !important; }
+
+  html:not(#a#a#a#a#a) #pay-detail :is(svg.qr, .qr-img) { flex: none !important; width: 96px !important; min-width: 96px !important; height: 96px !important; object-fit: contain !important; }
+  /* Alamat pengiriman: tulis bebas, bagian yang kurang muncul sebagai pilihan kecil */
+  html:not(#a#a#a#a#a) #kirim-box > #alamat { width: 100% !important; height: auto !important; min-height: 68px !important; box-sizing: border-box !important; margin: 0 !important; padding: 11px 14px !important; resize: vertical !important; line-height: 1.5 !important; }
+  html:not(#a#a#a#a#a) .al-pandu { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 8px !important; margin: 0 !important; font-size: 13px !important; line-height: 1.4 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .al-pandu:empty { display: none !important; }
+  html:not(#a#a#a#a#a) .al-pandu > button { width: auto !important; height: 32px !important; min-height: 32px !important; margin: 0 !important; padding: 0 11px !important; border: 1px solid #cfe0f5 !important; border-radius: 10px !important; background: #fff !important; box-shadow: none !important; font-size: 13px !important; font-weight: 500 !important; color: #0a57b5 !important; }
+  html:not(#a#a#a#a#a) .al-pandu > .al-ok { color: #0a6b45 !important; }
+  html:not(#a#a#a#a#a) .al-pandu > button.al-balik { margin-left: auto !important; padding: 0 !important; border: 0 !important; background: none !important; font-weight: 400 !important; color: #5d6b80 !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
+}
+
+/* ===== Kasir: satu kartu untuk tiap tahap pembayaran ===== */
+@media screen {
+  html:not(#a#a#a#a#a) .cart .kt { display: flex !important; flex-direction: column !important; gap: 12px !important; min-width: 0 !important; margin: 0 !important; padding: 16px !important; box-sizing: border-box !important; border: 1px solid #dbe7f5 !important; border-radius: 18px !important; background: #fff !important; }
+  html:not(#a#a#a#a#a) .cart .kt[hidden], html:not(#a#a#a#a#a) .cart :is(#pay, #lanjut, #payment-help)[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .cart .kt > h3 { margin: 0 !important; padding: 0 !important; font-size: 16px !important; font-weight: 600 !important; line-height: 1.4 !important; color: #15233a !important; }
+  html:not(#a#a#a#a#a) .cart .kt > h3 > small { font-size: 13px !important; font-weight: 400 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .cart :is(.pay-m, .order-opts > .seg)::before { content: none !important; display: none !important; }
+  html:not(#a#a#a#a#a) .cart .kt > * { order: 0 !important; margin: 0 !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay { display: flex; flex-direction: column !important; gap: 12px !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > .payment-heading { display: none !important; }
+  html:not(#a#a#a#a#a) .cart #pay-detail { display: flex !important; flex-direction: column !important; gap: 12px !important; order: 4 !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > .kt-metode { order: 1 !important; } html:not(#a#a#a#a#a) .cart .cart-pay > .kt-serah { order: 2 !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > .kt-data { order: 3 !important; } html:not(#a#a#a#a#a) .cart .cart-pay > #customer-options { order: 3 !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > #customer-options { padding: 16px !important; box-sizing: border-box !important; border: 1px solid #dbe7f5 !important; border-radius: 18px !important; background: #fff !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > .payment-help { order: 6 !important; } html:not(#a#a#a#a#a) .cart .cart-pay > #desktop-submit-slot { order: 7 !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay label.f[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > #customer-options > summary { display: none !important; }
+  html:not(#a#a#a#a#a) .cart .kt > :is(.pay-cash, .quick)[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .tn-baris { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; margin-top: 10px !important; font-size: 14px !important; color: #42526a !important; }
+  html:not(#a#a#a#a#a) .tn-baris b { font-size: 16px !important; font-weight: 600 !important; color: #15233a !important; }
+  html:not(#a#a#a#a#a) .nt-terima { width: 100% !important; height: 46px !important; margin-top: 10px !important; }
+  html:not(#a#a#a#a#a) .cart .kt-status { display: grid !important; gap: 8px !important; }
+}
+@media screen and (min-width: 1101px) {
+  html:not(#a#a#a#a#a) aside.cart { max-height: calc(100dvh - 148px) !important; }
+  html:not(#a#a#a#a#a) .cart .kt { padding: 14px !important; }
+  html:not(#a#a#a#a#a) .cart .pay-m { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  html:not(#a#a#a#a#a) .cart .cart-pay > #desktop-submit-slot { position: sticky !important; bottom: 0 !important; z-index: 3 !important; padding: 10px 0 12px !important; background: #fff !important; }
+}
+@media screen and (max-width: 1100px) {
+  /* satu tahap satu layar */
+  html:not(#a#a#a#a#a) .kh-langkah { display: flex !important; align-items: center !important; justify-content: center !important; margin: 0 0 14px !important; padding: 0 !important; list-style: none !important; font-size: 13px !important; line-height: 1.5 !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li { display: flex !important; align-items: center !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li + li::before { content: "→" !important; font-weight: 400 !important; color: #8493a8 !important; }
+  html:not(#a#a#a#a#a) .kh-langkah { gap: 7px !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li { gap: 7px !important; font-weight: 400 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li.lewat { color: #0a57b5 !important; }
+  html:not(#a#a#a#a#a) .kh-langkah > li.on { font-weight: 600 !important; color: #0a57b5 !important; }
+  html:not(#a#a#a#a#a) body:not([data-tahap="metode"]) .cart .cart-pay > :is(.kt-metode, .kt-serah, .kt-data) { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-tahap="metode"] .cart .cart-pay > :is(#pay-detail, #customer-options, #kh-ringkas) { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-tahap="bayar"] .cart .kt-bukti { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-tahap="bukti"] .cart :is(.kt-bayar, #kh-ringkas) { display: none !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) body[data-page="kasir"][data-checkout-step="bayar"] .cart .cart-pay { padding: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart .cart-pay > :is(.kt, #customer-options, #kh-ringkas), html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #pay-detail > .kt { padding: 16px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 2px 12px rgba(20, 50, 92, .06) !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #kh-ringkas { margin: 0 !important; order: 5 !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart .payment-help { order: 6 !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot { margin: 0 !important; border: 0 !important; border-radius: 20px !important; box-shadow: 0 2px 16px rgba(20, 50, 92, .1) !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot > :is(#pay, #lanjut) { grid-area: 2 / 1 / 3 / 3 !important; width: 100% !important; height: 52px !important; border-radius: 14px !important; }
+}
+@media screen and (max-width: 860px) {
+  html[data-theme="black"]:not(#a#a#a#a#a#a) .mobile-brand .shift-indicator[data-active="true"]::before { background: #0b6b3c !important; }
+}
 }

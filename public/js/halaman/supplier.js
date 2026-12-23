@@ -20,7 +20,7 @@
   document.addEventListener('change', e => { const c = e.target.classList; if (!c || !(c.contains('kat-sel') || c.contains('sts-sel'))) return; if (c.contains('kat-sel')) S.katValue = e.target.value; else S.stsValue = e.target.value; katHeads.forEach(s => { s.value = S.katValue; }); stsHeads.forEach(s => { s.value = S.stsValue; }); window.dispatchEvent(new Event('srb:update')); });
 
   /* ---------- Daftar barang + stok di dalam Barang Masuk ---------- */
-  const box = el('section', 'card', '<div class="card-h"><h2>Pilih barang yang dipesan</h2><div class="grow"></div><input type="search" id="bl-q" placeholder="Cari nama / kode barang" style="max-width:240px"></div>' +
+  const box = el('section', 'card', '<div class="card-h"><h2>Pilih barang yang dipesan</h2><div class="grow"></div><input type="search" id="bl-q" placeholder="Cari barang" style="max-width:240px"></div>' +
     '<div class="card-b"><div class="tbl-wrap"><table><thead><tr><th>Barang</th><th>Supplier</th><th class="r">Stok</th><th class="r">Harga modal</th><th class="r">Jumlah pesan</th></tr></thead><tbody id="bl-rows"></tbody></table></div>' +
     '<div class="po-bar" id="po-bar" hidden></div><div class="pager"><span id="bl-info"></span><button type="button" class="btn sm ghost" id="bl-more" hidden>Tampilkan lebih banyak</button></div></div>');
   box.id = 'stock-list';

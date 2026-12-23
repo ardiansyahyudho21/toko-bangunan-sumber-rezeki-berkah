@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#0b74e8">
 <link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Barang &amp; Stok · TB SRB</title>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/print.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/base.css?v=970c1068ff">
+<link rel="stylesheet" href="css/print.css?v=eb78ddb0b7">
+<link rel="stylesheet" href="css/layout.css?v=8dcb1028fa">
+<link rel="stylesheet" href="css/themes.css?v=4c2db2902a">
+<link rel="stylesheet" href="css/ui.css?v=a0ed71ef73">
 <link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/rapi.css">
-<script src="js/pendukung/theme.js"></script>
+<link rel="stylesheet" href="css/rapi.css?v=bd6f319329">
+<script src="js/pendukung/theme.js?v=df8fa14756"></script>
 </head>
 <body data-page="stok" data-title="Barang &amp; Stok" data-roles="kepala">
-<script src="js/pendukung/skeleton.js"></script>
+<script src="js/pendukung/skeleton.js?v=52366c1db3"></script>
 <main id="page-content">
 <div id="stock-menu" class="stock-menu" aria-label="Menu stok">
   <button class="btn primary" type="button" data-stock-view="in"><span data-ic="plus"></span>Tambahkan stok masuk</button>
@@ -60,7 +60,7 @@
     <div class="card-h"><h2>Riwayat Stok</h2>
       <div class="tabs" id="tabs"><button class="on" data-j="">Semua</button><button data-j="masuk">Masuk</button><button data-j="keluar">Keluar (terjual)</button><button data-j="koreksi">Koreksi</button></div>
       <div class="grow"></div>
-      <div class="search" style="position:relative;min-width:180px"><span data-ic="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mut)"></span><input id="mq" type="search" placeholder="Cari barang / nomor referensi…" style="padding-left:34px"></div>
+      <div class="search" style="position:relative;min-width:180px"><span data-ic="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mut)"></span><input id="mq" type="search" placeholder="Cari barang" style="padding-left:34px"></div>
       <select id="mr" style="width:auto"><option value="1">Hari ini</option><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="0">Semua</option></select>
       <button class="btn sm green" id="mxlsx" type="button" data-tip="Mengunduh semua mutasi sesuai filter di layar (bukan hanya halaman ini)"><span data-ic="download" data-s="15"></span> Excel</button>
     </div>
@@ -69,7 +69,7 @@
 </section>
 <section class="card hide" id="sec-rekap">
   <div class="card-h"><h2>Rekap Stok Masuk vs Terjual per Barang</h2><div class="grow"></div>
-    <input id="rq" type="search" placeholder="Cari barang…" style="width:200px">
+    <input id="rq" type="search" placeholder="Cari barang" style="width:200px">
     <select id="rr" style="width:auto"><option value="1">Hari ini</option><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="month">Bulan ini</option><option value="year">Tahun ini</option></select>
     <button class="btn sm green" id="rxlsx" type="button"><span data-ic="download" data-s="15"></span> Excel</button></div>
   <div class="tbl-wrap"><table><thead><tr><th>Barang</th><th>Kategori</th><th class="r">Stok awal</th><th class="r">Masuk</th><th class="r">Terjual</th><th class="r">Koreksi</th><th class="r">Stok akhir</th><th>Status</th></tr></thead><tbody id="rrows"></tbody></table></div>
@@ -79,24 +79,24 @@
 </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/inti/core.js"></script>
-<script src="js/pendukung/ui-base.js"></script>
-<script src="js/inti/seed.js"></script>
-<script src="js/inti/operations-core.js"></script>
-<script src="js/inti/server-bridge.js"></script>
-<script src="js/halaman/foto-produk.js"></script>
-<script src="js/pendukung/img.js"></script>
-<script src="js/inti/boot.js"></script>
-<script src="js/inti/operations-ui.js"></script>
-<script src="js/pendukung/xlsx.js"></script>
-<script src="js/pendukung/export.js"></script>
-<script src="js/halaman/restok.js"></script>
-<script src="js/halaman/stok.js"></script>
-<script src="js/halaman/opname.js"></script>
-<script src="js/halaman/supplier.js"></script>
-<script src="js/pendukung/ui-layout.js"></script>
-<script src="js/pendukung/ringkas.js"></script>
-<script src="js/pendukung/foto-profil.js"></script>
-<script src="js/pendukung/notif.js"></script>
+<script src="js/inti/core.js?v=477fa338f2"></script>
+<script src="js/pendukung/ui-base.js?v=fe6eaf39d8"></script>
+<script src="js/inti/seed.js?v=3ee72cc878"></script>
+<script src="js/inti/operations-core.js?v=7b497f08d2"></script>
+<script src="js/inti/server-bridge.js?v=51eeab55ad"></script>
+<script src="js/halaman/foto-produk.js?v=b0c83e9172"></script>
+<script src="js/pendukung/img.js?v=4523fd40c2"></script>
+<script src="js/inti/boot.js?v=20206ef597"></script>
+<script src="js/inti/operations-ui.js?v=e2e5f05698"></script>
+<script src="js/pendukung/xlsx.js?v=cf18cb62de"></script>
+<script src="js/pendukung/export.js?v=4679b75970"></script>
+<script src="js/halaman/restok.js?v=b4b7e2eb35"></script>
+<script src="js/halaman/stok.js?v=01a38c9cc6"></script>
+<script src="js/halaman/opname.js?v=16fa0a44db"></script>
+<script src="js/halaman/supplier.js?v=4bf92254d4"></script>
+<script src="js/pendukung/ui-layout.js?v=4054486486"></script>
+<script src="js/pendukung/ringkas.js?v=9800453c2a"></script>
+<script src="js/pendukung/foto-profil.js?v=9b596e433e"></script>
+<script src="js/pendukung/notif.js?v=87c694fc7b"></script>
 </body>
 </html>

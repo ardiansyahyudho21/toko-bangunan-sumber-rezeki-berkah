@@ -29,10 +29,10 @@
   sec.className = 'card'; sec.id = 'stock-opname'; sec.hidden = true;
   sec.innerHTML = '<div class="card-h"><h2>Stok Opname</h2><div class="grow"></div><span class="sm-t mut" id="op-last"></span></div>' +
     '<div class="card-b op-wrap"><div class="note" id="op-note"></div>' +
-    '<div class="op-tools"><input type="search" id="op-q" placeholder="Cari nama / kode barang" aria-label="Cari barang opname"><select id="op-kat" aria-label="Kategori"><option value="">Semua kategori</option></select><label class="chk-inline"><input type="checkbox" id="op-only"> Hanya yang sudah diisi</label><button type="button" class="btn green" id="op-xlsx" data-no-icon></button></div>' +
+    '<div class="op-tools"><input type="search" id="op-q" placeholder="Cari barang" aria-label="Cari barang opname"><select id="op-kat" aria-label="Kategori"><option value="">Semua kategori</option></select><label class="chk-inline"><input type="checkbox" id="op-only"> Hanya yang sudah diisi</label><button type="button" class="btn green" id="op-xlsx" data-no-icon></button></div>' +
     '<div class="tbl-wrap"><table class="op-table"><thead><tr><th>Barang</th><th class="r">Stok di web (terbaru)</th><th class="r">Hitung fisik</th><th class="r">Selisih</th></tr></thead><tbody id="op-rows"></tbody></table></div>' +
     '<div class="op-sum" id="op-sum"></div>' +
-    '<label class="f">Catatan opname (opsional)<input id="op-cat" maxlength="300" placeholder="mis. Opname akhir bulan Desember, dihitung oleh Budi"></label>' +
+    '<label class="f">Catatan opname (opsional)<input id="op-cat" maxlength="300" placeholder="mis. Opname akhir bulan"></label>' +
     '<div class="op-act"><button type="button" class="btn ghost" id="op-clear">Kosongkan isian</button><button type="button" class="btn primary" id="op-save">Simpan hasil opname</button></div>' +
     '<h3 class="bon-tl-h" style="margin-top:18px">Riwayat stok opname</h3><div id="op-hist"></div></div>';
   content.appendChild(sec);

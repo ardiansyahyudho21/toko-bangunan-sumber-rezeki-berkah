@@ -55,7 +55,7 @@
   });
   $('koreksi').addEventListener('click', () => {
     const body = document.createElement('div');
-    body.innerHTML = '<div class="form-grid"><label class="f full">Barang<input id="k-p" list="dl-p" placeholder="Ketik nama / kode barang…"></label><label class="f" id="k-wl" hidden>Warna cat<select id="k-w"></select></label><label class="f">Jumlah hasil hitung fisik<input id="k-d" type="number" min="0" step="any" placeholder="Contoh: 18" required></label><div class="note" id="k-preview" role="status">Pilih barang dan isi jumlah fisik. Selisih dihitung otomatis.</div><label class="f">Alasan (wajib)<input id="k-a" required placeholder="rusak, hilang, selisih hitung…"></label></div><div class="note" style="margin-top:10px">Dipakai untuk stok opname: barang rusak/pecah/hilang atau selisih hitung fisik.</div>';
+    body.innerHTML = '<div class="form-grid"><label class="f full">Barang<input id="k-p" list="dl-p" placeholder="Cari barang"></label><label class="f" id="k-wl" hidden>Warna cat<select id="k-w"></select></label><label class="f">Jumlah hasil hitung fisik<input id="k-d" type="number" min="0" step="any" placeholder="Contoh: 18" required></label><div class="note" id="k-preview" role="status">Pilih barang dan isi jumlah fisik. Selisih dihitung otomatis.</div><label class="f">Alasan (wajib)<input id="k-a" required placeholder="rusak, hilang, selisih hitung…"></label></div><div class="note" style="margin-top:10px">Dipakai untuk stok opname: barang rusak/pecah/hilang atau selisih hitung fisik.</div>';
     const physical = body.querySelector('#k-d'), preview = body.querySelector('#k-preview');
     const kw = body.querySelector('#k-w'), kwl = body.querySelector('#k-wl');
     const sysOf = p => SRB.hasWarna(p) ? (kw.value ? SRB.stokW(p, kw.value) : null) : p.stok;
@@ -196,7 +196,7 @@
   ret.className = 'card'; ret.id = 'stock-retur'; ret.hidden = true;
   ret.innerHTML = '<div class="card-h"><h2>Retur ke Supplier (kembalikan ke supplier)</h2></div>' +
     '<div class="card-b">'+
-    '<input type="search" id="sr-q" placeholder="Cari nama barang atau supplier" aria-label="Cari Barang Masuk" style="margin:14px 0 8px">' +
+    '<input type="search" id="sr-q" placeholder="Cari barang" aria-label="Cari Barang Masuk" style="margin:14px 0 8px">' +
     '<div class="rsi-head" aria-hidden="true"><span></span><span>Barang</span><span>Barang masuk</span><span>Jumlah</span><span>Retur</span></div><div id="sr-list"></div></div>';
   content.appendChild(ret);
 
@@ -318,7 +318,7 @@
   rk.innerHTML = '<div class="card-h"><h2>Riwayat lengkap Barang Masuk, Penjualan &amp; Retur ke Supplier</h2></div><div class="card-b">' +
     '<div class="rk-seg" role="tablist" aria-label="Periode rekap"><button type="button" data-rk="d" class="on">Per hari</button><button type="button" data-rk="m">Per bulan</button><button type="button" data-rk="y">Per tahun</button></div>' +
     '<div class="rk-seg rk-kind" role="tablist" aria-label="Jenis catatan"><button type="button" data-rkk="all" class="on">Semua</button><button type="button" data-rkk="in">Barang Masuk</button><button type="button" data-rkk="out">Penjualan</button>' + (own ? '<button type="button" data-rkk="rsi">Retur ke Supplier</button>' : '') + '</div>' +
-    '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><div id="rk-retur" hidden><p class="kasir-q" style="margin:18px 0 8px">Barang masuk yang bisa diretur ke supplier</p><input type="search" id="rk-sr-q" placeholder="Cari nama barang atau supplier" aria-label="Cari Barang Masuk" style="margin:0 0 8px"><div id="rk-sr-list"></div></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
+    '<div id="rk-body"><div class="rk-pick" id="rk-pick"></div><div class="ops-stats" id="rk-stats"></div><p class="kasir-q" id="rk-title" style="margin:16px 0 8px"></p><div id="rk-list"></div><div id="rk-retur" hidden><p class="kasir-q" style="margin:18px 0 8px">Barang masuk yang bisa diretur ke supplier</p><input type="search" id="rk-sr-q" placeholder="Cari barang" aria-label="Cari Barang Masuk" style="margin:0 0 8px"><div id="rk-sr-list"></div></div><button type="button" class="btn ghost" id="rk-more" data-no-icon hidden style="width:100%;margin-top:6px">Tampilkan lebih banyak</button></div></div>';
   content.appendChild(rk);
   let rkMode = 'd', rkN = 30, rkK = 'all';
   const events = () => {
