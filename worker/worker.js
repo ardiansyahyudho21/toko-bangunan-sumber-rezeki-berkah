@@ -1,5 +1,6 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+import { pgDatabase } from "./pg.js";
 
 // server/clock.mjs
 function jakartaDate(NativeDate = globalThis.Date) {
@@ -4593,11 +4594,27 @@ async function isiCocok(url, result) {
   if (sidik === v) COCOK.set(kunci, 1);
   return { cocok: sidik === v, isi };
 }
+/* Letak data toko diatur lewat DATABASE di wrangler.jsonc: "d1" = Cloudflare D1, "supabase" = Supabase (PostgreSQL).
+   BEKU "1" = data hanya bisa dilihat, dipakai beberapa menit saat pemindahan. */
+function pilihDatabase(bindings) {
+  if (bindings.DATABASE !== "supabase") return { DB: bindings.DB.withSession ? bindings.DB.withSession("first-primary") : bindings.DB };
+  const alamat = bindings.HYPERDRIVE?.connectionString || bindings.SUPABASE_DB_URL;
+  if (!alamat) return { DB: null };
+  const DB = pgDatabase(alamat);
+  return { DB, tutup: DB.tutup };
+}
+__name(pilihDatabase, "pilihDatabase");
 var worker_default = { async fetch(request, bindings, ctx) {
   const url = new URL(request.url);
   const allowed = [bindings.APP_ORIGIN, bindings.STAGING_ORIGIN].filter(Boolean);
   if (!allowed.includes(url.origin)) return authJson({ error: "Alamat server tidak sesuai konfigurasi." }, 400);
-  const env = { ...bindings, TUNDA: ctx?.waitUntil ? (p) => ctx.waitUntil(p) : null, APP_ORIGIN: url.origin, CLIENT_IP: request.headers.get("CF-Connecting-IP") || "unknown", DB: bindings.DB.withSession ? bindings.DB.withSession("first-primary") : bindings.DB };
+  if (bindings.BEKU === "1" && url.pathname.startsWith("/api/") && request.method !== "GET") return authJson({ error: "Data toko sedang dipindahkan. Tunggu beberapa menit, lalu ulangi. Belum ada yang tersimpan." }, 503);
+  const { DB, tutup } = pilihDatabase(bindings), tunda = [];
+  if (!DB && url.pathname.startsWith("/api/")) return authJson({ error: "Database belum terhubung." }, 503);
+  const env = { ...bindings, TUNDA: ctx?.waitUntil ? (p) => {
+    tunda.push(p);
+    ctx.waitUntil(p);
+  } : null, APP_ORIGIN: url.origin, CLIENT_IP: request.headers.get("CF-Connecting-IP") || "unknown", DB };
   const response = /* @__PURE__ */ __name(async () => {
     if (url.pathname.startsWith("/api/auth/")) return handleAuth(request, env, async (id) => {
       const r = await handleApi(new Request(env.APP_ORIGIN + "/api/bootstrap"), env, id);
@@ -4632,6 +4649,13 @@ var worker_default = { async fetch(request, bindings, ctx) {
     return new Response(isi, { status: result.status, statusText: result.statusText, headers });
   } catch {
     return authJson({ error: "Server belum dapat memproses permintaan." }, 500);
+  } finally {
+    if (tutup) {
+      const selesai = Promise.allSettled(tunda).then(tutup).catch(() => {
+      });
+      if (ctx?.waitUntil) ctx.waitUntil(selesai);
+      else await selesai;
+    }
   }
 } };
 export {

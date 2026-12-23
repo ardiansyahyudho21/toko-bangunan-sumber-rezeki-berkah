@@ -3,6 +3,8 @@
   "account_id": "9a7176b980d5c1d1b2d014de13c302eb",
   "main": "worker/worker.js",
   "no_bundle": true,
+  "find_additional_modules": true,
+  "rules": [{ "type": "ESModule", "globs": ["pg.js"] }],
   "compatibility_date": "2026-11-08",
   "workers_dev": true,
   "preview_urls": true,
@@ -12,7 +14,10 @@
     "run_worker_first": true,
     "html_handling": "none"
   },
+  // Letak data toko: DATABASE "d1" atau "supabase"; BEKU "1" = hanya bisa dilihat selama pemindahan. Lihat supabase/PINDAH.md.
   "vars": {
+    "DATABASE": "d1",
+    "BEKU": "0",
     "ADMIN_EMAIL": "ardiansyah.yudho21@gmail.com",
     "APP_ORIGIN": "https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev",
     "BREVO_FROM": "ardiansyah.yudho21@gmail.com",
