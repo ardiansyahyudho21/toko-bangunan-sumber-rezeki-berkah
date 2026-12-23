@@ -849,4 +849,39 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   html[data-theme="black"] .order-opts .seg button:not(.on) { color: var(--ink) !important; }
   .mobile-hero #mobile-sales-note { color: #fff !important; }
 }
+
+/* ===== Isian otomatis browser di login: warna kotak rata sampai ikon, huruf tetap sama besar =====
+   Browser mewarnai input saja, jadi warnanya dibatasi ke teks. ::first-line mengatur huruf saat masih pratinjau. */
+@media screen {
+  body[data-page="login"] .lg-card .lg-in > input:-webkit-autofill { -webkit-background-clip: text !important; background-clip: text !important; -webkit-box-shadow: none !important; box-shadow: none !important; -webkit-text-fill-color: #111827 !important; caret-color: #111827; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > input:-webkit-autofill { -webkit-text-fill-color: #f1f5f9 !important; caret-color: #f1f5f9; }
+  body[data-page="login"] .lg-card .lg-in > input:-webkit-autofill::first-line { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; font-size: 17px !important; font-weight: 500 !important; }
+  body[data-page="login"] .lg-card .lg-in > :is(.lg-in-ic, #toggle-password), body[data-page="login"] .lg-card .lg-in > #toggle-password svg { color: #5b6b82 !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > :is(.lg-in-ic, #toggle-password), html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > #toggle-password svg { color: #a9b8ce !important; }
+}
+@media screen and (max-width: 899px) { body[data-page="login"] .lg-card .lg-in > input:-webkit-autofill::first-line { font-size: 16px !important; } }
+
+/* ===== Notifikasi: baris yang bisa diklik, dan kartu nota untuk kasir ===== */
+@media screen {
+  .bell-card a.bp-f .bp-t { color: var(--ink) !important; }
+  .bell-card .bp-go { display: none !important; }
+  .bell-card a.bp-f::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid #5b6b82; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .bell-card a.bp-f:is(:hover, :focus-visible) { background: #eef5ff !important; }
+  .nt-ket { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--mut); }
+  .nt-list { display: grid; gap: 10px; }
+  .nt { margin: 0 !important; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+  .nt > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 14px; list-style: none; cursor: pointer; }
+  .nt > summary::-webkit-details-marker { display: none; }
+  .nt > summary:focus-visible { outline: 3px solid #9cc8ff; outline-offset: -3px; }
+  .nt-kiri, .nt-kanan { display: grid; gap: 2px; min-width: 0; }
+  .nt-kiri { flex: 1; }
+  .nt-kanan { flex: none; text-align: right; }
+  .nt :is(b, span) { font-size: 14.5px; line-height: 1.4; }
+  .nt small { display: block; font-size: 12.5px; line-height: 1.4; font-weight: 400; color: var(--mut); }
+  .nt-isi { padding: 2px 14px 10px; border-top: 1px solid var(--line); }
+  .nt-isi > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 9px 0; }
+  .nt-isi > div + div { border-top: 1px solid var(--line); }
+  .nt-isi > div > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .nt-isi > div > :last-child { flex: none; text-align: right; }
+}
 }

@@ -1640,16 +1640,31 @@
       const masukTunggu = (db.masuk || []).filter(m => m.pending && !m.batal).length;
       const rows = role === 'owner' ? [[SRB.pendingPayments().length, 'pembayaran belum dikonfirmasi Kepala Toko', 'riwayat.html?status=pending'], [SRB.lowStock().length, 'barang habis atau menipis', 'produk.html?f=perlu']]
         : role === 'kepala' ? [[SRB.izinPending ? SRB.izinPending().length : 0, 'permintaan harga dari kasir', 'izin.html'], [SRB.pendingPayments().length, 'pembayaran belum dikonfirmasi', 'riwayat.html?status=pending'], [masukTunggu, 'barang masuk menunggu approve', 'stok.html#in'], [SRB.lowStock().length, 'barang habis atau menipis', 'produk.html?f=perlu']]
-        : [[SRB.pendingPayments().length, 'pembayaran belum dikonfirmasi', '']];
+        : [[SRB.pendingPayments().length, 'pembayaran belum dikonfirmasi', '#nota-tunggu']];   // kasir tidak membuka Riwayat Nota, jadi notanya tampil di kartu
       const total = rows.reduce((t, r) => t + r[0], 0), count = d.getElementById('bell-n');
       count.hidden = !total; count.textContent = total;
       const row = (n, text, href) => {
         const inner = '<span class="bp-c' + (n ? '' : ' zero') + '">' + n + '</span><span class="bp-t">' + text + '</span>' + (href ? '<span class="bp-go" aria-hidden="true">' + SRB.icon('chevron-right', 16) + '</span>' : '');
+        if (href === '#nota-tunggu') return n ? '<a class="bp-f" href="#" role="button" data-nota-tunggu aria-haspopup="dialog">' + inner + '</a>' : '<span class="bp-f">' + inner.replace(/<span class="bp-go".*$/, '') + '</span>';
         return href ? '<a class="bp-f" href="' + href + '">' + inner + '</a>' : '<span class="bp-f">' + inner + '</span>';
       };
       bellPanel.querySelector('.bell-card').innerHTML =
         '<div class="bp-h"><b>Perlu diperiksa</b><span class="bp-sum">' + (total ? total + ' hal' : 'Aman') + '</span></div>' + rows.map(r => row(r[0], r[1], r[2])).join('');
     };
+    /* Kasir: isi notifikasi pembayaran. Hanya melihat; pengecekan uang tetap di Kepala Toko. */
+    const notaTunggu = () => {
+      const list = SRB.pendingPayments().slice().reverse();
+      SRB.modal({ title: 'Pembayaran belum dikonfirmasi', body: '<p class="nt-ket">Uangnya belum dicek Kepala Toko. Ketuk nota untuk melihat isinya.</p><div class="nt-list">' + list.map(x =>
+        '<details class="nt"><summary><span class="nt-kiri"><b>' + SRB.esc(x.pelanggan || 'Umum') + '</b><small>' + SRB.esc(x.no) + '</small><small>' + SRB.fmtDT(x.t) + '</small></span><span class="nt-kanan"><b class="num">' + SRB.rp(x.total) + '</b><small>' + SRB.metodeLabel(x.metode) + '</small></span></summary><div class="nt-isi">' +
+        x.items.map(l => { const p = SRB.P(l[0]); return '<div><span>' + SRB.esc(l[4] || (p ? p.nama : l[0])) + '<small>' + SRB.num(l[1]) + ' ' + SRB.esc(l[5] || (p ? p.satuan : '')) + ' × ' + SRB.rp(l[2]) + '</small></span><b class="num">' + SRB.rp(l[1] * l[2]) + '</b></div>'; }).join('') +
+        '<div class="nt-kasir"><span>Kasir</span><span>' + SRB.esc(x.kasir) + '</span></div></div></details>').join('') + '</div>' });
+    };
+    bellPanel.addEventListener('click', e => {
+      if (e.target.closest('[data-nota-tunggu]')) { e.preventDefault(); bellWrap.classList.remove('peek'); setNotifications(false); notaTunggu(); return; }
+      const a = e.target.closest('a.bp-f'); if (!a) return;
+      setNotifications(false);
+      if (a.hash && a.pathname === location.pathname && a.search === location.search) { e.preventDefault(); history.replaceState(null, '', a.href); location.reload(); }   // sudah di halamannya: muat ulang supaya bagiannya terbuka
+    });
     tick(); bell(); setInterval(tick, 1000); w.addEventListener('srb:update', bell);
     SRB.hc.register('user', () => {
       const me = SRB.session(); if (!me) return '';
