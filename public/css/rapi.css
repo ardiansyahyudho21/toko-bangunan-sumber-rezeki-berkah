@@ -6,6 +6,7 @@
 @font-face { font-family: Poppins; src: url(../assets/font/poppins-500.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: Poppins; src: url(../assets/font/poppins-600.woff2) format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: Poppins; src: url(../assets/font/poppins-700.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Judul"; src: url(../assets/font/inter-judul-700.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: Poppins; src: url(../assets/font/poppins-800.woff2) format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
 
 @layer rapi {
@@ -2169,5 +2170,13 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
   html:not(#a#a#a#a#a) .mobile-menu-sheet > header > .icon-btn.rk-pulang { flex: none !important; margin-left: -8px !important; border-radius: 50% !important; background: none !important; }
   html:not(#a#a#a#a#a) .mobile-menu-sheet > header > .icon-btn.rk-pulang:active { background: var(--kp-k) !important; }
   html:not(#a#a#a#a#a) .mobile-menu-sheet > header > .rk-pulang > svg { width: 26px !important; height: 26px !important; stroke-width: 1.9 !important; }
+}
+/* Login komputer dan iPad mendatar: judul toko memakai font Inter seperti semula, nama toko rapat dengan taglinenya */
+@media screen and (min-width: 900px) {
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-hero h2 { font-family: "Inter Judul", Inter, "Segoe UI", system-ui, sans-serif !important; font-weight: 700 !important; letter-spacing: -.01em !important; }
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-brand strong { line-height: 1.1 !important; }
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-brand span { margin-top: 0 !important; line-height: 1.25 !important; }
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-hero .lg-id h2 { margin: 0 0 8px !important; line-height: 1.1 !important; }
+  html:not(#a#a#a#a#a) body[data-page="login"] .lg-hero p.lg-addr { line-height: 1.35 !important; text-wrap: balance; }
 }
 }

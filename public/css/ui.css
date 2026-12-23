@@ -530,7 +530,7 @@ html[data-theme] body .mobile-bottom-nav{border-top:1px solid var(--line)!import
 */
 html[data-theme] body[data-page="login"]{background:linear-gradient(160deg,#dbe7ff,#c3d6ff)!important;min-height:100vh}
 html[data-theme] body[data-page="login"] .lg{min-height:100vh;display:grid!important;grid-template-columns:1fr minmax(360px,440px)!important;gap:0;padding:clamp(16px,4vw,48px)!important;background:transparent!important}
-html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
+html[data-theme] body[data-page="login"] .lg::before{content:"";position:fixed;inset:clamp(16px,4vw,48px);border-radius:44px;background:#0f1f4a url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat;box-shadow:0 0 0 14px #13254f,0 30px 80px rgba(15,31,74,.35);z-index:0}
 html[data-theme] body[data-page="login"] .lg>*{position:relative;z-index:1}
 html[data-theme] body[data-page="login"] .lg-hero{background:transparent!important;padding:28px!important;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 html[data-theme] body[data-page="login"] .lg-hero::before,html[data-theme] body[data-page="login"] .lg-hero::after{display:none!important}
@@ -571,7 +571,7 @@ html[data-theme] body[data-page="login"] .lg-card .btn.login-password-toggle{bac
 */
 html[data-theme] body[data-page="login"]{background:#0f2a6b!important}
 html[data-theme] body[data-page="login"] .lg{padding:clamp(16px,3vw,32px)!important;grid-template-columns:1fr minmax(360px,420px)!important;gap:24px!important}
-html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat!important}
+html[data-theme] body[data-page="login"] .lg::before{inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(8,24,72,.78) 0%,rgba(8,24,72,.45) 38%,rgba(8,24,72,0) 62%),url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat!important}
 html[data-theme] body[data-page="login"] .lg-hero{padding:clamp(16px,3vw,32px) 8px!important;justify-content:flex-start!important;gap:clamp(48px,14vh,140px)}
 html[data-theme] body[data-page="login"] .lg-brand{background:transparent!important;box-shadow:none!important;padding:0!important;color:#fff}
 html[data-theme] body[data-page="login"] .lg-brand strong{color:#fff!important;font-size:22px}
@@ -599,7 +599,7 @@ html[data-theme] body[data-page="login"] .lg-btn{border-radius:10px!important;he
 html[data-theme] body[data-page="login"] .lg-note{margin-top:22px!important;padding-top:18px;border-top:1px solid #dbe3f3;font-size:15px!important}
 @media(max-width:900px){
  html[data-theme] body[data-page="login"] .lg{grid-template-columns:1fr!important;padding:16px!important;gap:16px!important}
- html[data-theme] body[data-page="login"] .lg::before{background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.2) 45%,rgba(8,24,72,.55) 100%),url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat!important}
+ html[data-theme] body[data-page="login"] .lg::before{background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.2) 45%,rgba(8,24,72,.55) 100%),url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat!important}
  html[data-theme] body[data-page="login"] .lg-hero{min-height:0!important;padding:8px 4px!important;gap:28px}
  html[data-theme] body[data-page="login"] .lg-hero>div:nth-child(2){display:block!important}
  html[data-theme] body[data-page="login"] .lg-hero h2{font-size:32px!important}
@@ -2286,7 +2286,7 @@ html[data-theme] body[data-page=index] #chart-stats small,html[data-theme] body[
 /* ===== Mobile: halaman masuk ringkas (bottom sheet) ===== */
 @media (max-width:860px){
   html[data-theme] body[data-page="login"] .lg{display:flex!important;flex-direction:column;min-height:100dvh;padding:0!important;gap:0!important}
-  html[data-theme] body[data-page="login"] .lg::before{inset:0!important;background:linear-gradient(180deg,rgba(8,24,72,.82) 0%,rgba(8,24,72,.55) 45%,rgba(8,24,72,.2) 100%),url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat!important;border-radius:0!important;box-shadow:none!important}
+  html[data-theme] body[data-page="login"] .lg::before{inset:0!important;background:linear-gradient(180deg,rgba(8,24,72,.82) 0%,rgba(8,24,72,.55) 45%,rgba(8,24,72,.2) 100%),url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat!important;border-radius:0!important;box-shadow:none!important}
   html[data-theme] body[data-page="login"] .lg-hero{min-height:0!important;flex:1 1 auto;padding:22px 20px 18px!important;gap:14px!important;justify-content:flex-start!important}
   html[data-theme] body[data-page="login"] .lg-brand{gap:10px}
   html[data-theme] body[data-page="login"] .lg-logo{width:40px!important;height:40px!important}
@@ -2545,7 +2545,7 @@ html[data-theme="black"] body[data-page="login"] .lg-tip{background:rgba(30,32,3
 /* Login ponsel: foto hanya sebagai banner atas, kartu masuk tidak memenuhi layar */
 @media (max-width:860px){
   html[data-theme] body[data-page="login"] .lg{min-height:100dvh!important;justify-content:flex-start;background:var(--bg,#eef4fb)}
-  html[data-theme] body[data-page="login"] .lg::before{position:absolute!important;inset:0 0 auto 0!important;height:250px!important;border-radius:0 0 28px 28px!important;background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.45) 100%),url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat!important}
+  html[data-theme] body[data-page="login"] .lg::before{position:absolute!important;inset:0 0 auto 0!important;height:250px!important;border-radius:0 0 28px 28px!important;background:linear-gradient(180deg,rgba(8,24,72,.7) 0%,rgba(8,24,72,.45) 100%),url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat!important}
   html[data-theme] body[data-page="login"] .lg-hero{flex:0 0 auto!important;height:250px;padding:20px 20px 0!important;gap:10px!important;justify-content:flex-start!important;position:relative}
   html[data-theme] body[data-page="login"] .lg-hero h2{font-size:24px!important;line-height:1.2!important}
   html[data-theme] body[data-page="login"] .lg-main{flex:0 0 auto!important;position:relative;margin:-34px 14px 20px;padding:0!important;align-items:flex-start!important}
@@ -2560,7 +2560,7 @@ html[data-theme] body .sidebar .brand-t span{display:block;white-space:nowrap;fo
 
 /* ===== Halaman Masuk (masuk.html): kartu kaca di atas foto toko, terpisah dari halaman depan ===== */
 html[data-theme] body.masuk[data-page="login"] .lg{display:flex!important;align-items:center;justify-content:center;min-height:100dvh;padding:28px 16px!important;position:relative;background:#0b2a55!important}
-html[data-theme] body.masuk[data-page="login"] .lg::before{display:block!important;content:"";position:fixed!important;inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(10,40,90,.35) 0%,rgba(10,40,90,.15) 50%,rgba(10,40,90,.5) 100%),url("../assets/ilustrasi/foto-toko-2.webp") center/cover no-repeat!important;filter:saturate(1.05);z-index:0}
+html[data-theme] body.masuk[data-page="login"] .lg::before{display:block!important;content:"";position:fixed!important;inset:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(10,40,90,.35) 0%,rgba(10,40,90,.15) 50%,rgba(10,40,90,.5) 100%),url("../assets/ilustrasi/foto-toko-3.webp") center/cover no-repeat!important;filter:saturate(1.05);z-index:0}
 html[data-theme] body.masuk[data-page="login"] .lg::after{display:none!important}
 html[data-theme] body.masuk[data-page="login"] .lg-hero{position:absolute!important;top:0;left:0;right:0;height:auto!important;flex:none!important;padding:18px 26px!important;background:transparent!important;z-index:2}
 html[data-theme] body.masuk[data-page="login"] .lg-hero .lg-id,html[data-theme] body.masuk[data-page="login"] .lg-hero>div:last-child{display:none!important}

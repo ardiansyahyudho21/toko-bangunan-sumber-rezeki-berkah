@@ -1,9 +1,11 @@
-/* Tema tampilan: "system" (mengikuti sistem perangkat), "blue" (terang), "black" (gelap). */
+/* Tema tampilan: "blue" (terang, tampilan awal), "black" (gelap), "system" (mengikuti sistem perangkat).
+   Hanya pilihan yang ditekan pengguna yang disimpan, dan pilihan itu terus dipakai. */
 (()=>{const key='srb-theme',mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
-const norm=v=>v==='system'||v==='blue'||v==='black'?v:'system';
+const norm=v=>v==='system'||v==='blue'||v==='black'?v:'blue';
 const resolve=v=>v==='system'?(mq&&mq.matches?'black':'blue'):v;
 function apply(value){value=norm(value);const theme=resolve(value);document.documentElement.dataset.theme=theme;document.documentElement.dataset.themeMode=value;document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===value;b.setAttribute('aria-pressed',String(active));if(b.classList.contains('btn'))b.classList.toggle('primary',active);});const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=!matchMedia('(max-width:899px)').matches?(theme==='blue'?'#173b70':'#111112'):theme==='blue'||document.querySelector('.lg')?'#0b74e8':'#254b77';}
-let saved;try{saved=localStorage.getItem(key);if(!localStorage.getItem('srb-theme-v3')){if(!saved)saved='system';localStorage.setItem(key,saved);localStorage.setItem('srb-theme-v3','1')}}catch{saved='system'}
+/* Versi lama menulis "system" sendiri tanpa dipilih; dibersihkan satu kali supaya tampilan awal menjadi terang. */
+let saved=null;try{saved=localStorage.getItem(key);if(!localStorage.getItem('srb-theme-v4')){if(saved==='system'){saved=null;localStorage.removeItem(key)}localStorage.removeItem('srb-theme-v3');localStorage.setItem('srb-theme-v4','1')}}catch{}
 apply(saved);
 if(mq){const on=()=>{if(norm(saved)==='system')apply(saved)};mq.addEventListener?mq.addEventListener('change',on):mq.addListener(on)}
 document.addEventListener('DOMContentLoaded',()=>apply(saved));
@@ -16,7 +18,7 @@ window.addEventListener('storage',e=>{if(e.key===key){saved=e.newValue;apply(sav
 const L={system:'Ikuti sistem',blue:'Mode terang',black:'Mode gelap'};
 const html=()=>'<div class="theme-switch" role="group" aria-label="Tampilan terang atau gelap">'+['system','blue','black'].map(k=>'<button type="button" data-theme-choice="'+k+'" aria-pressed="false" aria-label="'+L[k]+'" title="'+L[k]+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[k]+'</svg></button>').join('')+'</div>';
 window.srbThemeSwitch=html;
-document.addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.lg')||document.querySelector('.theme-switch'))return;const w=document.createElement('div');w.className='theme-float';w.innerHTML=html();document.body.appendChild(w);let m='system';try{m=localStorage.getItem('srb-theme')||'system'}catch{}w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===m)));if(window.srbApplyTheme)window.srbApplyTheme()});
+document.addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.lg')||document.querySelector('.theme-switch'))return;const w=document.createElement('div');w.className='theme-float';w.innerHTML=html();document.body.appendChild(w);let m='blue';try{m=localStorage.getItem('srb-theme')||'blue'}catch{}w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===m)));if(window.srbApplyTheme)window.srbApplyTheme()});
 })();
 /* Garis tepi penanda pilihan hanya tampil saat memakai papan ketik, tidak muncul sendiri setelah layar disentuh. */
 (()=>{const h=document.documentElement;addEventListener('keydown',e=>{if(e.key==='Tab'||/^Arrow/.test(e.key))h.classList.add('papan')},true);for(const n of ['pointerdown','touchstart'])addEventListener(n,()=>h.classList.remove('papan'),{capture:true,passive:true})})();
