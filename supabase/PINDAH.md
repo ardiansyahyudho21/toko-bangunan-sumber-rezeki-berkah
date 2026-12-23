@@ -8,7 +8,7 @@ Aplikasi bisa memakai dua tempat data, dipilih lewat `wrangler.jsonc`:
 | `DATABASE: "supabase"` | Data di Supabase (PostgreSQL) |
 | `BEKU: "1"` | Data hanya bisa dilihat. Dipakai beberapa menit saat pemindahan |
 
-Worker tersambung ke Supabase lewat Hyperdrive `tb-srb-supabase` (binding `HYPERDRIVE`), karena server Cloudflare menolak sertifikat Supabase bila disambung langsung. Alamat dan password hanya ada di Hyperdrive, tidak pernah ditulis di repo. Simpanan jawaban Hyperdrive harus tetap mati supaya stok selalu terbaru.
+Worker tersambung ke Supabase lewat Hyperdrive `tb-srb-supabase` (binding `HYPERDRIVE`), karena server Cloudflare menolak sertifikat Supabase bila disambung langsung. Hyperdrive memakai alamat langsung `db.<proyek>.supabase.co`, bukan pooler. Alamat dan password hanya ada di Hyperdrive, tidak pernah ditulis di repo. Simpanan jawaban Hyperdrive harus tetap mati supaya stok selalu terbaru.
 
 Paket gratis: Hyperdrive 100.000 perintah per hari, Supabase 5 GB lalu lintas per bulan. Karena itu pengecekan rutin dibuat satu perintah, dan server hanya mengambil baris yang berubah (`supabase/skema-2.sql`).
 

@@ -2340,17 +2340,17 @@ var CEK = `SELECT (SELECT revision FROM app_meta WHERE id=1) AS revision
   AND EXISTS (SELECT 1 FROM app_records m, app_records u WHERE m.kind='members' AND m.idx>=0 AND u.kind='users' AND u.idx>=0
     AND m.payload::jsonb->>'subject'='local:'||s.username AND m.payload::jsonb->'active' IS DISTINCT FROM 'false'::jsonb
     AND u.payload::jsonb->>'username'=m.payload::jsonb->>'username' AND u.payload::jsonb->'aktif' IS DISTINCT FROM 'false'::jsonb)`;
-function pgDatabase(alamat) {
+function pgDatabase(alamat, hyperdrive = false) {
   const lokal = /@(127\.0\.0\.1|localhost)[:/]/.test(alamat);
   let sql = null;
   const buka = () => sql ??= src_default(alamat, {
     max: 1,
-    prepare: false,
+    prepare: hyperdrive,
     fetch_types: false,
     connect_timeout: 15,
     onnotice: () => {
     },
-    ssl: lokal || /\.hyperdrive\.local/.test(alamat) ? false : "require",
+    ssl: lokal || hyperdrive ? false : "require",
     types: { bigint: { to: 20, from: [20], serialize: String, parse: Number } }
   });
   const pernyataan = (text, args = []) => ({ text, args, bind: (...isi) => pernyataan(text, isi) });
@@ -2361,11 +2361,11 @@ function pgDatabase(alamat) {
       const jalan = daftar.map((s) => /^\s*CREATE TABLE IF NOT EXISTS/i.test(s.text) ? null : { sql: kePostgres(s.text), args: s.args });
       if (jalan.every((s) => !s)) return Promise.resolve(daftar.map(() => ({ results: [], meta: { changes: 0 } })));
       const hasil = (r, baca2) => ({ results: [...r], meta: { changes: baca2 ? 0 : r.count ?? 0 } });
-      if (jalan.length === 1) return buka().unsafe(jalan[0].sql, jalan[0].args).then((r) => [hasil(r, /^\s*select/i.test(jalan[0].sql))]);
+      if (jalan.length === 1) return buka().unsafe(jalan[0].sql, jalan[0].args, { prepare: hyperdrive }).then((r) => [hasil(r, /^\s*select/i.test(jalan[0].sql))]);
       const baca = jalan.every((s) => !s || /^\s*select/i.test(s.sql));
       return buka().begin(baca ? "isolation level repeatable read read only" : "", (tx) => Promise.all(jalan.map(async (s) => {
         if (!s) return { results: [], meta: { changes: 0 } };
-        return hasil(await tx.unsafe(s.sql, s.args), baca);
+        return hasil(await tx.unsafe(s.sql, s.args, { prepare: hyperdrive }), baca);
       })));
     },
     // Hasil: nomor revisi, atau null bila sesi atau akun tidak berlaku.

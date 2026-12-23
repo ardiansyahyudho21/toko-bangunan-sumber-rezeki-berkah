@@ -34,13 +34,14 @@ const CEK = `SELECT (SELECT revision FROM app_meta WHERE id=1) AS revision
     AND m.payload::jsonb->>'subject'='local:'||s.username AND m.payload::jsonb->'active' IS DISTINCT FROM 'false'::jsonb
     AND u.payload::jsonb->>'username'=m.payload::jsonb->>'username' AND u.payload::jsonb->'aktif' IS DISTINCT FROM 'false'::jsonb)`;
 
-export function pgDatabase(alamat) {
+// Lewat Hyperdrive: enkripsi diurus Cloudflare, dan perintah harus disiapkan (prepare) supaya tidak macet.
+export function pgDatabase(alamat, hyperdrive = false) {
   const lokal = /@(127\.0\.0\.1|localhost)[:/]/.test(alamat);
   let sql = null;
   // Sambungan baru dibuka saat pertama kali dipakai, jadi berkas CSS/JS/gambar tidak menyentuh database.
   const buka = () => sql ??= postgres(alamat, {
-    max: 1, prepare: false, fetch_types: false, connect_timeout: 15, onnotice: () => {},
-    ssl: lokal || /\.hyperdrive\.local/.test(alamat) ? false : 'require',
+    max: 1, prepare: hyperdrive, fetch_types: false, connect_timeout: 15, onnotice: () => {},
+    ssl: lokal || hyperdrive ? false : 'require',
     types: { bigint: { to: 20, from: [20], serialize: String, parse: Number } }
   });
   const pernyataan = (text, args = []) => ({ text, args, bind: (...isi) => pernyataan(text, isi) });
@@ -52,12 +53,12 @@ export function pgDatabase(alamat) {
       if (jalan.every(s => !s)) return Promise.resolve(daftar.map(() => ({ results: [], meta: { changes: 0 } }))); // tabel sudah ada di supabase/skema.sql
       const hasil = (r, baca) => ({ results: [...r], meta: { changes: baca ? 0 : r.count ?? 0 } });
       // Satu perintah sudah utuh dengan sendirinya, jadi tidak perlu dibungkus transaksi.
-      if (jalan.length === 1) return buka().unsafe(jalan[0].sql, jalan[0].args).then(r => [hasil(r, /^\s*select/i.test(jalan[0].sql))]);
+      if (jalan.length === 1) return buka().unsafe(jalan[0].sql, jalan[0].args, { prepare: hyperdrive }).then(r => [hasil(r, /^\s*select/i.test(jalan[0].sql))]);
       const baca = jalan.every(s => !s || /^\s*select/i.test(s.sql));
       return buka().begin(baca ? 'isolation level repeatable read read only' : '', tx =>
         Promise.all(jalan.map(async s => {
           if (!s) return { results: [], meta: { changes: 0 } };
-          return hasil(await tx.unsafe(s.sql, s.args), baca);
+          return hasil(await tx.unsafe(s.sql, s.args, { prepare: hyperdrive }), baca);
         })));
     },
     // Hasil: nomor revisi, atau null bila sesi atau akun tidak berlaku.

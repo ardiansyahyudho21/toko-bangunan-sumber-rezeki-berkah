@@ -115,11 +115,15 @@ try {
 if (process.argv.includes('--hyperdrive')) {
   const NAMA = 'tb-srb-supabase', diam = { ...env, WRANGLER_WRITE_LOGS: 'false' };
   const daftar = async () => (await jalan(WRANGLER, ['hyperdrive', 'list', ...AKUN], { env: diam, encoding: 'utf8' })).stdout.split('\n').find(b => b.includes(NAMA))?.match(/[0-9a-f]{32}/)?.[0];
+  // Hyperdrive macet bila lewat pooler Supabase, jadi dipakai alamat langsung (db.<proyek>.supabase.co).
+  const u = new URL(alamat), proyek = u.username.split('.')[1];
+  if (proyek) { u.hostname = `db.${proyek}.supabase.co`; u.port = '5432'; u.username = 'postgres'; }
+  const langsung = u.href;
   console.log('Membuat jalur Hyperdrive ' + NAMA + '...');
   try {
     const id = await daftar();
-    await jalan(WRANGLER, ['hyperdrive', ...(id ? ['update', id] : ['create', NAMA]), '--connection-string', alamat, '--caching-disabled', '--sslmode', 'require', ...AKUN], { env: diam, encoding: 'utf8' });
+    await jalan(WRANGLER, ['hyperdrive', ...(id ? ['update', id] : ['create', NAMA]), '--connection-string', langsung, '--caching-disabled', '--origin-connection-limit', '10', '--sslmode', 'require', ...AKUN], { env: diam, encoding: 'utf8' });
     console.log('Selesai. Nomor Hyperdrive: ' + await daftar());
-  } catch (e) { berhenti('Hyperdrive gagal dibuat: ' + (String(e.stderr || '') + String(e.stdout || '')).replaceAll(alamat, '[alamat]').slice(0, 500)); }
+  } catch (e) { berhenti('Hyperdrive gagal dibuat: ' + (String(e.stderr || '') + String(e.stdout || '')).replaceAll(alamat, '[alamat]').replaceAll(langsung, '[alamat]').slice(0, 500)); }
   console.log('Situs toko masih memakai D1 sampai DATABASE diganti.');
 }

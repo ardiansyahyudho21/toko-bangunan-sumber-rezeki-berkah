@@ -16,7 +16,7 @@
   },
   // Letak data toko: DATABASE "d1" atau "supabase"; BEKU "1" = hanya bisa dilihat selama pemindahan. Lihat supabase/PINDAH.md.
   "vars": {
-    "DATABASE": "d1",
+    "DATABASE": "supabase",
     "BEKU": "0",
     "ADMIN_EMAIL": "ardiansyah.yudho21@gmail.com",
     "APP_ORIGIN": "https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev",
@@ -24,6 +24,7 @@
     "MAIL_FROM": "onboarding@resend.dev",
     "MAIL_NAME": "TB SRB"
   },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "4129fa6912d64b96b4130ad4c50b44d5" }],
   "d1_databases": [
     {
       "binding": "DB",

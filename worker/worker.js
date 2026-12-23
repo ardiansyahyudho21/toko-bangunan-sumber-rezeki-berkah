@@ -4618,7 +4618,7 @@ function pilihDatabase(bindings) {
   if (bindings.DATABASE !== "supabase") return { DB: bindings.DB.withSession ? bindings.DB.withSession("first-primary") : bindings.DB };
   const alamat = bindings.HYPERDRIVE?.connectionString || bindings.SUPABASE_DB_URL;
   if (!alamat) return { DB: null };
-  const DB = pgDatabase(alamat);
+  const DB = pgDatabase(alamat, !!bindings.HYPERDRIVE);
   DB.asal = "supabase";
   return { DB, tutup: DB.tutup };
 }
