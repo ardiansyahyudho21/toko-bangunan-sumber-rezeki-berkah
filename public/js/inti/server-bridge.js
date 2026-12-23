@@ -26,7 +26,7 @@
     try{const r=request('/api/operation',{operation,args,revision,requestId});try{sessionStorage.removeItem(key);}catch{}S.saveCount=(S.saveCount||0)+1;notify();return r.result;}
     catch(e){if(data)notify();throw e;}finally{busy=false;}
   }
-  S.serverMode=true;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
+  S.serverMode=true;S.revisi=()=>revision;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
   S.login=()=>{location.href='/login.html';};S.loginLock=()=>0;
   S.logout=()=>{request('/api/auth/logout',{});location.href='/login.html';};
   S.P=id=>data.products.find(p=>p.id===id);

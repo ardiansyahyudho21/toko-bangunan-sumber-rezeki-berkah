@@ -8,30 +8,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const role = (S.session() || {}).role, HOME = { owner: 'index', kepala: 'stok', kasir: 'kasir' }[role] || 'index';
   const svg = (d, n) => '<svg viewBox="0 0 24 24" width="' + (n || 24) + '" height="' + (n || 24) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const I = {
-    laporan: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', nota: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    grafik: '<rect x="4" y="10" width="4" height="10"/><rect x="10" y="5" width="4" height="15"/><rect x="16" y="13" width="4" height="7"/>', laporan: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', nota: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     barang: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>', truk: '<path d="M2 6h12v10H2z"/><path d="M14 10h4l4 3v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
     orang: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6"/>', uang: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
     cek: '<polyline points="20 6 9 17 4 12"/>', atur: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',
     toko: '<path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>', data: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-    buku: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>', rumah: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>', kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', saring: '<path d="M3 5h18M6 12h12M10 19h4"/>'
+    buku: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>', rumah: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>', kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', saring: '<path d="M3 5h18M6 12h12M10 19h4"/>', hari: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', kosong: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m9.5 10.5 5 5M14.5 10.5l-5 5"/>', kiri: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>', panah: '<path d="m9 6 6 6-6 6"/>'
   };
-  const T = (h, t, i) => ({ h, t, i });   // tautan tambahan, hanya di mobile
+  const T = (h, t, i, d) => ({ h, t, i, d });   // tautan tambahan, hanya di mobile
+  /* Tiap baris: judul kartu, ikon, isi halaman menunya (atau satu alamat langsung), keterangan. */
   const MENU = {
     index: { wadah: '.dash-quick .dq-grid', kartu: '.dq-card', grup: [
-      ['Laporan', 'laporan', ['laporan.html#keuangan', 'laporan.html', 'laporan.html#beli', T('laporan.html#jurnal', 'Jurnal & Neraca Saldo', 'buku')]],
-      ['Nota & Persetujuan', 'nota', ['riwayat.html', 'izin.html']],
-      ['Barang & Pengaturan', 'barang', ['produk.html', T('pengaturan.html', 'Pengaturan Toko', 'atur')]]] },
+      ['Laporan', 'laporan', ['laporan.html#keuangan', 'laporan.html', 'laporan.html#beli', T('laporan.html#jurnal', 'Jurnal & Neraca Saldo', 'buku', 'Catatan debit, kredit, dan saldo akun')], 'Keuangan, penjualan, jurnal'],
+      ['Nota & Persetujuan', 'nota', ['riwayat.html', 'izin.html'], 'Riwayat nota, izin harga'],
+      ['Barang', 'barang', ['.mobile-search', 'produk.html', T('produk.html?f=habis', 'Barang Habis', 'kosong', 'Barang yang stoknya 0')], 'Cari barang, harga, stok'],
+      ['Pengaturan Toko', 'atur', 'pengaturan.html', 'Akun, nota, dan data toko']] },
     stok: { wadah: '#stock-menu .kasir-cards', kartu: '.kasir-card', grup: [
-      ['Barang', 'barang', ['produk.html', 'opname']],
-      ['Supplier', 'truk', ['in', 'retur', 'supplier']],
-      ['Penjualan & Riwayat', 'nota', ['out', 'history', T('riwayat.html', 'Riwayat Nota', 'nota')]],
-      ['Pelanggan & BON', 'orang', [T('pelanggan.html', 'Pelanggan', 'orang'), T('bon.html', 'BON Pelanggan', 'buku')]],
-      ['Uang Toko & Persetujuan', 'uang', [T('operasional.html', 'Uang Toko & Retur', 'uang'), T('izin.html', 'Persetujuan Harga', 'cek')]]] },
+      ['Barang', 'barang', ['produk.html', 'opname'], 'Daftar dan stok opname'],
+      ['Supplier', 'truk', ['in', 'retur', 'supplier'], 'Pesan, retur, dan tagihan'],
+      ['Penjualan & Riwayat', 'nota', ['out', 'history', T('riwayat.html', 'Riwayat Nota', 'nota', 'Cari dan periksa semua nota')], 'Barang terjual dan nota'],
+      ['Pelanggan & BON', 'orang', [T('pelanggan.html', 'Pelanggan', 'orang', 'Data dan riwayat belanja pelanggan'), T('bon.html', 'BON Pelanggan', 'buku', 'Tagihan dan jatuh tempo')], 'Data dan tagihan BON'],
+      ['Uang Toko & Izin', 'uang', [T('operasional.html', 'Uang Toko & Retur', 'uang', 'Kas, karyawan, dan retur penjualan'), T('izin.html', 'Persetujuan Harga', 'cek', 'Permintaan harga dari kasir')], 'Kas, retur, izin harga'],
+      ['Kegiatan Hari Ini', 'hari', ['#sc-stats'], 'Masuk, terjual, dan retur']] },
     pengaturan: { wadah: '.set-tiles', kartu: '.set-tile', grup: [
-      ['Akun', 'orang', ['#profil', '#akun', '#password']],
-      ['Toko', 'toko', ['#toko', '#nota', '#ongkir']],
-      ['Tampilan & Data', 'data', ['#tema', '#data', '#zona']]] }
+      ['Akun', 'orang', ['#profil', '#akun', '#password'], 'Profil, akun, password'],
+      ['Toko', 'toko', ['#toko', '#nota', '#ongkir'], 'Identitas, nota, ongkir'],
+      ['Tampilan & Data', 'data', ['#tema', '#data', '#zona'], 'Tema dan cadangan data']] }
   };
+  /* Keterangan pendek untuk kartu yang keterangan aslinya panjang. */
+  const PENDEK = { 'stok|produk.html': 'Harga, foto, rak, dan kode', 'stok|opname': 'Cocokkan dengan stok gudang', 'stok|in': 'Pesan ke supplier dan catat', 'stok|retur': 'Barang rusak atau salah kirim', 'stok|supplier': 'Tagihan dan jadwal sales', 'stok|out': 'Barang terjual dari kasir', 'stok|history': 'Rekap hari, bulan, dan tahun', 'pengaturan|#data': 'Cadangan dan unduh Excel' };
   const asal = [];   // [elemen, penanda tempat asal]
   const pindah = (el, ke) => { const m = document.createComment('asal'); el.before(m); asal.push([el, m]); ke.append(el); };
   const lipat = (judul, ikon, cls, nama) => {
@@ -40,21 +45,32 @@ document.addEventListener('DOMContentLoaded', () => {
     d.querySelector('b').textContent = judul; return d;
   };
   const baru = [];
+  /* Kartu panjang. Tanpa alamat berarti membuka halaman menu berisi kartu-kartu fiturnya. */
+  const kartuMenu = (judul, ikon, ket, alamat) => {
+    const a = document.createElement('a'); a.href = alamat || '#'; a.className = 'rk-lipat rk-langsung';
+    a.innerHTML = '<span class="rk-ic">' + svg(I[ikon], 24) + '</span><span class="rk-tx"><b></b><small></small></span><span class="rk-pn">' + svg(I.panah, 20) + '</span>';
+    a.querySelector('b').textContent = judul; a.querySelector('small').textContent = ket;
+    if (!alamat) { a.setAttribute('role', 'button'); a.addEventListener('click', e => { e.preventDefault(); history.pushState({ rk: judul }, ''); buka(judul, true); }); }
+    baru.push(a); return a;
+  };
   const pasang = () => {
     const m = MENU[page], w = m && $(m.wadah);
     if (w) {
       const cari = k => [...w.querySelectorAll(m.kartu)].find(e => (e.dataset.stockView || e.getAttribute('href')) === k);
-      m.grup.forEach(([judul, ikon, isi]) => {
-        const d = lipat(judul, ikon, 'rk-grup', 'rk-menu'), box = d.querySelector('.rk-isi'), nama = [];
+      m.grup.forEach(([judul, ikon, isi, ket]) => {
+        if (typeof isi === 'string') { w.append(kartuMenu(judul, ikon, ket, isi)); return; }   // satu tujuan saja: langsung membuka halamannya
+        const box = document.createElement('section'); box.className = 'rk-menu'; box.dataset.judul = judul; box.setAttribute('aria-label', judul);
         isi.forEach(k => {
-          if (k.h) { const a = document.createElement('a'); a.href = k.h; a.className = m.kartu.slice(1) + ' rk-tambah'; a.innerHTML = '<span class="ic">' + svg(I[k.i]) + '</span><b></b>'; a.querySelector('b').textContent = k.t; box.append(a); nama.push(k.t); return; }
-          const c = cari(k); if (c) { nama.push(c.querySelector('b').textContent.trim()); pindah(c, box); }
+          if (k.h) { const a = document.createElement('a'); a.href = k.h; a.className = m.kartu.slice(1) + ' rk-tambah'; a.innerHTML = '<span class="ic">' + svg(I[k.i]) + '</span><b></b><small></small>'; a.querySelector('b').textContent = k.t; a.querySelector('small').textContent = k.d; box.append(a); return; }
+          const c = page !== 'pengaturan' && /^[.#]/.test(k) ? $(k) : cari(k); if (!c) return; pindah(c, box);
+          const d = PENDEK[page + '|' + k], b = d && c.querySelector('b'); if (b) { const e = document.createElement('small'); e.className = 'rk-d'; e.textContent = d; b.after(e); baru.push(e); }
         });
-        if (!nama.length) return;
-        d.querySelector('small').textContent = nama.map(n => n.replace(/^Laporan /, '')).join(' · '); w.append(d); baru.push(d);
+        if (!box.children.length) return;
+        w.append(kartuMenu(judul, ikon, ket), box); baru.push(box);
       });
       w.classList.add('rk-wadah');
     }
+    if (w) depan(w);
     if (page === 'laporan') document.querySelectorAll('#v-penjualan .tbl-wrap').forEach(t => {
       const h = t.closest('.card').querySelector('h2'), d = lipat(h ? 'Lihat rincian' : 'Rincian per periode', '', 'rk-tabel');
       t.before(d); pindah(t, d.querySelector('.rk-isi')); baru.push(d);
@@ -62,7 +78,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const f = page === 'bon' && $('#bon-filter-bar');
     if (f) { const d = lipat('Filter & unduh', 'saring', 'rk-filter'); f.append(d); f.querySelectorAll(':scope > :is(.bf-s,.bf-d,.bf-act,.bf-more)').forEach(e => pindah(e, d.querySelector('.rk-isi'))); d.querySelector('small').textContent = 'Status, jatuh tempo, Excel, rangkap nota'; baru.push(d); }
   };
+  /* Beranda HP: sapaan di bagian atas, satu kartu utama, lalu kartu menu. Kartu yang diketuk membuka halaman menunya;
+     tombol kembali di kiri atas maupun tombol kembali HP menutupnya lagi. */
+  const depanAda = page === HOME && role !== 'kasir', body = document.body, DATA = 'Grafik & Cadangan';
+  let pantau = [], aktif = '', tampil = () => {}, judulAsal = null;
+  const buka = (judul, dariKetuk) => {
+    const daftar = [...document.querySelectorAll('.rk-menu')], t = daftar.find(e => e.dataset.judul === judul), label = $('.mobile-brand span');
+    daftar.forEach(e => e.classList.toggle('buka', e === t)); aktif = t ? judul : '';
+    if (t && t.matches('details')) { t.open = true; if (S.fitChart) S.fitChart(); }
+    if (label) { if (t) { if (judulAsal === null) judulAsal = label.textContent; label.textContent = judul; } else if (judulAsal !== null) { label.textContent = judulAsal; judulAsal = null; } }
+    tampil();
+    if (dariKetuk) { scrollTo(0, 0); const b = $('.rk-balik'); if (b) b.focus({ preventScroll: true }); }
+  };
+  addEventListener('popstate', e => { if (mq.matches && $('.rk-menu')) { buka((e.state || {}).rk || ''); scrollTo(0, 0); } });
+  const depan = w => {
+    const pc = document.getElementById('page-content'), menu = $('#stock-menu') || $('.set-tiles'), hero = $('.mobile-hero');
+    let utama = hero;
+    if (hero) {
+      const i = document.createElement('span'); i.className = 'rk-ic'; i.innerHTML = svg(I.uang, 26); hero.prepend(i); baru.push(i);
+      const g = $('.simple-reports');
+      if (g) { g.classList.add('rk-menu'); g.dataset.judul = DATA; w.append(kartuMenu(DATA, 'grafik', 'Dashboard dan cadangan')); }
+    }
+    if (page === 'stok') {
+      utama = document.createElement('section'); utama.className = 'rk-utama'; utama.setAttribute('aria-label', 'Kondisi stok');
+      utama.innerHTML = '<div class="rk-ut"><span class="rk-ic">' + svg(I.barang, 26) + '</span><span class="rk-tx"><b>Kondisi Stok</b><small>Ketuk angka untuk melihat barang</small></span></div>';
+      pc.prepend(utama); baru.push(utama); pindah($('#sc-health'), utama);
+    }
+    /* Permintaan persetujuan harga ikut dalam susunan kartu, tidak menutupi menu. */
+    const taruh = () => { const z = $('body > .izin-panel'); if (z && utama && page === 'stok') utama.after(z); };
+    tampil = () => { const ada = !(menu && menu.hidden); body.classList.toggle('rk-dalam', ada && !!aktif); body.classList.toggle('rk-depan', depanAda && ada && !aktif); };
+    taruh(); buka((history.state || {}).rk || '');
+    const a = new MutationObserver(taruh); a.observe(body, { childList: true }); pantau.push(a);
+    if (menu) { const b = new MutationObserver(() => tampil()); b.observe(menu, { attributes: true, attributeFilter: ['hidden'] }); pantau.push(b); }
+  };
   const lepas = () => {
+    if ($('.rk-menu')) buka('');
+    pantau.splice(0).forEach(o => o.disconnect()); tampil = () => {}; body.classList.remove('rk-depan', 'rk-dalam');
+    const z = $('#page-content .izin-panel'); if (z) body.append(z);
+    const g = $('.simple-reports'); if (g) g.classList.remove('rk-menu', 'buka');
     asal.splice(0).reverse().forEach(([el, m]) => m.replaceWith(el)); baru.splice(0).forEach(d => d.remove());
     document.querySelectorAll('.rk-wadah').forEach(w => w.classList.remove('rk-wadah'));
   };
@@ -71,9 +124,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const brand = $('.mobile-brand'), bell = $('.topbar .bell-wrap'), more = $('#mobile-more');
     if (!brand || !more || $('.rk-profil')) return;
     if (page !== HOME) { const a = document.createElement('a'); a.href = HOME + '.html'; a.className = 'rk-beranda'; a.setAttribute('aria-label', 'Kembali ke halaman utama'); a.innerHTML = svg(I.rumah, 22); brand.prepend(a); }
+    if (MENU[page]) {
+      const k = document.createElement('button'); k.type = 'button'; k.className = 'rk-balik'; k.setAttribute('aria-label', 'Kembali ke menu'); k.innerHTML = svg(I.kiri, 22); brand.prepend(k);
+      k.addEventListener('click', () => { if ((history.state || {}).rk) history.back(); else { buka(''); scrollTo(0, 0); } });
+    }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-profil'; b.setAttribute('aria-label', 'Buka profil dan menu akun');
     b.append(more.querySelector('.mobile-profile-avatar').cloneNode(true)); b.addEventListener('click', () => more.click());
     (bell || brand).after(b);
+    if (depanAda) {
+      const t = (S.settings().toko || {}), k = document.createElement('small'), h = document.createElement('div');
+      k.className = 'rk-tag'; k.textContent = t.subjudul || 'Material Bangunan dan Kelistrikan'; brand.querySelector('div').append(k);
+      h.className = 'rk-halo'; h.innerHTML = '<span>Halo,</span><strong></strong>'; h.querySelector('strong').textContent = (S.session() || {}).nama || ''; brand.after(h);
+    }
     /* Tampilan menjadi baris menu biasa; saat diketuk terbuka kartu berisi pilihannya. */
     const tema = $('.mobile-menu-sheet > .mobile-theme'), sandi = $('.mobile-menu-sheet nav a[href="akun.html"]');
     if (tema && sandi) {

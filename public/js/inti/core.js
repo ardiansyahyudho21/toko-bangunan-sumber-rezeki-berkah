@@ -1649,8 +1649,9 @@
         return href ? '<a class="bp-f" href="' + href + '">' + inner + '</a>' : '<span class="bp-f">' + inner + '</span>';
       };
       bellPanel.querySelector('.bell-card').innerHTML =
-        '<div class="bp-h"><b>Perlu diperiksa</b><span class="bp-sum">' + (total ? total + ' hal' : 'Aman') + '</span></div>' + rows.map(r => row(r[0], r[1], r[2])).join('');
+        '<div class="bp-h"><b>Perlu diperiksa</b><span class="bp-sum">' + (total ? total + ' hal' : 'Aman') + '</span></div>' + rows.map(r => row(r[0], r[1], r[2])).join('') + (SRB.notifBaris ? SRB.notifBaris() : '');
     };
+    SRB.bell = bell;
     /* Kasir: isi notifikasi pembayaran. Hanya melihat; pengecekan uang tetap di Kepala Toko. */
     const notaTunggu = () => {
       const list = SRB.pendingPayments().slice().reverse();

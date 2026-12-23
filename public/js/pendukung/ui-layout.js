@@ -19,7 +19,7 @@ if(page==='index'){
  const attention=document.getElementById('attention-list').closest('section');
  place(attention,home.querySelector('.mobile-hero').parentNode);
  home.querySelector('.mobile-hero').after(attention);
- const other=add('details','simple-extra simple-reports',content);other.innerHTML='<summary>Lihat dashboard lengkap dan cadangan <span>Grafik, nota terakhir dan salinan data</span></summary>';
+ const other=add('details','simple-extra simple-reports',content);other.innerHTML='<summary>Grafik dan cadangan</summary>';
  [...content.children].filter(e=>![home,attention,other].includes(e)).forEach(e=>place(e,other));
  
 }
