@@ -9,6 +9,7 @@ import readline from 'node:readline';
 import { Writable } from 'node:stream';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
+import { pgDatabase } from '../server/pg.mjs';
 
 const jalan = promisify(execFile), WRANGLER = process.env.WRANGLER || 'wrangler', AKUN = (process.env.AKUN ?? '--profile tb-srb').split(' ').filter(Boolean);
 const D1 = (process.env.D1 || '--remote').split(' ');
@@ -51,10 +52,11 @@ function tanya(pertanyaan) {
 
 let alamat = process.env.SUPABASE_DB_URL || await tanya('Tempel alamat Supabase (Connect > Transaction pooler). Tidak akan terlihat, lalu Enter:\n> ');
 if (!/^postgres(ql)?:\/\/\S+@\S+/.test(alamat)) berhenti('itu bukan alamat database. Harus diawali postgresql://');
-if (alamat.includes('[YOUR-PASSWORD]')) {
+const TANDA = /\[YOUR-[A-Z-]*PASSWORD\]/;
+if (TANDA.test(alamat)) {
   const sandi = await tanya('Ketik password database Supabase. Tidak akan terlihat, lalu Enter:\n> ');
   if (!sandi) berhenti('password kosong.');
-  alamat = alamat.replace('[YOUR-PASSWORD]', () => encodeURIComponent(sandi));
+  alamat = alamat.replace(TANDA, () => encodeURIComponent(sandi));
 }
 const sql = postgres(alamat, { max: 1, prepare: false, onnotice: () => {}, connect_timeout: 20, ssl: /@(127\.0\.0\.1|localhost)[:/]/.test(alamat) ? false : 'require' });
 try {
@@ -90,6 +92,22 @@ try {
 } catch (e) {
   berhenti(e.message === 'SUDAH_DIPAKAI' ? 'Supabase ini sudah dipakai toko, jadi tidak boleh ditimpa.' : e.message.startsWith('BEDA') ? 'isi tabel ' + e.message.slice(5) + ' tidak sama. Penyalinan dibatalkan seluruhnya.' : 'penyalinan gagal dan dibatalkan seluruhnya: ' + e.message.replaceAll(alamat, '[alamat]'));
 } finally { await sql.end({ timeout: 5 }); }
+
+// Uji sambungan memakai pintu yang sama dengan aplikasi. Perintah tulis dijalankan dengan tanda palsu, jadi tidak ada baris yang berubah.
+{
+  const db = pgDatabase(alamat), jaga = 'EXISTS (SELECT 1 FROM app_meta WHERE id=1 AND nonce=?)', palsu = 'uji-sambungan', ms = [];
+  try {
+    for (let i = 0; i < 6; i++) { const t = performance.now(); await db.batch([db.prepare('SELECT revision FROM app_meta WHERE id=1')]); ms.push(performance.now() - t); }
+    const t = performance.now(), [meta, isi] = await db.batch([db.prepare('SELECT revision,nonce,updated_at FROM app_meta WHERE id=1'), db.prepare('SELECT kind,idx,payload FROM app_records ORDER BY kind,idx')]), penuh = performance.now() - t;
+    const tulis = await db.batch([
+      db.prepare('UPDATE app_meta SET revision=?,nonce=?,updated_at=? WHERE id=1 AND revision=? AND nonce=?').bind(1, palsu, 1, -1, palsu),
+      db.prepare(`DELETE FROM app_records WHERE key IN (SELECT value FROM json_each(?)) AND ${jaga}`).bind('["x"]', palsu),
+      db.prepare(`INSERT INTO server_events(at,actor,operation,revision) SELECT ?,?,?,? WHERE ${jaga}`).bind(Date.now(), 'uji', 'uji', 1, palsu)]);
+    if (tulis.some(x => x.meta.changes !== 0) || typeof meta.results[0].updated_at !== 'number') throw Error('jawaban tidak sesuai');
+    console.log(`Uji sambungan aplikasi: baik. ${isi.results.length} baris terbaca dalam ${penuh.toFixed(0)} ms, cek kecil ${ms.sort((a, b) => a - b)[3].toFixed(0)} ms.`);
+  } catch (e) { await db.tutup(); berhenti('uji sambungan gagal: ' + e.message.replaceAll(alamat, '[alamat]')); }
+  await db.tutup();
+}
 
 if (process.argv.includes('--kunci')) {
   console.log('Menyimpan alamat Supabase sebagai rahasia Worker tb-srb...');
