@@ -1,5 +1,6 @@
 // Memberi tanda versi (?v=...) pada alamat CSS dan JS di semua halaman, dihitung dari isi berkasnya.
 // Berkas yang tidak berubah tetap memakai alamat lama, jadi browser tidak mengunduh ulang.
+// Awalan 'srb2:' harus sama dengan pemeriksaan di worker (isiCocok).
 // Jalankan sebelum commit: node scripts/cap-versi.mjs [folder public]
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const dasar = process.argv[2] || fileURLToPath(new URL('../public', import.meta.url)), sidik = new Map();
 const versi = berkas => {
-  if (!sidik.has(berkas)) sidik.set(berkas, createHash('sha256').update(readFileSync(berkas)).digest('hex').slice(0, 10));
+  if (!sidik.has(berkas)) sidik.set(berkas, createHash('sha256').update('srb2:').update(readFileSync(berkas)).digest('hex').slice(0, 10));
   return sidik.get(berkas);
 };
 let ubah = 0;
