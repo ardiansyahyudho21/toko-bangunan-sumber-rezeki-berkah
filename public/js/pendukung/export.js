@@ -170,10 +170,10 @@
     ];
   }
   async function download(filename, sheets) {
-    SRB.toast('Menyiapkan file Excel…');
-    await new Promise(r => setTimeout(r, 40));            // beri waktu toast tampil sebelum proses berat
-    try { await X.save(filename, sheets); SRB.toast('Excel diunduh: ' + filename, 'ok'); }
-    catch (e) { console.error(e); SRB.toast('Gagal membuat file Excel: ' + (e && e.message || e), 'err'); }
+    const m = SRB.muat; if (m) m.tampil('Menyiapkan Excel…', 700); else SRB.toast('Menyiapkan file Excel…');
+    await new Promise(r => setTimeout(r, m ? 450 : 40));   // beri waktu putaran tampil sebelum proses berat
+    try { await X.save(filename, sheets); if (m) m.selesai(true, 'Excel siap'); SRB.toast('Excel diunduh: ' + filename, 'ok'); }
+    catch (e) { if (m) m.selesai(false); console.error(e); SRB.toast('Gagal membuat file Excel: ' + (e && e.message || e), 'err'); }
   }
   const empty = (n, what) => { if (!n) { SRB.toast('Tidak ada ' + what + ' untuk diunduh', 'err'); return true; } return false; };
 

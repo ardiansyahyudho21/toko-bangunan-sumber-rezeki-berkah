@@ -104,29 +104,49 @@ document.addEventListener('DOMContentLoaded', () => {
       utama.innerHTML = '<div class="rk-ut"><span class="rk-ic">' + svg(I.barang, 26) + '</span><span class="rk-tx"><b>Kondisi Stok</b><small>Ketuk angka untuk melihat barang</small></span></div>';
       pc.prepend(utama); baru.push(utama); pindah($('#sc-health'), utama);
     }
-    /* Permintaan persetujuan harga ikut dalam susunan kartu, tidak menutupi menu. */
-    const taruh = () => { const z = $('body > .izin-panel'); if (z && utama && page === 'stok') utama.after(z); };
     tampil = () => { const ada = !(menu && menu.hidden); body.classList.toggle('rk-dalam', ada && !!aktif); body.classList.toggle('rk-depan', depanAda && ada && !aktif); };
-    taruh(); buka((history.state || {}).rk || '');
-    const a = new MutationObserver(taruh); a.observe(body, { childList: true }); pantau.push(a);
+    /* Datang lewat tombol kembali dari halaman fitur: buka lagi kartu tempat fitur itu berada. */
+    let minta = ''; try { minta = sessionStorage.getItem('rk.buka') || ''; sessionStorage.removeItem('rk.buka'); } catch (e) {}
+    if (minta) { history.replaceState(null, ''); history.pushState({ rk: minta }, ''); }
+    buka((history.state || {}).rk || '');
     if (menu) { const b = new MutationObserver(() => tampil()); b.observe(menu, { attributes: true, attributeFilter: ['hidden'] }); pantau.push(b); }
   };
   const lepas = () => {
     if ($('.rk-menu')) buka('');
     pantau.splice(0).forEach(o => o.disconnect()); tampil = () => {}; body.classList.remove('rk-depan', 'rk-dalam');
-    const z = $('#page-content .izin-panel'); if (z) body.append(z);
+    const z = $('.izin-panel'); if (z) body.append(z);
     const g = $('.simple-reports'); if (g) g.classList.remove('rk-menu', 'buka');
     asal.splice(0).reverse().forEach(([el, m]) => m.replaceWith(el)); baru.splice(0).forEach(d => d.remove());
     document.querySelectorAll('.rk-wadah').forEach(w => w.classList.remove('rk-wadah'));
   };
-  /* Bagian atas: tombol beranda dan profil, pengganti bar menu bawah. */
+  /* Tombol kembali: satu langkah setiap ditekan. Isi fitur -> pilihan fitur -> kartu tempat fitur itu -> kartu utama. */
+  const mundurDalam = () => {
+    const buka = q => { const e = $(q); return e && !e.hidden; };
+    const b = page === 'stok' && buka('#stock-content') ? $('#stock-back') : page === 'operasional' && $('main[data-ops="isi"]') ? $('.ops-back')
+      : page === 'tutup' && buka('.kasir-back') ? $('.kasir-back') : page === 'pengaturan' && $('.set-tiles[hidden]') ? $('#set-back') : null;
+    if (b) { b.click(); scrollTo(0, 0); } return !!b;
+  };
+  S.mundurDalam = () => mq.matches && mundurDalam();
+  const awal = history.length, induk = ((MENU[HOME] || {}).grup || []).find(g => Array.isArray(g[2]) && g[2].some(k => String(k.h || k).split(/[?#]/)[0] === page + '.html'));
+  const mundur = () => {
+    if (mundurDalam()) return;
+    if (aktif) { if ((history.state || {}).rk) history.back(); else { buka(''); scrollTo(0, 0); } return; }
+    let dari = ''; try { const u = new URL(document.referrer); if (u.origin === location.origin) dari = u.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'index'; } catch (e) {}
+    const n = performance.getEntriesByType('navigation')[0];
+    if (dari === HOME && history.length === awal && n && n.type === 'navigate') { history.back(); return; }
+    if (induk) try { sessionStorage.setItem('rk.buka', induk[0]); } catch (e) {}
+    location.replace(HOME + '.html');
+  };
+  /* Permintaan persetujuan harga ikut dalam susunan halaman, tidak menutupi isi saat layar digeser. */
+  const taruhIzin = () => { const z = $('body > .izin-panel'), u = $('.rk-utama'), pc = document.getElementById('page-content'); if (z && mq.matches) { if (u) u.after(z); else if (pc) pc.before(z); } };
+  new MutationObserver(taruhIzin).observe(body, { childList: true });
+  /* Bagian atas: tombol kembali dan profil, pengganti bar menu bawah. */
   const kepala = () => {
     const brand = $('.mobile-brand'), bell = $('.topbar .bell-wrap'), more = $('#mobile-more');
     if (!brand || !more || $('.rk-profil')) return;
-    if (page !== HOME) { const a = document.createElement('a'); a.href = HOME + '.html'; a.className = 'rk-beranda'; a.setAttribute('aria-label', 'Kembali ke halaman utama'); a.innerHTML = svg(I.rumah, 22); brand.prepend(a); }
-    if (MENU[page]) {
-      const k = document.createElement('button'); k.type = 'button'; k.className = 'rk-balik'; k.setAttribute('aria-label', 'Kembali ke menu'); k.innerHTML = svg(I.kiri, 22); brand.prepend(k);
-      k.addEventListener('click', () => { if ((history.state || {}).rk) history.back(); else { buka(''); scrollTo(0, 0); } });
+    if (page !== HOME || MENU[page]) {
+      const k = document.createElement('button'); k.type = 'button'; k.className = 'rk-balik'; k.setAttribute('aria-label', 'Kembali'); k.innerHTML = svg(I.kiri, 22); brand.prepend(k);
+      k.addEventListener('click', mundur);
     }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-profil'; b.setAttribute('aria-label', 'Buka profil dan menu akun');
     b.append(more.querySelector('.mobile-profile-avatar').cloneNode(true)); b.addEventListener('click', () => more.click());
@@ -146,6 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (role === 'kasir') { const n = $('.mobile-menu-sheet nav'); if (n) n.insertAdjacentHTML('afterbegin', '<a href="kasir.html"' + (page === 'kasir' ? ' class="active"' : '') + '>' + S.icon('cart', 20) + '<span>Kasir</span></a><a href="tutup.html"' + (page === 'tutup' ? ' class="active"' : '') + '>' + S.icon('lock', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
   };
-  const atur = () => { lepas(); if (mq.matches) pasang(); };
+  const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
   setTimeout(() => { kepala(); atur(); mq.addEventListener('change', atur); }, 0);
 });

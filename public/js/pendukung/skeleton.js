@@ -2,8 +2,28 @@
 (function () {
   'use strict';
   var b = document.body; if (!b) return;
-  var page = b.getAttribute('data-page'); if (page === 'login' || page === 'foto-produk-x') return;
-  if (window.matchMedia && matchMedia('(max-width:860px)').matches) return; /* mobile: tanpa skeleton */
+  var page = b.getAttribute('data-page'); if (!page || page === 'login' || page === 'foto-produk-x') return; /* tanpa data-page (Password akun): halaman langsung tampil */
+  var tujuan = function (ev) { /* tautan biasa ke halaman lain di aplikasi ini */
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return null;
+    var a = ev.target.closest && ev.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return null;
+    var u; try { u = new URL(a.href, location.href); } catch (e) { return null; }
+    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname) || (u.pathname === location.pathname && u.search === location.search)) return null;
+    return u;
+  };
+  /* HP: putaran loading di tengah layar, dari kartu diketuk sampai halaman tujuan siap. */
+  if (window.matchMedia && matchMedia('(max-width:860px)').matches) {
+    var gaya = document.createElement('style');
+    gaya.textContent = '#srb-muat{position:fixed;inset:0;z-index:9990;visibility:visible;display:grid;place-content:center;justify-items:center;gap:14px;background:#f0f8ff;color:#0b4a94;font:600 15px/1.4 Poppins,sans-serif;transition:opacity .18s ease}' +
+      '#srb-muat.tipis{background:rgba(240,248,255,.86)}#srb-muat.out{opacity:0;pointer-events:none}' +
+      '#srb-muat i{width:46px;height:46px;box-sizing:border-box;border-radius:50%;border:4px solid #cfe3fb;border-top-color:#007FFF;animation:srb-putar .8s linear infinite}@keyframes srb-putar{to{transform:rotate(360deg)}}@media print{#srb-muat{display:none}}';
+    document.head.appendChild(gaya);
+    var mu = null, jam = 0, buang = function () { clearTimeout(jam); if (!mu) return; var e = mu; mu = null; e.classList.add('out'); setTimeout(function () { e.remove(); }, 200); };
+    var pasang = function (cls) { if (mu) mu.remove(); mu = document.createElement('div'); mu.id = 'srb-muat'; mu.className = cls; mu.setAttribute('role', 'status'); mu.innerHTML = '<i aria-hidden="true"></i><span>Memuat…</span>'; b.insertBefore(mu, b.firstChild); clearTimeout(jam); jam = setTimeout(buang, 12000); };
+    if (!b.classList.contains('srb-ready')) { pasang(''); var pm = new MutationObserver(function () { if (b.classList.contains('srb-ready')) { pm.disconnect(); buang(); } }); pm.observe(b, { attributes: true, attributeFilter: ['class'] }); }
+    document.addEventListener('click', function (ev) { if (tujuan(ev)) pasang('tipis'); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) buang(); });
+    return;
+  }
   var st = document.createElement('style');
   st.textContent = [
     '#srb-skel{position:fixed;inset:0;z-index:9990;visibility:visible;background:#f0f8ff;overflow:hidden;transition:opacity .18s ease}',
@@ -18,6 +38,7 @@
     '#srb-skel .sk-row{display:flex;align-items:center;gap:14px}',
     '#srb-skel .sk-g{display:grid;gap:16px}',
     '@media(max-width:860px){#srb-skel .sk-rail{display:none}#srb-skel .sk-top{left:0;padding:0 16px}#srb-skel .sk-main{left:0;padding:16px 14px}}',
+    '#srb-skel .sk-putar{position:absolute;top:50%;left:calc(50% + 34px);width:46px;height:46px;margin:-23px;border-radius:50%;border:4px solid #cfe3fb;border-top-color:#007FFF;animation:srb-putar .8s linear infinite}@keyframes srb-putar{to{transform:rotate(360deg)}}',
     '@media(prefers-reduced-motion:reduce){#srb-skel .sk{animation:none}}'
   ].join('');
   document.head.appendChild(st);
@@ -84,7 +105,7 @@
     var e = document.createElement('div'); e.id = 'srb-skel'; e.setAttribute('aria-hidden', 'true');
     e.innerHTML = '<div class="sk-rail">' + L('44px', 44, 'border-radius:12px;margin-bottom:8px') + rep(9, function () { return L('40px', 40, 'border-radius:12px'); }) + '</div>' +
       '<div class="sk-top">' + L('180px', 22) + '<span style="flex:1"></span>' + L('150px', 14) + L('36px', 36, 'border-radius:50%') + L('120px', 16) + L('70px', 30, 'border-radius:10px') + '</div>' +
-      '<div class="sk-main">' + tpl[kind]() + '</div>';
+      '<div class="sk-main">' + tpl[kind]() + '</div><i class="sk-putar"></i>';
     return e;
   };
   window.SRB_SKEL_BUILD = build;
@@ -100,12 +121,8 @@
 
   /* Pindah halaman lewat tautan: tampilkan skeleton halaman tujuan seketika (tanpa jeda kosong), baru buka halamannya. */
   document.addEventListener('click', function (ev) {
-    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a = ev.target.closest && ev.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-    var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
-    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname)) return;
+    var u = tujuan(ev); if (!u) return;
     var name = u.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'index';
-    if (u.pathname === location.pathname && u.search === location.search) return;
     if (name === 'login' || name === 'aktivasi') return;
     ev.preventDefault();
     var old = document.getElementById('srb-skel'); if (old) old.remove();

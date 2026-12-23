@@ -63,6 +63,20 @@ npx wrangler d1 migrations apply DB --remote
 
 ## Tampilan
 
+Gambar diambil dari data contoh, bukan data toko.
+
+### Komputer
+
 ![Halaman masuk](screenshot/login.jpg)
 ![Dashboard owner](screenshot/dashboard.jpg)
 ![Kasir](screenshot/kasir.jpg)
+
+### HP
+
+| Halaman masuk | Beranda owner | Menu di dalam kartu |
+| --- | --- | --- |
+| <img src="screenshot/hp-login.jpg" width="240" alt="Halaman masuk di HP"> | <img src="screenshot/hp-beranda.jpg" width="240" alt="Beranda owner di HP"> | <img src="screenshot/hp-menu.jpg" width="240" alt="Menu laporan di HP"> |
+
+| Riwayat nota | Kasir | Beranda Kepala Toko |
+| --- | --- | --- |
+| <img src="screenshot/hp-riwayat.jpg" width="240" alt="Riwayat nota di HP"> | <img src="screenshot/hp-kasir.jpg" width="240" alt="Kasir di HP"> | <img src="screenshot/hp-kepala.jpg" width="240" alt="Beranda Kepala Toko di HP"> |

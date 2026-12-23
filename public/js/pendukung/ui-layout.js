@@ -99,8 +99,8 @@ mount();media.addEventListener('change',mount);
 /* ===== swipe-back.js ===== */
 /* Hanya aktif di halaman yang punya alur kembali bertahap. */
 if (/^(operasional|produk|stok|tutup)$/.test((document.body && document.body.dataset.page) || '')) {
-/* TB SRB - swipe-back.js : geser layar ke samping untuk kembali ke halaman awal fitur
-   (sama dengan menekan tombol "← Kembali" yang sedang terlihat). */
+/* TB SRB - swipe-back.js : geser layar ke KANAN dengan sengaja untuk kembali satu langkah.
+   Geser ke kiri, geser miring saat menggulir, dan geser dari tepi layar (milik HP) diabaikan. */
 (function () {
   'use strict';
   const SEL = '#stock-back, .ops-back, .kasir-back:not(.kasir-up), .kasir-up';
@@ -115,7 +115,8 @@ if (/^(operasional|produk|stok|tutup)$/.test((document.body && document.body.dat
   document.addEventListener('touchend', e => {
     if (!ok) return; ok = false;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (Math.abs(dx) < 90 || Math.abs(dy) > 60 || Date.now() - t0 > 700) return;
+    if (x0 < 32 || dx < 120 || Math.abs(dy) > 36 || Date.now() - t0 > 500) return;
+    if (window.SRB && window.SRB.mundurDalam) { window.SRB.mundurDalam(); return; }
     const back = [...document.querySelectorAll(SEL)].find(visible);
     if (back) back.click();
   }, { passive: true });

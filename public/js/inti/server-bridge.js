@@ -88,7 +88,7 @@
 (function (S) {
   'use strict';
   if (!S) return;
-  const SAVE = /simpan|approve|konfirmasi|ya, uangnya|retur ke|catat retur|terima pembayaran|bayar|lunas|tutup kasir|buka kasir|batalkan|hapus|tambah barang|tambah akun|kirim/i;
+  const SAVE = /simpan|approve|konfirmasi|ya, uangnya|retur ke|catat retur|terima pembayaran|bayar|lunas|tutup kasir|buka kasir|batalkan|hapus|tambah barang|tambah akun|kirim|^setujui|^tolak|potong gaji|buat kode|kesempatan|^(non)?aktifkan|minta (izin|persetujuan)|unduh cadangan/i;
   const SKIP = '[data-no-save-fx], .kasir-card, .choice-chip, .tabs button, [data-x]';
   let ov = null, timer = 0;
   const box = () => {
@@ -104,7 +104,9 @@
   };
   const done = (ok, text) => { const o = box(); clearTimeout(timer); o.querySelector('.save-fx-bar i').style.width = '100%'; if (!ok) { o.hidden = true; return; } o.dataset.st = 'ok'; o.querySelector('.save-fx-t').textContent = text || 'Tersimpan'; timer = setTimeout(() => { o.hidden = true; }, 1100); };
   const later = fn => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fn, 0)));
-  const words = t => /hapus|batalkan/i.test(t) ? { load: 'Menghapus…', ok: 'Terhapus' } : {};
+  const words = t => /hapus|batalkan/i.test(t) ? { load: 'Menghapus…', ok: 'Terhapus' } : /^setujui/i.test(t) ? { load: 'Menyetujui…', ok: 'Disetujui' } : /^tolak/i.test(t) ? { load: 'Menolak…', ok: 'Ditolak' }
+    : /unduh cadangan/i.test(t) ? { load: 'Menyiapkan cadangan…' } : /^minta|buat kode/i.test(t) ? { load: 'Memproses…', ok: 'Berhasil' } : {};
+  S.muat = { tampil: show, selesai: done };   // dipakai unduhan Excel
   const PAUSE = 800; // jeda sebentar dengan bilah progres sebelum perubahan diterapkan
   const run = (act, o) => { o = o || {}; const before = S.saveCount || 0; show(o.load, PAUSE); setTimeout(() => later(() => { try { act(); } finally { setTimeout(() => done(o.force || (S.saveCount || 0) > before, o.ok), 0); } }), PAUSE); };
   let replay = false;
@@ -136,7 +138,9 @@
     const t = (b.textContent || b.getAttribute('aria-label') || '').trim();
     if (!SAVE.test(t) || /^kembali|batal$|^tutup$/i.test(t)) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    run(() => { replay = true; try { b.click(); } finally { replay = false; } }, words(t));
+    /* Daftar bisa digambar ulang saat putaran tampil: tekan tombol yang sama pada daftar terbaru. */
+    const kini = () => b.isConnected || !b.dataset.izin ? b : document.querySelector('[data-izin="' + CSS.escape(b.dataset.izin) + '"][data-act="' + b.dataset.act + '"]');
+    run(() => { const k = kini(); if (!k) return; replay = true; try { k.click(); } finally { replay = false; } }, words(t));
   }, true);
 })(window.SRB);
 

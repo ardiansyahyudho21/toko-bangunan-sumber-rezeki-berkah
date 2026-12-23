@@ -61,11 +61,11 @@
   document.getElementById('rc-again').addEventListener('click',()=>show(emailReset?'req':'login'));
   const note=(m,ok)=>{error(m);if(ok){err.classList.remove('warn');err.classList.add('ok');}};
   qform.addEventListener('submit',async event=>{
-    event.preventDefault();const b=qform.querySelector('[type=submit]');b.disabled=true;b.textContent='Mengirim…';err.classList.add('hide');
+    event.preventDefault();const b=qform.querySelector('[type=submit]');b.disabled=true;b.textContent='Mengirim…';b.classList.add('muat');err.classList.add('hide');
     try{const r=await fetch('/api/auth/recovery/request',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:qform.elements.username.value})});const body=await r.json();if(!r.ok)throw Error(body.error||'Gagal mengirim permintaan.');
       cform.elements.username.value=qform.elements.username.value;show('code');note(body.message||'Permintaan dikirim ke admin.',true);}
     catch(e){error(e.message||'Gagal mengirim permintaan.');}
-    b.disabled=false;b.textContent='Kirim';
+    b.disabled=false;b.textContent='Kirim';b.classList.remove('muat');
   });
   cform.addEventListener('submit',event=>{
     event.preventDefault();
@@ -75,11 +75,11 @@
   rform.addEventListener('submit',async event=>{
     event.preventDefault();const f=rform.elements,b=rform.querySelector('[type=submit]');
     if(f.password.value!==f.password2.value){error('Password baru tidak sama.');return;}
-    b.disabled=true;b.textContent='Memeriksa…';err.classList.add('hide');
+    b.disabled=true;b.textContent='Memeriksa…';b.classList.add('muat');err.classList.add('hide');
     try{const r=await fetch('/api/auth/recovery/reset',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:cform.elements.username.value,code:fmt(codeIn.value),password:f.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error||'Gagal mengatur ulang password.');
       form.elements.username.value=cform.elements.username.value;form.elements.password.value='';codeIn.value='';f.password.value='';f.password2.value='';paint();showReset(false);note('Password diperbarui. Silakan masuk dengan password baru.',true);}
     catch(e){error(e.message||'Gagal mengatur ulang password.');}
-    b.disabled=false;b.textContent='Simpan';
+    b.disabled=false;b.textContent='Simpan';b.classList.remove('muat');
   });
   const pulih=()=>{button.disabled=false;button.textContent='Masuk';button.classList.remove('muat','sukses');};
   addEventListener('pageshow',e=>{if(e.persisted)pulih();});   // kembali ke halaman ini lewat tombol kembali
