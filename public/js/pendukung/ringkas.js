@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* Tutup diganti tombol Beranda: kembali ke halaman utama akun ini. */
     const pulang = $('.mobile-menu-sheet > header .icon-btn');
     if (pulang) {
-      pulang.classList.add('rk-pulang'); pulang.setAttribute('aria-label', 'Ke beranda'); pulang.innerHTML = svg(I.rumah, 18) + '<span>Beranda</span>';
+      pulang.classList.add('rk-pulang'); pulang.setAttribute('aria-label', 'Kembali ke beranda'); pulang.innerHTML = svg(I.kiri, 26); pulang.parentElement.prepend(pulang);
       pulang.addEventListener('click', () => {
         if (page !== HOME) { location.href = HOME + '.html'; return; }
         if (document.body.classList.contains('rk-dalam')) { history.replaceState(null, '', HOME + '.html'); location.reload(); }
