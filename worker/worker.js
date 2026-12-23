@@ -3744,14 +3744,32 @@ __name(records, "records");
 var cache = null;
 var META = "SELECT revision,nonce,updated_at FROM app_meta WHERE id=1";
 var stamp = /* @__PURE__ */ __name((m) => m.revision + ":" + m.nonce + ":" + m.updated_at, "stamp");
+/* Supabase: bila server ini sudah memegang revisi lebih lama, ambil hanya baris yang berubah.
+   Bila jumlah barisnya tidak pas (ada yang terhapus), kembalikan null supaya semua data dibaca ulang. */
+async function susulkan(db, meta) {
+  const lama = cache;
+  if (!db.perubahan || !lama || lama.asal !== db.asal || lama.revision >= meta.revision) return null;
+  const [m, ubah, jumlah] = await db.batch([db.prepare(META), ...db.perubahan(lama.revision)]);
+  const kunci = (r) => r.key || r.kind + ":" + (r.idx === -2 ? "array" : Math.max(r.idx, 0));
+  const semua = new Map(lama.rows.map((r) => [kunci(r), r]));
+  for (const r of ubah.results) semua.set(r.key, r);
+  if (!m.results.length || semua.size !== jumlah.results[0].n) return null;
+  const baris = [...semua.values()].sort((a, b) => a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : a.idx - b.idx);
+  return { key: stamp(m.results[0]), revision: m.results[0].revision, rows: baris, asal: db.asal };
+}
+__name(susulkan, "susulkan");
 async function readStore(db) {
   const meta = (await db.batch([db.prepare(META)]))[0].results[0];
   if (!meta) return null;
   let hit = cache?.key === stamp(meta) ? cache : null;
   if (!hit) {
+    hit = cache = await susulkan(db, meta) || cache;
+    if (hit?.key !== stamp(meta)) hit = null;
+  }
+  if (!hit) {
     const r = await db.batch([db.prepare(META), db.prepare("SELECT kind,idx,payload FROM app_records ORDER BY kind,idx")]);
     if (!r[0].results.length) return null;
-    hit = cache = { key: stamp(r[0].results[0]), revision: r[0].results[0].revision, rows: r[1].results };
+    hit = cache = { key: stamp(r[0].results[0]), revision: r[0].results[0].revision, rows: r[1].results, asal: db.asal };
   }
   const data = {};
   for (const row of hit.rows) {
@@ -3775,7 +3793,7 @@ async function commitStore(db, before, after, actor, operation, extra = [], auth
   statements.push(...extra.map((make) => make(guard, nonce)));
   const result = await db.batch(statements);
   if (result[0].meta.changes !== 1) return null;
-  cache = { key: stamp({ revision, nonce, updated_at: time }), revision, rows: [...next.values()] };
+  cache = { key: stamp({ revision, nonce, updated_at: time }), revision, rows: [...next.values()], asal: db.asal };
   return revision;
 }
 __name(commitStore, "commitStore");
@@ -4601,6 +4619,7 @@ function pilihDatabase(bindings) {
   const alamat = bindings.HYPERDRIVE?.connectionString || bindings.SUPABASE_DB_URL;
   if (!alamat) return { DB: null };
   const DB = pgDatabase(alamat);
+  DB.asal = "supabase";
   return { DB, tutup: DB.tutup };
 }
 __name(pilihDatabase, "pilihDatabase");
@@ -4620,6 +4639,10 @@ var worker_default = { async fetch(request, bindings, ctx) {
       const r = await handleApi(new Request(env.APP_ORIGIN + "/api/bootstrap"), env, id);
       if (!r.ok) throw Error("Aktivasi database gagal.");
     });
+    if (DB.cekRevisi && url.pathname === "/api/revision" && request.method === "GET") {
+      const sesi = sessionToken(request, env), revision = /^[A-Za-z0-9_-]{43}$/.test(sesi) ? await DB.cekRevisi(digest(sesi), Date.now()) : null;
+      return revision === null ? json({ error: "Masuk dengan akun TB SRB untuk mengakses toko." }, 401) : json({ revision });
+    }
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, await authenticated(request, env));
     if (!["GET", "HEAD"].includes(request.method)) return new Response("Metode tidak didukung", { status: 405 });
     const name = url.pathname === "/" ? "/index.html" : url.pathname;

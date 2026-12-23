@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import net from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
 
 let PGlite, PGLiteSocketServer;
@@ -155,7 +156,7 @@ const PORT = 54329;
 
 test("Supabase berperilaku sama dengan D1", { skip: !PGlite && "jalankan npm install dulu" }, async () => {
   const pg = await PGlite.create();
-  await pg.exec(readFileSync(new URL("../supabase/skema.sql", import.meta.url), "utf8"));
+  for (const n of ["skema.sql", "skema-2.sql", "skema-2.sql"]) await pg.exec(readFileSync(new URL("../supabase/" + n, import.meta.url), "utf8"));
   const server = new PGLiteSocketServer({ db: pg, port: PORT, host: "127.0.0.1", maxConnections: 10 });
   await server.start();
   try {
@@ -188,4 +189,63 @@ test("Mode beku: data bisa dilihat, perubahan ditolak", async () => {
 test("Supabase dipilih tanpa alamat: ditolak dengan jelas, tidak diam-diam kembali ke D1", async () => {
   const r = await client(worker, { ...dasar, DATABASE: "supabase", DB: sqliteD1() })("/api/auth/status");
   assert.equal(r.status, 503);
+});
+
+test("Beberapa server Supabase: hanya mengambil yang berubah dan tetap melihat data yang sama", { skip: !PGlite && "jalankan npm install dulu" }, async () => {
+  const pg = await PGlite.create();
+  for (const n of ["skema.sql", "skema-2.sql"]) await pg.exec(readFileSync(new URL("../supabase/" + n, import.meta.url), "utf8"));
+  const server = new PGLiteSocketServer({ db: pg, port: PORT + 1, host: "127.0.0.1", maxConnections: 10 });
+  await server.start();
+  // Perantara untuk menghitung byte dan perintah yang lewat.
+  let byte = 0, perintah = 0;
+  const lewat = net.createServer(k => {
+    const s = net.connect(PORT + 1, "127.0.0.1");
+    k.on("data", d => { perintah += d.toString("latin1").split("E\0\0\0\u0009\0").length - 1 + (/Q\0\0\0.(begin|commit|rollback)/i.test(d.toString("latin1")) ? 1 : 0); s.write(d); });
+    s.on("data", d => { byte += d.length; k.write(d); });
+    for (const [a, b] of [[k, s], [s, k]]) { a.on("error", () => b.destroy()); a.on("close", () => b.destroy()); }
+  });
+  await new Promise(ok => lewat.listen(PORT + 2, "127.0.0.1", ok));
+  const ukur = async kerja => { byte = perintah = 0; const hasil = await kerja(); return { hasil, byte, perintah }; };
+  try {
+    const env = { ...dasar, DATABASE: "supabase", SUPABASE_DB_URL: "postgres://postgres:postgres@127.0.0.1:" + (PORT + 2) + "/postgres" };
+    // Setiap impor terpisah punya ingatan sendiri, seperti server Cloudflare yang berbeda.
+    const [a, b] = await Promise.all(["a", "b"].map(async n => client((await import("../worker/worker.js?server-" + n)).default, env)));
+    let nomor = 0;
+    const baru = async () => client((await import("../worker/worker.js?server-baru-" + ++nomor)).default, env);
+    await a("/api/auth/setup", "o", { token: "token-uji", password: "Rahasia-toko-91" });
+    const kerja = async (srv, operation, args) => {
+      const r = await srv("/api/operation", "h", { operation, args, revision: (await srv("/api/bootstrap", "h")).body.revision, requestId: crypto.randomUUID() });
+      assert.equal(r.status, 200, operation + ": " + r.body?.error);
+      return r.body;
+    };
+    const rev = (await a("/api/bootstrap", "o")).body.revision;
+    assert.equal((await a("/api/operation", "o", { operation: "addUser", args: [{ username: "kepala", nama: "Kepala", role: "kepala", password: "Kepala-toko-92" }], revision: rev, requestId: crypto.randomUUID() })).status, 200);
+    for (const s of [a, b]) assert.equal((await s("/api/auth/login", "h", { username: "kepala", password: "Kepala-toko-92", as: "kepala" })).status, 200);
+    const barang = await kerja(a, "addProducts", [Array.from({ length: 400 }, (_, i) => ({ nama: "Barang " + i, kategori: "Cat", satuan: "pcs", stok: 9, harga_beli: 1000, harga_jual: 2000, min: 1 }))]);
+    const lihat = async srv => { const { revision, data } = (await srv("/api/bootstrap", "h")).body; return { revision, data }; };
+    const samaSemua = async pesan => {
+      const c = await baru(); await c("/api/auth/login", "h", { username: "kepala", password: "Kepala-toko-92", as: "kepala" });
+      const utuh = await ukur(() => lihat(c)), x = await lihat(a), y = await lihat(b);
+      assert.deepEqual(x, utuh.hasil, pesan + ": server a"); assert.deepEqual(y, utuh.hasil, pesan + ": server b");
+      return utuh;
+    };
+    const utuh = await samaSemua("awal");
+    await kerja(b, "deleteProduct", [barang.result[3].id]);
+    await samaSemua("sesudah hapus di b");
+    await kerja(a, "deleteProduct", [barang.result.at(-1).id]);
+    await kerja(b, "addProducts", [[{ nama: "Pengganti", kategori: "Cat", satuan: "pcs", stok: 1, harga_beli: 1, harga_jual: 2, min: 0 }]]);
+    await samaSemua("sesudah hapus lalu tambah");
+    await kerja(a, "addProducts", [[{ nama: "Satu lagi", kategori: "Cat", satuan: "pcs", stok: 1, harga_beli: 1, harga_jual: 2, min: 0 }]]);
+    const susul = await ukur(() => lihat(b));
+    assert.ok(susul.byte < utuh.byte / 3, "menyusul " + susul.byte + " byte, baca utuh " + utuh.byte + " byte");
+    const cek = await ukur(() => b("/api/revision", "h"));
+    assert.equal(cek.hasil.status, 200);
+    if (process.env.RINCI) console.log({ utuh: utuh.byte, susul: susul.byte, cek: cek.byte, perintahCek: cek.perintah, perintahSusul: susul.perintah });
+    assert.equal(cek.perintah, 1, "pengecekan rutin harus satu perintah");
+    await b("/api/auth/logout", "h", {});
+    assert.equal((await b("/api/revision", "h")).status, 401);
+    assert.equal((await b("/api/revision", "tamu")).status, 401);
+  } finally {
+    lewat.close(); await server.stop(); await pg.close();
+  }
 });

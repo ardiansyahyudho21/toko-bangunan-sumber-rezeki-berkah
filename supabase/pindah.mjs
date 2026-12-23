@@ -1,9 +1,9 @@
 // Memindahkan data toko dari Cloudflare D1 ke Supabase. D1 hanya dibaca, tidak pernah diubah.
 //   node supabase/pindah.mjs            salin data, lalu cocokkan baris demi baris
-//   node supabase/pindah.mjs --kunci    sama, lalu simpan alamat Supabase sebagai rahasia Worker tb-srb
+//   node supabase/pindah.mjs --hyperdrive    sama, lalu buat jalur Hyperdrive yang dipakai aplikasi
 // Alamat Supabase diketik langsung di Terminal, tidak terlihat dan tidak disimpan ke berkas.
 import { createHash } from 'node:crypto';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import readline from 'node:readline';
 import { Writable } from 'node:stream';
@@ -73,6 +73,7 @@ try {
 
   await sql.begin(async tx => {
     if (!ada) await tx.unsafe(readFileSync(new URL('./skema.sql', import.meta.url), 'utf8').replace(/^(begin|commit);$/gm, ''));
+    await tx.unsafe(readFileSync(new URL('./skema-2.sql', import.meta.url), 'utf8'));
     // Pengaman: jangan pernah menimpa Supabase yang sudah dipakai toko.
     const [{ sesi }] = await tx`select count(*)::int as sesi from auth_sessions`, [akhir] = await tx`select id,at,actor,operation,revision from server_events order by id desc limit 1`;
     const sama = !akhir || data.server_events.some(e => ['id', 'at', 'actor', 'operation', 'revision'].every(k => String(e[k]) === String(akhir[k])));
@@ -109,9 +110,16 @@ try {
   await db.tutup();
 }
 
-if (process.argv.includes('--kunci')) {
-  console.log('Menyimpan alamat Supabase sebagai rahasia Worker tb-srb...');
-  try { execFileSync(WRANGLER, ['secret', 'put', 'SUPABASE_DB_URL', '--name', 'tb-srb', ...AKUN], { env, input: alamat, stdio: ['pipe', 'ignore', 'inherit'] }); }
-  catch { berhenti('rahasia gagal disimpan. Data sudah tersalin, jadi cukup jalankan ulang.'); }
-  console.log('Tersimpan. Situs toko masih memakai D1 sampai DATABASE diganti.');
+// Server Cloudflare tidak menerima sertifikat Supabase secara langsung, jadi aplikasi tersambung lewat Hyperdrive.
+// Simpanan jawaban Hyperdrive dimatikan supaya stok dan nota selalu yang terbaru.
+if (process.argv.includes('--hyperdrive')) {
+  const NAMA = 'tb-srb-supabase', diam = { ...env, WRANGLER_WRITE_LOGS: 'false' };
+  const daftar = async () => (await jalan(WRANGLER, ['hyperdrive', 'list', ...AKUN], { env: diam, encoding: 'utf8' })).stdout.split('\n').find(b => b.includes(NAMA))?.match(/[0-9a-f]{32}/)?.[0];
+  console.log('Membuat jalur Hyperdrive ' + NAMA + '...');
+  try {
+    const id = await daftar();
+    await jalan(WRANGLER, ['hyperdrive', ...(id ? ['update', id] : ['create', NAMA]), '--connection-string', alamat, '--caching-disabled', '--sslmode', 'require', ...AKUN], { env: diam, encoding: 'utf8' });
+    console.log('Selesai. Nomor Hyperdrive: ' + await daftar());
+  } catch (e) { berhenti('Hyperdrive gagal dibuat: ' + (String(e.stderr || '') + String(e.stdout || '')).replaceAll(alamat, '[alamat]').slice(0, 500)); }
+  console.log('Situs toko masih memakai D1 sampai DATABASE diganti.');
 }
