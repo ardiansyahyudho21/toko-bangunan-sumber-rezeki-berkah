@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="assets/favicon/favicon-bulat.png"><title>Setujui reset password · TB SRB</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#dbe7ff,#c3d6ff);font-family:Inter,system-ui,Arial,sans-serif;color:#1c1c22}
+main{width:min(440px,92vw);background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 12px 40px rgba(20,40,90,.18);display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:22px}p{margin:0;line-height:1.55;font-size:14.5px;color:#3a3a44}
+button{border:0;border-radius:999px;min-height:50px;font:700 15px inherit;background:#0a68d8;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+.code{font:700 28px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;padding:16px;border-radius:16px;background:#eef5ff;border:1px solid #cfe1ff;user-select:all}
+.err{padding:12px 14px;border-radius:14px;background:#fdecec;border:1px solid #f5c2c2;color:#7a1b1b;font-size:14px}.hide{display:none}.sm{font-size:13px;color:#555}
+</style></head><body><main>
+<h1>Setujui reset password</h1>
+<p id="intro">Anda akan membuat kode pemulihan sekali pakai untuk akun yang meminta reset. Berikan kode itu hanya kepada pemilik akun.</p>
+<div id="err" class="err hide" role="alert"></div>
+<button id="go" type="button">Setujui dan buat kode</button>
+<div id="out" class="hide"><p>Kode untuk <b id="who"></b>:</p><div class="code" id="code"></div><p class="sm" id="exp"></p><p class="sm">Pemilik akun memasukkan kode ini lewat <b>Lupa password? → Saya sudah punya kode</b> di halaman login. Kode tidak ditampilkan lagi setelah halaman ini ditutup.</p></div>
+<script>
+(function(){var m=/#t=([A-Za-z0-9_-]{43})/.exec(location.hash),go=document.getElementById('go'),err=document.getElementById('err');
+history.replaceState(null,'',location.pathname);
+function bad(t){err.textContent=t;err.classList.remove('hide');go.classList.add('hide')}
+if(!m){bad('Tautan tidak lengkap. Buka tautan dari email permintaan reset.');return}
+go.addEventListener('click',function(){go.disabled=true;go.textContent='Memproses…';err.classList.add('hide');
+fetch('/api/auth/recovery/approve',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({token:m[1]})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+if(!x.ok)throw Error(x.j.error||'Gagal.');go.classList.add('hide');document.getElementById('intro').classList.add('hide');
+document.getElementById('who').textContent=x.j.username;document.getElementById('code').textContent=x.j.code;
+document.getElementById('exp').textContent='Berlaku sampai '+new Date(x.j.expiresAt).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+'.';document.getElementById('out').classList.remove('hide');
+}).catch(function(e){bad(e.message)})})})();
+</script></main></body></html>

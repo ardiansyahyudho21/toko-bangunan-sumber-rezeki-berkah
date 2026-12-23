@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" type="image/png" href="assets/favicon-bulat.png">
+<link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0e10">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Riwayat Nota · TB SRB</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/print.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
-<script src="js/theme.js"></script>
+<script src="js/pendukung/theme.js"></script>
 </head>
-<body data-page="riwayat" data-title="Riwayat Nota" data-roles="owner,kasir">
+<body data-page="riwayat" data-title="Riwayat Nota" data-roles="kepala,owner">
+<script src="js/pendukung/skeleton.js"></script>
 <main id="page-content">
 <div class="card">
   <div class="card-h">
@@ -23,7 +24,7 @@
       <div class="search"><span data-ic="search"></span><input id="q" type="search" aria-label="Cari nota" placeholder="Cari no. nota / nama pelanggan…"></div>
       <details class="mobile-tools"><summary>Filter tanggal &amp; pembayaran</summary><div class="record-options">      <label class="f" style="flex-direction:row;align-items:center;gap:6px">Dari <input type="date" id="d1" style="width:auto"></label>
       <label class="f" style="flex-direction:row;align-items:center;gap:6px">s/d <input type="date" id="d2" style="width:auto"></label>
-      <label class="f">Status nota<select id="status"><option value="">Semua status</option><option value="paid">Lunas</option><option value="pending">Belum dibayar</option><option value="bon">BON</option><option value="void">Batal</option><option value="return">Ada retur</option></select></label><select id="m" aria-label="Saring metode pembayaran"><option value="">Semua pembayaran</option><option value="T">Tunai</option><option value="B">Transfer</option><option value="Q">QRIS</option><option value="BON">BON</option></select>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px">Status <select id="status" style="width:auto"><option value="">Semua</option><option value="paid">Lunas</option><option value="pending">Konfirmasi</option><option value="bon">BON</option><option value="void">Batal</option><option value="return">Retur</option></select></label><select id="m" aria-label="Saring metode pembayaran"><option value="">Semua pembayaran</option><option value="T">Tunai</option><option value="B">Transfer</option><option value="Q">QRIS</option><option value="BON">BON</option></select>
 </div></details>
       <button class="btn green" id="xlsx" type="button" data-tip="Mengunduh semua nota sesuai filter (bukan hanya halaman ini), lengkap dengan detail barang"><span data-ic="download" data-s="16"></span> Excel</button>
     </div>
@@ -34,19 +35,19 @@
 </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
-<script src="js/ui-base.js"></script>
-<script src="js/seed.js"></script>
-<script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
-<script src="js/img.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
-<script src="js/xlsx.js"></script>
-<script src="js/export.js"></script>
-<script src="js/nota.js"></script>
-<script src="js/bon.js"></script>
-<script src="js/riwayat.js"></script>
-<script src="js/ui-layout.js"></script>
+<script src="js/inti/core.js"></script>
+<script src="js/pendukung/ui-base.js"></script>
+<script src="js/inti/seed.js"></script>
+<script src="js/inti/operations-core.js"></script>
+<script src="js/inti/server-bridge.js"></script>
+<script src="js/pendukung/img.js"></script>
+<script src="js/inti/boot.js"></script>
+<script src="js/inti/operations-ui.js"></script>
+<script src="js/pendukung/xlsx.js"></script>
+<script src="js/pendukung/export.js"></script>
+<script src="js/pendukung/nota.js"></script>
+<script src="js/halaman/bon.js"></script>
+<script src="js/halaman/riwayat.js"></script>
+<script src="js/pendukung/ui-layout.js"></script>
 </body>
 </html>

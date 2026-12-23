@@ -1,24 +1,32 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon-bulat.png"><link rel="manifest" href="manifest.webmanifest"><title>BON / Piutang · TB SRB</title><link rel="stylesheet" href="css/base.css">
+<html lang="id"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon/favicon-bulat.png"><link rel="manifest" href="manifest.webmanifest"><title>BON Pelanggan · TB SRB</title><link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/print.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
-<script src="js/theme.js"></script>
+<script src="js/pendukung/theme.js"></script>
 </head>
-<body data-page="bon" data-title="BON / Piutang" data-roles="owner,kasir"><main id="page-content">
-<details class="note bon-help" style="margin-bottom:12px"><summary>Ketentuan pembayaran BON</summary><p>Maksimal <b>4 pembayaran per nota</b>, termasuk pembayaran awal. Jatuh tempo <b>satu bulan kalender</b> sejak transaksi. Pembayaran ke-4 wajib lunas. Pembayaran terlambat tetap bisa diterima dengan catatan.</p></details>
-<div class="card"><div class="card-h"><div class="toolbar"><input type="search" id="bon-q" placeholder="Cari nota, pelanggan, nomor HP" aria-label="Cari BON"><select id="bon-filter" aria-label="Status BON"><option value="open">Belum lunas</option><option value="late">Terlambat</option><option value="paid">Lunas</option><option value="all">Semua</option></select><details class="mobile-tools"><summary>Lainnya</summary><div class="record-options"><button class="btn" id="bon-csv">Unduh daftar BON (CSV)</button><button class="btn" id="bon-config">Atur rangkap nota</button></div></details></div></div><div class="card-b" id="bon-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="bon-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Nota / Pelanggan</th><th>Jatuh tempo</th><th>Total</th><th>Sudah dibayar</th><th>Sisa BON</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead><tbody id="bon-rows"></tbody></table></div><div class="card-b sm-t mut">Ringkasan mengikuti filter. Nominal uang diterima dan sisa piutang terpisah dari nilai penjualan. Riwayat BON tersimpan bersama cadangan data toko.</div></div>
+<body data-page="bon" data-title="BON Pelanggan" data-roles="kepala">
+<script src="js/pendukung/skeleton.js"></script><main id="page-content">
+<details class="note bon-help" style="margin-bottom:12px"><summary>Ketentuan pembayaran BON</summary><p>Maksimal <b>4 kali bayar per nota</b>, termasuk bayar awal. Jatuh tempo <b>1 bulan</b> dari tanggal nota. Bayar ke-4 harus lunas. Telat tetap diterima, dicatat terlambat.</p></details>
+<div class="card"><div class="card-h bon-head"><div class="bon-filter" id="bon-filter-bar">
+<label class="f bf-q"><span>Cari BON</span><input type="search" id="bon-q" placeholder="Nota, pelanggan, atau nomor HP" aria-label="Cari BON"></label>
+<label class="f bf-s"><span>Status</span><select id="bon-filter" aria-label="Status BON"><option value="open">Belum lunas</option><option value="late">Terlambat</option><option value="paid">Lunas</option><option value="all">Semua</option></select></label>
+<label class="f bf-d"><span>Jatuh tempo dari</span><input type="date" id="bon-d1"></label>
+<label class="f bf-d"><span>Sampai</span><input type="date" id="bon-d2"></label>
+<div class="bf-act"><button class="btn" id="bon-hari" type="button">Hari ini</button><button class="btn ghost" id="bon-semua" type="button">Semua tanggal</button></div>
+<div class="bf-more"><button class="btn" id="bon-csv" type="button">Unduh daftar BON (CSV)</button><button class="btn" id="bon-config" type="button">Atur rangkap nota</button></div>
+</div></div><div class="card-b" id="bon-due-note-wrap" style="padding-bottom:0"><div id="bon-due-note" class="note" hidden></div></div><div class="card-b" id="bon-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="bon-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Nota / Pelanggan</th><th>Jatuh tempo</th><th>Total</th><th>Sudah dibayar</th><th>Sisa BON</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead><tbody id="bon-rows"></tbody></table></div></div>
 </main><script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
-<script src="js/ui-base.js"></script>
-<script src="js/seed.js"></script>
-<script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
-<script src="js/img.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
-<script src="js/nota.js"></script>
-<script src="js/bon.js"></script>
-<script src="js/ui-layout.js"></script>
+<script src="js/inti/core.js"></script>
+<script src="js/pendukung/ui-base.js"></script>
+<script src="js/inti/seed.js"></script>
+<script src="js/inti/operations-core.js"></script>
+<script src="js/inti/server-bridge.js"></script>
+<script src="js/pendukung/img.js"></script>
+<script src="js/inti/boot.js"></script>
+<script src="js/inti/operations-ui.js"></script>
+<script src="js/pendukung/nota.js"></script>
+<script src="js/halaman/bon.js"></script>
+<script src="js/pendukung/ui-layout.js"></script>
 </body></html>

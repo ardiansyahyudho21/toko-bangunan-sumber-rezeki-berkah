@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" type="image/png" href="assets/favicon-bulat.png">
+<link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0e10">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Barang &amp; Stok · TB SRB</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/print.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
-<script src="js/theme.js"></script>
+<script src="js/pendukung/theme.js"></script>
 </head>
-<body data-page="stok" data-title="Barang &amp; Stok" data-roles="owner,kasir">
+<body data-page="stok" data-title="Barang &amp; Stok" data-roles="kepala">
+<script src="js/pendukung/skeleton.js"></script>
 <main id="page-content">
 <div id="stock-menu" class="stock-menu" aria-label="Menu stok">
   <button class="btn primary" type="button" data-stock-view="in"><span data-ic="plus"></span>Tambahkan stok masuk</button>
@@ -44,9 +45,10 @@
           <datalist id="dl-s"></datalist>
           <label class="f">No. surat jalan / faktur<input id="f-sj" placeholder="mis. SJ-0123"></label>
           <label class="f">Catatan<input id="f-c" placeholder="opsional"></label>
+          <label class="f chk"><span><input id="f-tagih" type="checkbox"> Catat sebagai utang ke supplier</span><small>Barang dari supplier yang sama dan nomor faktur yang sama digabung jadi satu tagihan.</small></label>
+          <label class="f">Jatuh tempo (hari)<input id="f-tempo" type="number" min="0" max="365" value="30"></label>
         </div>
       </details>
-      <div class="sm-t mut">Stok bertambah langsung setelah disimpan dan Kasir ikut ter-update. Stok keluar (terjual) tercatat otomatis dari transaksi kasir.</div>
     </form>
   </section>
 </div>
@@ -76,19 +78,21 @@
 </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
-<script src="js/ui-base.js"></script>
-<script src="js/seed.js"></script>
-<script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
-<script src="js/foto-produk.js"></script>
-<script src="js/img.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
-<script src="js/xlsx.js"></script>
-<script src="js/export.js"></script>
-<script src="js/restok.js"></script>
-<script src="js/stok.js"></script>
-<script src="js/ui-layout.js"></script>
+<script src="js/inti/core.js"></script>
+<script src="js/pendukung/ui-base.js"></script>
+<script src="js/inti/seed.js"></script>
+<script src="js/inti/operations-core.js"></script>
+<script src="js/inti/server-bridge.js"></script>
+<script src="js/halaman/foto-produk.js"></script>
+<script src="js/pendukung/img.js"></script>
+<script src="js/inti/boot.js"></script>
+<script src="js/inti/operations-ui.js"></script>
+<script src="js/pendukung/xlsx.js"></script>
+<script src="js/pendukung/export.js"></script>
+<script src="js/halaman/restok.js"></script>
+<script src="js/halaman/stok.js"></script>
+<script src="js/halaman/opname.js"></script>
+<script src="js/halaman/supplier.js"></script>
+<script src="js/pendukung/ui-layout.js"></script>
 </body>
 </html>

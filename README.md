@@ -41,12 +41,13 @@ npm run test:client
 
 ## Deploy
 
-Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database D1 (`tb-srb-db`). Setiap push ke `main` otomatis di-build dan di-deploy lewat Workers Builds. Deploy manual:
+Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database D1 (`tb-srb-db`). Push ke repo ini tidak otomatis tayang. Deploy manual:
 
 ```bash
-npm run build
 npx wrangler deploy
 ```
+
+Yang dipakai situs adalah `public/` dan `worker/worker.js` (hasil bundle server). Isi `server/`, `scripts/`, dan `tests/` adalah versi lama sebelum bundle ini, jadi `npm run build`, `npm run dev`, dan tes klien belum cocok dengan `public/` yang sekarang.
 
 Database baru disiapkan dengan:
 

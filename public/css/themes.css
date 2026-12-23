@@ -268,7 +268,7 @@ body[data-page=pengaturan] #server-status:not([hidden]),#server-status.warn:not(
 #attention-list .attention-item[hidden]{display:none}
 #attention-list .attention-item>b{grid-row:1 / span 2;min-width:36px;padding:6px;text-align:center;background:var(--blue-l);color:var(--ink);border-radius:8px}
 #attention-list .attention-item>span{grid-column:2;color:var(--mut)}
-@media(max-width:860px){.topbar .clock{display:block;font-size:11px}.topbar .clock{max-width:80px;text-align:right}}
+@media(max-width:860px){.topbar .clock{display:block;font-size:13px}.topbar .clock{max-width:80px;text-align:right}}
 
 /* Pasangkan warna teks dan latar untuk setiap keadaan kontrol. */
 html[data-theme] .ops-tabs a {

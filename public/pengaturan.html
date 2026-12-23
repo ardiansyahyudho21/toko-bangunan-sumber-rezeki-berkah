@@ -1,24 +1,26 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:site_name" content="TB SRB"><meta property="og:title" content="TB SRB · Toko Bangunan Sumber Rezeki Berkah"><meta property="og:description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah, Cikeusal, Brebes."><meta property="og:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="id_ID"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tb-srb.toko-bangunan-sumber-rezeki-berkah.workers.dev/assets/og-tb-srb.jpg"><meta name="description" content="Aplikasi persediaan, kasir, dan laporan Toko Bangunan Sumber Rezeki Berkah.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" type="image/png" href="assets/favicon-bulat.png">
+<link rel="icon" type="image/png" href="assets/favicon/favicon-bulat.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0e10">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/ikon/icon-192.png">
 <title>Pengaturan · TB SRB</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/print.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
-<script src="js/theme.js"></script>
+<script src="js/pendukung/theme.js"></script>
 </head>
 <body data-page="pengaturan" data-title="Pengaturan" data-roles="owner">
+<script src="js/pendukung/skeleton.js"></script>
 <main id="page-content">
-<section class="card" style="margin-bottom:16px"><div class="card-h"><h2>Tema tampilan</h2></div><div class="card-b theme-options" role="group" aria-label="Pilih tema"><button type="button" class="btn" data-theme-choice="blue" aria-pressed="false">Biru (tema awal)</button><button type="button" class="btn" data-theme-choice="black" aria-pressed="false">Hitam</button></div></section>
 <div class="grid g2" style="align-items:start">
+  <section class="card"><div class="card-h"><h2>Tema tampilan</h2></div><div class="card-b theme-options" role="group" aria-label="Pilih tema"><button type="button" class="btn" data-theme-choice="system" aria-pressed="false">Mengikuti sistem</button><button type="button" class="btn" data-theme-choice="blue" aria-pressed="false">Terang</button><button type="button" class="btn" data-theme-choice="black" aria-pressed="false">Gelap</button></div></section>
+  
   <section class="card" id="profil"><div class="card-h"><h2>Pengaturan Profil</h2></div>
     <div class="card-b prof-box">
       <button type="button" class="avatar avatar-xl" id="prof-av" aria-label="Ganti foto profil"></button>
@@ -27,6 +29,7 @@
         <div class="sm-t mut">PNG atau JPG. Foto dipotong persegi dan tampil bulat di pojok kanan atas.</div></div>
       <input type="file" id="prof-file" accept="image/*" hidden>
     </div><form class="card-b" id="f-profile-name"><label class="f">Nama tampilan<input id="profile-name" name="nama" required maxlength="100" autocomplete="name"></label><button class="btn primary" type="submit">Simpan nama</button></form></section>
+  
   <section class="card"><div class="card-h"><h2>Identitas Toko &amp; Lokasi</h2></div>
     <form class="card-b form-grid" id="f-toko">
       <label class="f">Nama toko<input name="nama" required></label>
@@ -36,6 +39,20 @@
       <label class="f">Telepon<input name="telp"></label><div></div>
       <div class="full"><button class="btn primary" type="submit">Simpan identitas toko</button></div>
     </form></section>
+  
+   <section class="card span-all"><div class="card-h"><h2>Simpan &amp; Kembalikan Data</h2></div>
+     <div class="card-b data-list">
+       <div class="data-row"><div class="data-tx"><b>Simpan cadangan data</b><span>Menyimpan semua barang, stok, dan nota ke sebuah file di komputer ini. Lakukan rutin, misalnya seminggu sekali.</span><span class="sm-t mut" id="last-backup"></span></div>
+         <button class="btn primary" id="backup" type="button"><span data-ic="download" data-s="16"></span> Simpan cadangan</button></div>
+       <div class="data-row"><div class="data-tx"><b>Kembalikan data dari cadangan</b><span>Pilih file cadangan yang pernah disimpan. Data yang sekarang akan diganti dengan isi file itu.</span></div>
+         <label class="btn" style="cursor:pointer"><input type="file" id="restore" accept=".json" hidden><span data-ic="upload" data-s="16"></span> Pilih file cadangan</label></div>
+       <div class="data-row"><div class="data-tx"><b>Unduh laporan lengkap (Excel)</b><span>Untuk dibaca, dicetak, atau diarsipkan. File ini tidak bisa dipakai untuk mengembalikan data.</span></div>
+         <button class="btn" id="xlsx-all" type="button"><span data-ic="download" data-s="16"></span> Unduh Excel</button></div>
+       <div class="data-row" id="snap-row"><div class="data-tx"><b>Kembali ke data sebelum perubahan terakhir</b><span id="snap-info"></span></div>
+         <button class="btn hide" id="snap-restore" type="button">Kembalikan</button></div>
+     </div>
+   </section>
+  
   <section class="card"><div class="card-h"><h2>Nota &amp; Pembayaran</h2></div>
     <form class="card-b form-grid" id="f-nota">
       <label class="f full"><span>Ukuran nota <span class="info" tabindex="0" data-tip="Thermal 80 mm = struk kasir standar · 58 mm = printer mini · A5 = kertas biasa. Di dialog cetak browser pilih Margin: None dan skala 100%."><span data-ic="info" data-s="14"></span></span></span>
@@ -47,58 +64,78 @@
       <label class="f">No. rekening<input name="rek"></label>
       <label class="f full">Atas nama<input name="an"></label>
       <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Simpan pengaturan nota</button><button class="btn" type="button" id="tes-nota" data-tip="Mencetak ulang nota transaksi terbaru, berguna untuk menguji ukuran kertas."><span data-ic="printer" data-s="16"></span> Cetak nota terakhir</button></div>
+      <label class="f"><span>Kurangi sisa kertas bawah (mm) · 0 = pas dengan isi nota</span><input type="number" name="trim" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
       <div class="full note" id="nota-tip"></div>
     </form></section>
+  
   <section class="card"><div class="card-h"><h2>Tarif Ongkir (Radius) <span class="info" tabindex="0" data-tip="Hanya mengisi otomatis kolom ongkir di Kasir. Kasir tetap bisa mengubah angkanya manual."><span data-ic="info" data-s="14"></span></span></h2></div>
     <form class="card-b" id="f-ongkir" style="display:flex;flex-direction:column;gap:10px"><div id="ongkir-rows" style="display:flex;flex-direction:column;gap:8px"></div><div><button class="btn primary" type="submit">Simpan tarif</button></div><div class="sm-t mut">Tarif ini hanya mengisi otomatis kolom ongkir di Kasir; kasir tetap bisa mengubah angkanya.</div></form></section>
-  <section class="card"><div class="card-h"><h2>Password akun</h2></div><div class="card-b"><p>Kelola password Anda atau bantu pengguna lain melalui halaman akun.</p><a class="btn" href="akun.html">Kelola password</a></div></section><section class="card" style="grid-column:1/-1"><div class="card-h"><h2>Kelola Akun Toko</h2><span class="sub">Akun tidak dihapus, hanya dinonaktifkan, agar riwayat nota tetap jelas siapa kasirnya.</span></div>
+  
+  <section class="card"><div class="card-h"><h2>Password akun</h2></div><div class="card-b"><p>Kelola password Anda atau bantu pengguna lain melalui halaman akun.</p><a class="btn" href="akun.html">Kelola password</a></div></section>
+  <section class="card span-all"><div class="card-h"><h2>Kelola Akun Toko</h2><span class="sub">Akun tidak dihapus, hanya dinonaktifkan, agar riwayat nota tetap jelas siapa kasirnya.</span></div>
     <div class="tbl-wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody id="u-rows"></tbody></table></div>
-    <form class="card-b form-grid" id="f-user">
-      <label class="f">Username<input name="un" required minlength="3" maxlength="20" placeholder="mis. kasir2" autocomplete="off"></label>
-      <label class="f">Nama<input name="nama" required placeholder="mis. Budi"></label>
-      <label class="f">Peran<select name="role"><option value="kasir">Kasir</option><option value="owner">Owner</option></select></label>
-      <label class="f">Password awal<input name="pw" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label><label class="f">Ulangi password<input name="pw2" type="password" minlength="6" maxlength="72" required autocomplete="new-password"></label><p class="sm-t mut full">Gunakan minimal 6 karakter. Password tidak ditampilkan kembali setelah disimpan.</p>
-      <div class="full"><button class="btn primary" type="submit">Tambah akun</button></div>
-    </form></section>
-  <section class="card" style="grid-column:1/-1"><div class="card-h"><h2>Data</h2></div>
-    <div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn green" id="xlsx-all" type="button" data-tip="Satu file Excel berisi barang, semua nota (beserta detail barang), stok masuk, koreksi stok, dan penjualan bulanan."><span data-ic="download" data-s="16"></span> Unduh semua data (Excel)</button>
-      <button class="btn" id="backup" data-tip="Menyimpan seluruh data (barang, stok, nota) ke file JSON di komputer ini."><span data-ic="download" data-s="16"></span> Unduh cadangan (JSON)</button>
-      <span class="sm-t mut" id="last-backup"></span>
-      <label class="btn" style="cursor:pointer" data-tip="Mengembalikan data dari file cadangan JSON. Data saat ini akan diganti."><input type="file" id="restore" accept=".json" hidden> Pulihkan dari cadangan…</label>
-    </div>
-    <div class="card-b" style="padding-top:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="sm-t mut" id="snap-info"></span><button class="btn sm hide" id="snap-restore" type="button">Pulihkan salinan otomatis</button></div>
-    <div class="card-b" style="padding-top:0;display:flex;flex-direction:column;gap:8px"><div class="note">Excel untuk melihat, menganalisis, dan mengarsipkan data (tidak bisa dipulihkan ke aplikasi). Untuk cadangan yang bisa dipulihkan, gunakan JSON. Akun dan password tidak ikut diunduh ke Excel.</div><div class="note warn">Data tersimpan di database server. Unduh cadangan JSON secara berkala.</div></div>
-  </section>
-  <section class="card danger-zone" id="zona" style="grid-column:1/-1"><div class="card-h"><h2>Zona Berbahaya</h2><span class="sub">Tidak bisa dibatalkan dari layar ini. Cadangan diunduh otomatis sebelum data diubah. Akun dan pengaturan toko tidak ikut terhapus.</span></div>
+    <div class="card-b ua-bar"><button class="btn primary" type="button" id="ua-open"><span data-ic="plus" data-s="16"></span> Tambah akun</button><span class="sm-t mut">Pilih peran, isi nama dan username, lalu buat password.</span></div></section>
+  
+  <section class="card danger-zone span-all" id="zona"><div class="card-h"><h2>Zona Berbahaya</h2><span class="sub">Tidak bisa dibatalkan dari layar ini. Cadangan diunduh otomatis sebelum data diubah. Akun dan pengaturan toko tidak ikut terhapus.</span></div>
+    <div class="card-b dz-head"><b>Per fitur</b><div class="sm-t mut">Hapus riwayat satu fitur saja. Stok barang, akun, dan pengaturan toko tidak berubah.</div></div>
     <div class="card-b dz-row">
-      <div><b>Mulai dari nol</b><div class="sm-t mut">Hapus semua barang contoh dan semua riwayat. Ini langkah untuk mulai memakai data toko asli. Setelah itu isi barang lewat Katalog Barang (Tambah Barang atau Import Excel).</div></div>
+      <div><b>Hapus riwayat Buka / Tutup Kasir</b><div class="sm-t mut">Semua catatan tutup kasir dihapus. Kasir yang sedang buka tetap berjalan.</div></div>
+      <button class="btn danger" type="button" data-part="shift" data-aksi="Hapus riwayat tutup kasir" data-judul="Hapus riwayat Buka / Tutup Kasir" data-desc="Semua catatan tutup kasir dihapus. Kasir yang sedang buka tetap berjalan.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus semua nota penjualan</b><div class="sm-t mut">Semua nota beserta BON dan retur terkait dihapus. Stok barang tidak berubah.</div></div>
+      <button class="btn danger" type="button" data-part="tx" data-aksi="Hapus semua nota" data-judul="Hapus semua nota penjualan" data-desc="Semua nota beserta BON dan retur terkait dihapus. Stok barang tidak berubah.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus riwayat uang masuk / keluar</b><div class="sm-t mut">Catatan uang masuk dan keluar manual dihapus. Pengembalian dana retur dihapus lewat menu Hapus riwayat retur.</div></div>
+      <button class="btn danger" type="button" data-part="cash" data-aksi="Hapus uang toko" data-judul="Hapus riwayat uang masuk / keluar" data-desc="Catatan uang masuk dan keluar manual dihapus. Pengembalian dana retur dihapus lewat menu Hapus riwayat retur.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus riwayat retur</b><div class="sm-t mut">Semua retur dan pengembalian dananya dihapus. Nota dan stok tidak berubah.</div></div>
+      <button class="btn danger" type="button" data-part="returns" data-aksi="Hapus riwayat retur" data-judul="Hapus riwayat retur" data-desc="Semua retur dan pengembalian dananya dihapus. Nota dan stok tidak berubah.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus riwayat barang masuk</b><div class="sm-t mut">Semua catatan stok masuk dihapus. Jumlah stok barang tidak berubah.</div></div>
+      <button class="btn danger" type="button" data-part="masuk" data-aksi="Hapus barang masuk" data-judul="Hapus riwayat barang masuk" data-desc="Semua catatan stok masuk dihapus. Jumlah stok barang tidak berubah.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus riwayat koreksi stok</b><div class="sm-t mut">Semua catatan koreksi stok dihapus. Jumlah stok barang tidak berubah.</div></div>
+      <button class="btn danger" type="button" data-part="koreksi" data-aksi="Hapus koreksi stok" data-judul="Hapus riwayat koreksi stok" data-desc="Semua catatan koreksi stok dihapus. Jumlah stok barang tidak berubah.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus daftar supplier</b><div class="sm-t mut">Semua nama supplier dihapus dari daftar. Barang dan riwayat tidak berubah.</div></div>
+      <button class="btn danger" type="button" data-part="suppliers" data-aksi="Hapus supplier" data-judul="Hapus daftar supplier" data-desc="Semua nama supplier dihapus dari daftar. Barang dan riwayat tidak berubah.">Hapus…</button>
+    </div>
+    <div class="card-b dz-row">
+      <div><b>Hapus log aktivitas</b><div class="sm-t mut">Catatan aktivitas pengguna (siapa mengubah apa) dihapus.</div></div>
+      <button class="btn danger" type="button" data-part="audit" data-aksi="Hapus log aktivitas" data-judul="Hapus log aktivitas" data-desc="Catatan aktivitas pengguna (siapa mengubah apa) dihapus.">Hapus…</button>
+    </div>
+    <div class="card-b dz-head"><b>Semua sekaligus</b></div>
+    <div class="card-b dz-row">
+      <div><b>Mulai dari nol</b><div class="sm-t mut">Hapus semua barang dan semua riwayat.</div></div>
       <button class="btn danger" id="reset-bersih" type="button">Mulai dari nol…</button>
     </div>
     <div class="card-b dz-row">
       <div><b>Hapus riwayat transaksi</b><div class="sm-t mut">Semua nota, stok masuk, koreksi, dan tutup kasir dihapus. Daftar barang tetap, stok menjadi 0.</div></div>
       <button class="btn danger" id="reset-kosong" type="button">Hapus riwayat…</button>
     </div>
-    <div class="card-b dz-row">
-      <div><b>Reset ke data contoh</b><div class="sm-t mut">Barang dan riwayat diganti dengan data contoh fiktif (untuk demo).</div></div>
-      <button class="btn danger" id="reset-demo" type="button">Reset ke data contoh…</button>
-    </div>
   </section>
-</div>
+  </div>
 </main>
 <script>window.SRB_SERVER_MODE=true;</script>
-<script src="js/core.js"></script>
-<script src="js/ui-base.js"></script>
-<script src="js/seed.js"></script>
-<script src="js/operations-core.js"></script>
-<script src="js/server-bridge.js"></script>
-<script src="js/img.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/operations-ui.js"></script>
-<script src="js/xlsx.js"></script>
-<script src="js/export.js"></script>
-<script src="js/nota.js"></script>
-<script src="js/pengaturan.js"></script>
-<script src="js/ui-layout.js"></script>
+<script src="js/inti/core.js"></script>
+<script src="js/pendukung/ui-base.js"></script>
+<script src="js/inti/seed.js"></script>
+<script src="js/inti/operations-core.js"></script>
+<script src="js/inti/server-bridge.js"></script>
+<script src="js/pendukung/img.js"></script>
+<script src="js/inti/boot.js"></script>
+<script src="js/inti/operations-ui.js"></script>
+<script src="js/pendukung/xlsx.js"></script>
+<script src="js/pendukung/export.js"></script>
+<script src="js/pendukung/nota.js"></script>
+<script src="js/halaman/pengaturan.js"></script>
+<script src="js/halaman/pengaturan-kartu.js"></script>
+<script src="js/pendukung/ui-layout.js"></script>
 </body>
 </html>
