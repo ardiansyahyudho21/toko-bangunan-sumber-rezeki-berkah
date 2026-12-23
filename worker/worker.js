@@ -3859,6 +3859,93 @@ function resetRequestEmail({ origin, username, when, link }) {
 }
 __name(resetRequestEmail, "resetRequestEmail");
 
+// server/mail-transaksi.mjs
+// Pemberitahuan ke email pemilik (ADMIN_EMAIL) setiap ada transaksi kasir yang sudah tersimpan.
+var CARA = { T: "Tunai", B: "Transfer", Q: "QRIS", BON: "BON" };
+var rupiah = /* @__PURE__ */ __name((n) => (n < 0 ? "-" : "") + "Rp " + Math.abs(Math.round(n || 0)).toLocaleString("id-ID"), "rupiah");
+function transaksiEmail({ origin, operation, result, data }) {
+  const nama = /* @__PURE__ */ __name((u) => data.users.find((x) => x.username === u)?.nama || u || "-", "nama");
+  let judul, subjek, angka, t = Date.now(), baris = [], items = [];
+  if (operation === "checkout") {
+    const x = result, menunggu = x.metode !== "BON" && x.lunas === false, sub = x.items.reduce((a, l) => a + Math.round(l[1] * l[2]), 0);
+    t = x.t;
+    angka = x.total;
+    judul = menunggu ? "Nota menunggu pembayaran" : x.metode === "BON" ? "Penjualan BON" : "Penjualan baru";
+    subjek = judul + " " + rupiah(x.total) + " (" + x.no + ")";
+    items = x.items.map((l) => [l[4], Number(l[1]).toLocaleString("id-ID") + " " + l[5] + " x " + rupiah(l[2]), rupiah(l[1] * l[2])]);
+    baris = [["No. nota", x.no], ["Pelanggan", x.pelanggan], ["Kasir", nama(x.kasir)], ["Cara bayar", CARA[x.metode]], ["Status", menunggu ? "Belum dibayar" : x.metode === "BON" ? "Belum lunas" : "Lunas"]];
+    if (x.diskon || x.ongkir) baris.push(["Subtotal", rupiah(sub)]);
+    if (x.diskon) baris.push(["Diskon", "-" + rupiah(x.diskon)]);
+    if (x.ongkir) baris.push(["Ongkir", rupiah(x.ongkir)]);
+    if (x.metode === "BON") baris.push(["Dibayar di awal", rupiah(x.bayar)], ["Sisa tagihan", rupiah(x.total - x.bayar)]);
+    else if (x.metode === "T" && !menunggu) baris.push(["Uang diterima", rupiah(x.bayar)], ["Kembalian", rupiah(x.bayar - x.total)]);
+    if (x.ref) baris.push(["Referensi", x.ref]);
+  } else if (operation === "confirmPayment") {
+    const x = result;
+    t = x.lunasInfo.t;
+    angka = x.total;
+    judul = "Pembayaran diterima";
+    subjek = judul + " " + rupiah(x.total) + " (" + x.no + ")";
+    baris = [["No. nota", x.no], ["Pelanggan", x.pelanggan], ["Diterima oleh", nama(x.lunasInfo.by)], ["Cara bayar", CARA[x.metode]], ["Status", "Lunas"]];
+    if (x.metode === "T") baris.push(["Uang diterima", rupiah(x.bayar)], ["Kembalian", rupiah(x.bayar - x.total)]);
+    if (x.ref) baris.push(["Referensi", x.ref]);
+  } else if (operation === "receiveBon") {
+    const { tx: x, receipt: r, alokasi = [] } = result;
+    t = r.t;
+    angka = r.diterima || r.amount;
+    judul = "Pembayaran BON";
+    subjek = judul + " " + rupiah(angka) + " (" + x.no + ")";
+    baris = [["No. nota", x.no], ["Pelanggan", x.pelanggan], ["Diterima oleh", nama(r.by)], ["Cara bayar", CARA[r.metode]], ["Sisa tagihan nota ini", r.after ? rupiah(r.after) : "Lunas"]];
+    if (r.ref) baris.push(["Referensi", r.ref]);
+    for (const a of alokasi) baris.push(["Dialihkan ke " + a.no, rupiah(a.amount)]);
+  } else if (operation === "addCash") {
+    const c = result, masuk = c.type === "in";
+    t = c.t;
+    angka = c.amount;
+    judul = masuk ? "Uang masuk" : "Uang keluar";
+    subjek = judul + " " + rupiah(c.amount) + ": " + c.note;
+    baris = [["Jenis", { biaya: "Biaya toko", prive: "Ambil pribadi (owner)", pinjaman: "Kasbon karyawan", modal: "Tambah modal", pinjaman_kembali: "Pinjaman dikembalikan" }[c.kategori] || c.kategori], ["Keterangan", c.note], ["Dicatat oleh", nama(c.by)], ["Cara bayar", CARA[c.method]]];
+    if (c.ref) baris.push(["Referensi", c.ref]);
+  } else if (operation === "closeShift") {
+    const r = result;
+    t = r.to;
+    angka = r.tunai + r.transfer + r.qris;
+    judul = "Tutup kasir";
+    subjek = judul + " " + rupiah(angka) + (r.selisih ? " (selisih " + rupiah(r.selisih) + ")" : "");
+    baris = [["Kasir", nama(r.kasir)], ["Uang awal laci", rupiah(r.awal)], ["Tunai", rupiah(r.tunai)], ["Transfer", rupiah(r.transfer)], ["QRIS", rupiah(r.qris)], ["Uang fisik dihitung", rupiah(r.hitung)], ["Selisih", r.selisih ? rupiah(r.selisih) : "Tidak ada"]];
+    if (r.catatan) baris.push(["Catatan", r.catatan]);
+  } else return null;
+  const waktu = new Date(t).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }) + " WIB";
+  baris.splice(1, 0, ["Waktu", waktu]);
+  const sel = "padding:8px 0;font-size:14px;line-height:1.45;vertical-align:top;";
+  const row = /* @__PURE__ */ __name(([k, v]) => '<tr><td style="' + sel + "color:" + MUTED + '">' + esc(k) + '</td><td align="right" style="' + sel + "padding-left:14px;color:" + NAVY + '">' + esc(v) + "</td></tr>", "row");
+  const kotak = /* @__PURE__ */ __name((isi) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;background:' + BOX + ';border-radius:20px"><tr><td style="padding:10px 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + isi + "</table></td></tr></table>", "kotak");
+  const barang = items.map(([n, q, h]) => '<tr><td style="' + sel + "color:" + NAVY + '">' + esc(n) + '<br><span style="font-size:12.5px;color:' + MUTED + '">' + esc(q) + '</span></td><td align="right" style="' + sel + "padding-left:14px;white-space:nowrap;color:" + NAVY + '">' + esc(h) + "</td></tr>").join("");
+  const body = '<h1 style="margin:24px 0 6px;font-size:20px;line-height:1.3;font-weight:500;color:' + NAVY + ';text-align:center">' + esc(judul) + '</h1><p style="margin:0 0 20px;font-size:30px;line-height:1.2;font-weight:600;color:' + BLUE + ';text-align:center">' + esc(rupiah(angka)) + "</p>" + kotak(baris.map(row).join("")) + (barang ? kotak(barang) : "") + '<p style="margin:22px 0 0;font-size:14px;text-align:center"><a href="' + esc(origin + "/") + '" style="color:' + BLUE + ';text-decoration:none">Buka aplikasi TB SRB</a></p>';
+  const text = judul + " " + rupiah(angka) + "\n\n" + baris.map(([k, v]) => k + ": " + v).join("\n") + (items.length ? "\n\nBarang:\n" + items.map((i) => "- " + i[0] + ", " + i[1] + " = " + i[2]).join("\n") : "") + "\n\n" + origin + "/";
+  return { subject: subjek.replace(/[\u0000-\u001f]+/g, " ").slice(0, 150), text, html: shell({ origin, preheader: baris.slice(0, 4).map((b) => b[1]).join(" \xB7 "), title: judul, body }) };
+}
+__name(transaksiEmail, "transaksiEmail");
+// Email yang gagal tidak pernah menggagalkan transaksi: transaksinya sudah tersimpan lebih dulu.
+async function kabariPemilik(env, isi) {
+  try {
+    if (!env.ADMIN_EMAIL || !mailReady(env)) return;
+    const msg = transaksiEmail(isi);
+    if (!msg) return;
+    const kirim = /* @__PURE__ */ __name(() => sendMail(env, { to: env.ADMIN_EMAIL, ...msg }), "kirim");
+    try {
+      await kirim();
+    } catch (e) {
+      if (!/\((429|5\d\d)\)/.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+      await kirim();
+    }
+  } catch (e) {
+    console.error("Email transaksi tidak terkirim:", isi.operation, e.message);
+  }
+}
+__name(kabariPemilik, "kabariPemilik");
+
 // server/passwords.mjs
 import { randomBytes, timingSafeEqual } from "node:crypto";
 var fail = /* @__PURE__ */ __name((status, message) => {
@@ -4482,6 +4569,9 @@ async function handleApi(request, env, trustedIdentity) {
       const fresh = await readStore(db);
       return json({ ...payload(fresh, actor), error: "Data berubah di perangkat lain. Periksa lalu ulangi." }, 409);
     }
+    const kabar = kabariPemilik(env, { origin: env.APP_ORIGIN, operation, result, data });
+    if (env.TUNDA) env.TUNDA(kabar);
+    else await kabar;
     return json(payload({ revision: rev, data }, actorFor(data, member(data, id)), resultCopy));
   } catch (err) {
     return json({ error: err.status || err.name !== "Error" ? err.message : "Operasi ditolak: " + err.message }, err.status || 422);
@@ -4490,11 +4580,11 @@ async function handleApi(request, env, trustedIdentity) {
 __name(handleApi, "handleApi");
 
 // server/worker.mjs
-var worker_default = { async fetch(request, bindings) {
+var worker_default = { async fetch(request, bindings, ctx) {
   const url = new URL(request.url);
   const allowed = [bindings.APP_ORIGIN, bindings.STAGING_ORIGIN].filter(Boolean);
   if (!allowed.includes(url.origin)) return authJson({ error: "Alamat server tidak sesuai konfigurasi." }, 400);
-  const env = { ...bindings, APP_ORIGIN: url.origin, CLIENT_IP: request.headers.get("CF-Connecting-IP") || "unknown", DB: bindings.DB.withSession ? bindings.DB.withSession("first-primary") : bindings.DB };
+  const env = { ...bindings, TUNDA: ctx?.waitUntil ? (p) => ctx.waitUntil(p) : null, APP_ORIGIN: url.origin, CLIENT_IP: request.headers.get("CF-Connecting-IP") || "unknown", DB: bindings.DB.withSession ? bindings.DB.withSession("first-primary") : bindings.DB };
   const response = /* @__PURE__ */ __name(async () => {
     if (url.pathname.startsWith("/api/auth/")) return handleAuth(request, env, async (id) => {
       const r = await handleApi(new Request(env.APP_ORIGIN + "/api/bootstrap"), env, id);

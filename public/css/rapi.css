@@ -1934,4 +1934,11 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
   html:not(#a#a#a#a#a) .overlay:not(.potong-ov) > .modal { width: min(560px, 100%) !important; }
   html:not(#a#a#a#a#a) .overlay:not(.potong-ov) > .modal.compact { width: min(420px, 100%) !important; }
 }
+/* Selama mengetik di Cari barang, kartu keranjang disembunyikan; muncul lagi setelah papan ketik ditutup.
+   Munculnya ditunda sebentar supaya ketukan pada barang tidak jatuh ke tombol keranjang. */
+@media screen and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .mobile-checkout-bar { transition: opacity .15s ease .2s, visibility 0s linear .2s !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"]:has(#q:focus) .mobile-checkout-bar { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"]:has(#q:focus)::after { display: none !important; }
+}
 }
