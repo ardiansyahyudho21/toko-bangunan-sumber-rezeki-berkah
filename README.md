@@ -19,7 +19,7 @@ Aplikasi kasir dan stok barang untuk Toko Bangunan Sumber Rezeki Berkah. Dibuat 
 
 ## Teknologi
 
-JavaScript, Cloudflare Workers, Cloudflare D1 (SQLite), Wrangler, Node.js 24.
+JavaScript, Cloudflare Workers, Supabase (PostgreSQL) lewat Hyperdrive, Wrangler, Node.js 24.
 
 ## Menjalankan di lokal
 
@@ -45,7 +45,7 @@ Folder `aplikasi-mobile/` berisi aplikasi Flutter untuk Android dan iPhone. Cara
 
 ## Deploy
 
-Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database D1 (`tb-srb-db`). Push ke repo ini tidak otomatis tayang. Deploy manual:
+Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database Supabase (proyek `tb-srb`). Cara pindah dan cara kembali ke D1 ada di `supabase/PINDAH.md`. Push ke repo ini tidak otomatis tayang. Deploy manual:
 
 ```bash
 npx wrangler deploy
@@ -53,7 +53,7 @@ npx wrangler deploy
 
 Yang dipakai situs adalah `public/` dan `worker/worker.js` (hasil bundle server). Isi `server/`, `scripts/`, dan `tests/` adalah versi lama sebelum bundle ini, jadi `npm run build`, `npm run dev`, dan tes klien belum cocok dengan `public/` yang sekarang.
 
-Database baru disiapkan dengan:
+Database D1 (untuk uji lokal) disiapkan dengan:
 
 ```bash
 npx wrangler d1 migrations apply DB --remote
