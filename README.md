@@ -73,7 +73,11 @@ Gambar diambil dari data contoh, bukan data toko.
 
 ### iPad
 
-<img src="screenshot/ipad-kasir.jpg" width="520" alt="Kasir di iPad">
+| iPad vertikal | iPad horizontal |
+| :---: | :---: |
+| <img src="screenshot/ipad-login-tegak.jpg" width="240" alt="Halaman masuk di iPad vertikal"> | <img src="screenshot/ipad-login-datar.jpg" width="498" alt="Halaman masuk di iPad horizontal"> |
+| <img src="screenshot/ipad-kasir-tegak.jpg" width="240" alt="Kasir di iPad vertikal"> | <img src="screenshot/ipad-kasir-datar.jpg" width="498" alt="Kasir di iPad horizontal"> |
+| <img src="screenshot/ipad-beranda-tegak.jpg" width="240" alt="Beranda owner di iPad vertikal"> | <img src="screenshot/ipad-beranda-datar.jpg" width="498" alt="Beranda owner di iPad horizontal"> |
 
 ### HP
 
