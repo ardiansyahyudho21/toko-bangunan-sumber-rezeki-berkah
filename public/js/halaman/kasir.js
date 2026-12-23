@@ -55,9 +55,10 @@
     body.onclick = e => { const b = e.target.closest('[data-category]'); if (!b) return; cat = b.dataset.category; shown = pageSize(); renderChips(); renderList(); dialog.close(); };
   });
   $('q').srbCalon = filtered;   // teks bayangan hanya dari barang yang sedang tampil
+  $('q').srbSaran = { semua: () => SRB.db.get().products.filter(p => p.aktif !== false), buka: () => bukaHasil() };
   /* Enter di pencarian: kartu hasil yang hanya berisi barang yang dicari, dari semua kategori. */
   let hasil = false, katLama = 'all';
-  function bukaHasil() { if (!hasil) katLama = cat; hasil = true; cat = 'all'; shown = pageSize(); renderChips(); renderList(); if (mobile.matches) { $('q').blur(); window.scrollTo({ top: 0 }); } }
+  function bukaHasil() { if (!hasil) katLama = cat; hasil = true; cat = 'all'; shown = pageSize(); renderChips(); renderList(); if (mobile.matches) { SRB.layarCari.tutup(); $('q').blur(); window.scrollTo({ top: 0 }); } }
   function tutupHasil(kosongkan) { if (!hasil) return; hasil = false; cat = katLama; if (kosongkan) { $('q').value = ''; q = ''; } shown = pageSize(); renderChips(); renderList(); }
   $('hasil-tutup').addEventListener('click', () => tutupHasil(true));
   $('q').addEventListener('input', e => { q = e.target.value; shown = pageSize(); if (hasil) tutupHasil(); else renderList(); });
@@ -65,7 +66,7 @@
     if (e.key !== 'Enter') return;
     // Ketik kode lalu Enter: CTN-5, ctn5, atau "ctn 5" sama saja
     const s = SRB.skuCompact(q), p = s && SRB.db.get().products.find(x => x.aktif !== false && SRB.skuCompact(x.sku) === s);
-    if (p) { addToCart(p.id); $('q').value = ''; q = ''; if (hasil) tutupHasil(); else renderList(); }
+    if (p) { if (SRB.layarCari.terbuka() && !needsPick(p) && availableStock(p) > 0) SRB.toast(p.nama + ' masuk keranjang', 'ok'); addToCart(p.id); $('q').value = ''; $('q').dispatchEvent(new Event('input', { bubbles: true })); q = ''; if (hasil) tutupHasil(); else renderList(); }
     else if (q.trim()) bukaHasil();
   });
   $('more').addEventListener('click', () => { shown += pageSize(); renderList(); });
@@ -79,6 +80,8 @@
   function filtered() {
     const tk = SRB.tokens(q);   // pencarian multi-kata: semua kata harus ada, urutan bebas
     const hasil = SRB.db.get().products.filter(p => p.aktif !== false && (cat === 'all' || p.kategori === cat) && SRB.matchProduct(p, tk));
+    const persis = tk.length ? hasil.filter(p => p.nama.toLowerCase() === q.trim().toLowerCase()) : [];   // nama lengkap: barang itu saja ("5 kg" tidak ikut membawa "25 kg")
+    if (persis.length) return persis;
     return cat === 'all' && !tk.length ? campur(hasil) : hasil;
   }
   /* "Semua": satu barang dari tiap kategori bergantian. Pilihan kategori dan hasil pencarian memakai urutan biasa. */
@@ -100,7 +103,7 @@
   function gambarList(all, list, kunci) {
     tampil = kunci;
     document.body.toggleAttribute('data-hasil', hasil); $('hasil-cari').hidden = !hasil;
-    if (hasil) $('hasil-cari').querySelector('small').textContent = '\u201c' + q.trim() + '\u201d \u00b7 ' + all.length + ' barang';
+    if (hasil) $('hasil-cari').querySelector('small').textContent = all.length + ' barang \u00b7 \u201c' + q.trim() + '\u201d';
     $('plist').innerHTML = list.length ? list.map((p, i) => {
       const remaining = availableStock(p), picked = selectedQty(p.id), out = remaining <= 0, dus = SRB.dusInfo(p);
       return '<button type="button" aria-label="' + SRB.esc((out ? (p.stok > 0 ? 'Semua stok di keranjang: ' : 'Stok habis: ') : 'Tambah ') + p.nama) + '"' + (out ? ' disabled' : '') + (picked ? ' data-dipilih="' + SRB.esc(SRB.num(picked)) + '"' : '') + ' class="pcard' + (out ? ' out' : '') + '" data-id="' + p.id + '" data-hc="pcard"><img data-product-photo ' + SRB.foto.attr(p, i < 8) + ' alt=""><div class="pi"><div class="n">' + SRB.esc(p.nama) + '</div>' + '<div class="sp">' + SRB.esc(SRB.units(p).length > 1 ? 'Bisa per ' + SRB.units(p).map(u => u.satuan).join(' / ') : dus || SRB.productSpec(p)) + (Array.isArray(p.warna) && p.warna.length ? ' · ' + p.warna.length + ' warna' : '') + '</div>' + (Array.isArray(p.warna) && p.warna.length ? '<div class="sw-strip" aria-hidden="true">' + p.warna.slice(0, 7).map(w => SRB.swatch(w)).join('') + (p.warna.length > 7 ? '<small>+' + (p.warna.length - 7) + '</small>' : '') + '</div>' : '') + '<div class="pr"><b class="num">' + SRB.rp(p.harga_jual) + ' <small class="mut" style="font-weight:500">/' + SRB.esc(p.satuan) + '</small></b><span class="sm-t" style="' + (out ? 'color:var(--red);font-weight:700' : remaining <= p.min ? 'color:var(--amber);font-weight:600' : 'color:var(--mut)') + '">' + (out ? (picked ? 'Sisa stok 0' : 'Habis') : 'Sisa stok ' + SRB.num(remaining)) + '</span></div><span class="product-add">' + (out ? (picked ? 'Semua stok di keranjang' : 'Stok habis') : '+ Tambah') + '</span></div></button>';
@@ -252,13 +255,13 @@
     const l = cart[i], p = l && SRB.P(l.pid); if (!p) return;
     const u = uOf(l), normal = u.harga, min = SRB.minHargaUnit(p, u), cur = SRB.unitPrice(l, p);
     const h = SRB.modal({ title: 'Ubah harga', compact: true,
-      body: '<div style="display:flex;flex-direction:column;gap:10px"><div><b>' + SRB.esc(p.nama) + '</b><div class="sm-t mut">Harga normal ' + SRB.rp(normal) + ' / ' + SRB.esc(u.satuan) + '</div></div>' +
-        '<div class="row"><span>Harga satuan (Rp)</span><input id="pe-h" type="number" inputmode="numeric" min="' + min + '" max="' + normal + '" step="100" value="' + cur + '"></div>' +
-        '<div class="row"><span>Diskon (%)</span><input id="pe-d" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="' + (Math.round((1 - cur / normal) * 1000) / 10) + '"></div>' +
-        '<div class="sm-t mut">' + (SRB.isOwner() ? 'Owner: harga bebas.' : 'Harga di bawah harga normal perlu <b>persetujuan Kepala Toko</b>. Setelah disimpan, permintaan langsung terkirim dan tombol bayar terkunci sampai Kepala Toko menyetujui.') + '</div>' +
-        (SRB.isOwner() ? '' : '<label class="f">Alasan (opsional)<input id="pe-a" maxlength="120" placeholder="mis. pelanggan langganan, beli banyak"></label>') + '</div>',
+      body: '<div class="uh"><b class="uh-nama">' + SRB.esc(p.nama) + '</b><div class="uh-normal"><span>Harga normal</span><b class="num">' + SRB.rp(normal) + ' / ' + SRB.esc(u.satuan) + '</b></div>' +
+        '<div class="uh-dua"><label>Harga baru (Rp)<input id="pe-h" type="number" inputmode="numeric" min="' + min + '" max="' + normal + '" step="100" value="' + cur + '"></label>' +
+        '<label>Diskon (%)<input id="pe-d" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="' + (Math.round((1 - cur / normal) * 1000) / 10) + '"></label></div>' +
+        (SRB.isOwner() ? '' : '<label>Alasan <small>boleh dikosongkan</small><input id="pe-a" maxlength="120" placeholder="Contoh: langganan"></label>') +
+        '<p class="uh-info" id="pe-i" role="status"></p></div>',
       actions: [
-        { label: 'Harga normal', cls: 'ghost', onClick() { lepasIzin(l); delete l.harga; renderCart(); } },
+        ...(l.harga === undefined ? [] : [{ label: 'Pakai harga normal', cls: 'ghost', onClick() { lepasIzin(l); delete l.harga; renderCart(); } }]),
         { label: 'Batal', cls: 'ghost' },
         { label: 'Simpan', cls: 'primary', onClick() {
           const v = Math.round(+h.el.querySelector('#pe-h').value);
@@ -274,9 +277,15 @@
           renderCart();
         } }] });
     const hi = h.el.querySelector('#pe-h'), di = h.el.querySelector('#pe-d');
-    hi.addEventListener('input', () => { const v = +hi.value; di.value = v > 0 ? Math.round((1 - v / normal) * 1000) / 10 : ''; });
-    di.addEventListener('input', () => { const v = +di.value; hi.value = Math.round(normal * (1 - Math.min(100, Math.max(0, v)) / 100)); });
-    hi.focus(); hi.select();
+    const info = h.el.querySelector('#pe-i'), simpan = h.el.querySelector('.modal-f .btn.primary');
+    const jelaskan = () => {
+      const v = Math.round(+hi.value), murah = v > 0 && v < normal, izin = murah && !SRB.isOwner();
+      info.textContent = (murah ? 'Lebih murah ' + SRB.rp(normal - v) + '. ' : '') + (SRB.isOwner() ? (murah ? '' : 'Owner bebas mengubah harga.') : (murah ? 'Harus' : 'Harga di bawah normal harus') + ' disetujui Kepala Toko dulu, baru nota bisa dibayar.');
+      info.toggleAttribute('data-izin', izin); simpan.textContent = izin ? 'Minta persetujuan' : 'Simpan';
+    };
+    hi.addEventListener('input', () => { const v = +hi.value; di.value = v > 0 ? Math.round((1 - v / normal) * 1000) / 10 : ''; jelaskan(); });
+    di.addEventListener('input', () => { const v = +di.value; hi.value = Math.round(normal * (1 - Math.min(100, Math.max(0, v)) / 100)); jelaskan(); });
+    jelaskan(); hi.focus(); hi.select();
   }
 
   const num = id => SRB.moneyValue($(id).value);

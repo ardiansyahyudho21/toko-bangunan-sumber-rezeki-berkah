@@ -198,7 +198,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tema && sandi) {
       const t = document.createElement('button'); t.type = 'button'; t.className = 'rk-tema'; t.setAttribute('aria-haspopup', 'dialog');
       t.innerHTML = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 20) + '<span>Tampilan</span><small></small>';
-      t.addEventListener('click', () => { const m = S.modal({ title: 'Tampilan', compact: true, body: window.srbThemeSwitch() }); m.el.classList.add('rk-tema-ov'); window.srbApplyTheme(); });
+      t.addEventListener('click', () => { const m = S.modal({ title: 'Tampilan', compact: true, body: window.srbThemeSwitch() }); m.el.classList.add('rk-tema-ov'); window.srbApplyTheme();
+        /* Halaman penuh: panah kembali di kiri, lalu tiga pilihan dengan keterangannya. */
+        const x = m.el.querySelector('[data-x]'), KET = { blue: ['Terang', 'Selalu memakai tampilan terang'], black: ['Gelap', 'Selalu memakai tampilan gelap'], system: ['Ikuti sistem', 'Mengikuti pengaturan HP atau iPad ini'] }, ts = m.el.querySelector('.theme-switch');
+        x.innerHTML = svg(I.kiri, 22); x.setAttribute('aria-label', 'Kembali'); x.parentElement.prepend(x);
+        ts.insertAdjacentHTML('beforebegin', '<p class="tm-ket">Pilih tampilan yang paling nyaman. Pilihan ini hanya berlaku di perangkat ini.</p>');
+        ['blue', 'black', 'system'].forEach(k => { const b = ts.querySelector('[data-theme-choice="' + k + '"]'); b.removeAttribute('title'); b.setAttribute('aria-label', KET[k][0]); b.insertAdjacentHTML('beforeend', '<span class="tm-t"><b>' + KET[k][0] + '</b><small>' + KET[k][1] + '</small></span>' + svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 22)); ts.append(b); }); });
       tema.remove(); sandi.after(t);
     }
     /* Tutup diganti tombol Beranda: kembali ke halaman utama akun ini. */
@@ -211,8 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     /* Halaman yang sudah punya kartu di Beranda tidak diulang di menu profil. */
-    if (role !== 'kasir') { document.querySelectorAll('.mobile-menu-sheet nav > a:not(.mobile-profile-settings, [href="akun.html"])').forEach(a => a.remove()); const j = $('.mobile-profile-menu-title'); if (j) j.textContent = 'Menu akun'; }
-    if (role === 'kasir') { const n = $('.mobile-menu-sheet nav'); if (n) n.insertAdjacentHTML('afterbegin', '<a href="tutup.html"' + (page === 'tutup' ? ' aria-current="page"' : '') + '>' + svg('<path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
+    if (role !== 'kasir') { document.querySelectorAll('.mobile-menu-sheet nav > a:not(.mobile-profile-settings, [href="akun.html"])').forEach(a => a.remove()); }
+    const j = $('.mobile-profile-menu-title'), tm = $('.mobile-menu-sheet .rk-tema'); if (j) j.textContent = 'Akun saya';
+    if (tm) tm.insertAdjacentHTML('beforebegin', '<h3 class="rk-bagian">Lainnya</h3>');
+    if (role === 'kasir') { const n = $('.mobile-menu-sheet .rk-bagian'); if (n) n.insertAdjacentHTML('afterend', '<a href="tutup.html"' + (page === 'tutup' ? ' aria-current="page"' : '') + '>' + svg('<path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
   };
   const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
   setTimeout(() => { kepala(); atur(); judulkan(); mq.addEventListener('change', atur); setTimeout(judulkan, 60); }, 0);
@@ -283,4 +290,75 @@ document.addEventListener('DOMContentLoaded', () => {
   sisa.addEventListener('mousedown', e => e.preventDefault());
   sisa.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); terima(); });
   addEventListener('resize', () => { if (penuh && kini && kini.isConnected) gambar(kini); });
+})();
+/* ===== Layar cari barang (HP dan iPad) =====
+   Kotak cari naik ke paling atas, di bawahnya saran dari nama barang yang benar-benar ada.
+   Halaman mendaftar lewat input.srbSaran = { semua(): barang yang boleh disarankan, buka(): tampilkan hasil }. */
+(() => {
+  const S = window.SRB; if (!S || !S.db) return;
+  const mq = matchMedia('(max-width: 1100px)'), root = document.documentElement, MAKS = 20;
+  const gbr = (d, n) => '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const tombol = (kelas, nama, isi) => { const b = document.createElement('button'); b.type = 'button'; b.className = kelas; b.setAttribute('aria-label', nama); b.setAttribute('data-no-icon', ''); b.setAttribute('data-no-save-fx', ''); b.innerHTML = isi; b.addEventListener('mousedown', e => e.preventDefault()); return b; };
+  const balik = tombol('lc-balik', 'Tutup pencarian', gbr('<path d="M19 12H5M11 6l-6 6 6 6"/>', 22)), cari = tombol('lc-cari', 'Cari', gbr('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 20));
+  const panel = document.createElement('div'); panel.className = 'lc-panel'; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Saran barang');
+  let inp = null, awal = '', gulir = 0;
+  const rapat = t => t.trim().replace(/\s+/g, ' ');
+  /* Posisi tiap kata ketikan di awal kata pada nama barang; null bila ada kata yang tidak cocok. */
+  const letak = (nama, kata) => { const n = ' ' + nama.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ' '), h = []; for (const k of kata) { const i = n.indexOf(' ' + k.replace(/[^\p{L}\p{N}]/gu, ' ')); if (i < 0) return null; h.push([i, i + k.length]); } return h.sort((a, b) => a[0] - b[0]); };
+  const tebal = (nama, h) => { let hasil = '', p = 0; for (const [a, b] of h || []) { if (a < p) continue; hasil += S.esc(nama.slice(p, a)) + '<b>' + S.esc(nama.slice(a, b)) + '</b>'; p = b; } return hasil + S.esc(nama.slice(p)); };
+  const baris = (teks, h, ket) => '<button type="button" class="lc-baris" data-no-icon data-no-save-fx data-teks="' + S.esc(teks) + '"><span>' + tebal(teks, h) + '</span>' + (ket ? '<small>' + S.esc(ket) + '</small>' : '') + '</button>';
+  const ketBarang = p => p.stok > 0 ? '' : 'Habis';
+  function saran(semua, t) {
+    const kata = S.tokens(t), cocok = semua.map((p, i) => ({ p, i, h: letak(p.nama, kata) })).filter(x => x.h), awalan = t.toLowerCase();
+    if (!cocok.length) return semua.filter(p => S.matchProduct(p, kata)).slice(0, MAKS).map(p => baris(p.nama, null, ketBarang(p)));
+    cocok.forEach(x => { x.n = (x.p.nama.toLowerCase().startsWith(awalan) ? 0 : 2) + (x.p.stok > 0 ? 0 : 1); });
+    cocok.sort((a, b) => a.n - b.n || a.i - b.i);
+    /* Barang yang banyak dirangkum dahulu: "cat" -> "Cat Tembok", "Cat Tembok Interior". */
+    const frasa = new Map();
+    if (cocok.length > 6) cocok.forEach(({ p }) => {
+      if (!p.nama.toLowerCase().startsWith(awalan)) return;
+      const k = p.nama.split(' '), mulai = awalan.split(' ').length;
+      for (let n = mulai; n <= mulai + 1 && n < k.length; n++) { if (!/^[\p{L}-]{2,}$/u.test(k[n - 1])) break; const f = k.slice(0, n).join(' '); if (f.toLowerCase() !== awalan) frasa.set(f.toLowerCase(), f); }
+    });
+    const ringkas = [...frasa.values()].map(f => ({ f, n: semua.filter(p => S.matchProduct(p, S.tokens(f))).length })).filter(x => x.n > 1 && x.n < semua.length).sort((a, b) => b.n - a.n).slice(0, 4);
+    return ringkas.map(x => baris(x.f, letak(x.f, kata), x.n + ' barang')).concat(cocok.slice(0, MAKS - ringkas.length).map(x => baris(x.p.nama, x.h, ketBarang(x.p))));
+  }
+  /* Kotak masih kosong: barang yang paling sering ada di nota 90 hari terakhir. */
+  function laris(semua) {
+    const sejak = Date.now() - 90 * 864e5, n = new Map(), ada = new Map(semua.map(p => [p.id, p]));
+    (S.db.get().tx || []).forEach(x => { if (!x.batal && x.t >= sejak) x.items.forEach(l => { if (ada.has(l[0])) n.set(l[0], (n.get(l[0]) || 0) + 1); }); });
+    return [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => baris(ada.get(id).nama, null, ketBarang(ada.get(id))));
+  }
+  function isi() {
+    if (!inp) return;
+    const t = rapat(inp.value), semua = inp.srbSaran.semua(), daftar = t ? saran(semua, t) : laris(semua);
+    panel.innerHTML = (!t && daftar.length ? '<p class="lc-judul">Sering dibeli</p>' : '') + (daftar.join('') || '<p class="lc-kosong">' + (t ? 'Tidak ada barang yang cocok dengan \u201c' + S.esc(t) + '\u201d.' : 'Ketik nama atau kode barang.') + '</p>');
+    panel.scrollTop = 0; cari.disabled = !t;
+  }
+  /* Tinggi daftar mengikuti layar yang tersisa di atas papan ketik. */
+  const ukur = () => { const v = window.visualViewport; root.style.setProperty('--lc-atas', (v ? Math.max(0, v.offsetTop) : 0) + 'px'); root.style.setProperty('--lc-tinggi', (v ? v.height : innerHeight) + 'px'); };
+  function buka(i) {
+    if (inp || !mq.matches || !i.srbSaran) return;
+    inp = i; awal = i.value; gulir = scrollY; ukur();
+    i.parentElement.prepend(balik); i.parentElement.append(cari); document.body.append(panel);
+    i.setAttribute('enterkeyhint', 'search'); document.body.setAttribute('data-mencari', ''); isi();
+  }
+  function tutup() {
+    if (!inp) return; const i = inp; inp = null;
+    document.body.removeAttribute('data-mencari'); balik.remove(); cari.remove(); panel.remove(); i.blur(); scrollTo(0, gulir);
+  }
+  const tulis = v => { if (inp.value === v) return; inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  const hasil = () => { const i = inp; if (!i || !i.value.trim()) return; tutup(); i.srbSaran.buka(); };
+  const batal = () => { const i = inp; if (!i) return; const ubah = i.value !== awal; tulis(awal); tutup(); if (ubah && awal.trim()) i.srbSaran.buka(); };
+  S.layarCari = { terbuka: () => !!inp, tutup };
+  document.addEventListener('focusin', e => { if (e.target && e.target.srbSaran) buka(e.target); }, true);
+  document.addEventListener('input', e => { if (inp && e.target === inp) isi(); });
+  document.addEventListener('keydown', e => { if (inp && e.key === 'Escape' && !document.querySelector('.overlay')) { e.preventDefault(); e.stopPropagation(); batal(); } }, true);
+  balik.addEventListener('click', batal); cari.addEventListener('click', hasil);
+  panel.addEventListener('mousedown', e => { if (e.target.closest('.lc-baris')) e.preventDefault(); });
+  panel.addEventListener('click', e => { const b = e.target.closest('.lc-baris'); if (b && inp) { tulis(b.dataset.teks); hasil(); } });
+  /* Menggeser daftar menutup papan ketik supaya lebih banyak saran terlihat. */
+  panel.addEventListener('touchmove', () => { if (inp && document.activeElement === inp) inp.blur(); }, { passive: true });
+  if (window.visualViewport) ['resize', 'scroll'].forEach(n => visualViewport.addEventListener(n, () => { if (inp) ukur(); }));
+  mq.addEventListener('change', () => { if (!mq.matches) tutup(); });
 })();

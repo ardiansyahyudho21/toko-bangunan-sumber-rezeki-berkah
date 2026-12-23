@@ -1,7 +1,7 @@
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {readStore,readAccess} from './store.mjs';
 import {createCredential,checkCredential,changeCredential,validatePassword} from './password-provider.mjs';
-const lifetime=8*60*60*1000,rememberLifetime=30*24*60*60*1000;
+const lifetime=8*60*60*1000;
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export const localIdentity=username=>({subject:'local:'+username,email:username+'@tb-srb.invalid'});
 export const digest=value=>createHash('sha256').update(value).digest('hex');
@@ -40,12 +40,11 @@ export async function authenticated(request,env){
   const {user,member}=access;
   return {...localIdentity(user.username),username:user.username,role:member.role,epoch:foundUser.epoch};
 }
-async function newSession(env,username,epoch,remember=false){
-  const life=remember?rememberLifetime:lifetime;
+async function newSession(env,username,epoch){
   const raw=token(),now=Date.now();await env.DB.batch([
     env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now),
-    env.DB.prepare('INSERT INTO auth_sessions(token_hash,username,epoch,created_at,expires_at) VALUES(?,?,?,?,?)').bind(digest(raw),username,epoch,now,now+life)
-  ]);return cookie(raw,env,remember?life/1000:null);
+    env.DB.prepare('INSERT INTO auth_sessions(token_hash,username,epoch,created_at,expires_at) VALUES(?,?,?,?,?)').bind(digest(raw),username,epoch,now,now+lifetime)
+  ]);return cookie(raw,env,null);
 }
 export async function handleAuth(request,env,initialize){
   try{
@@ -84,7 +83,7 @@ export async function handleAuth(request,env,initialize){
       if(!valid||!access)fail(401,'Username atau password tidak sesuai, atau akun tidak aktif.');
       const role=access.member.role||access.user.role;
       if(['owner','kasir'].includes(body.as)&&body.as!==role)fail(403,body.as==='owner'?'Akun ini bukan akun owner. Pilih "Masuk sebagai Kasir".':'Akun ini akun owner. Pilih "Masuk sebagai Owner".');
-      return authJson({ok:true},200,{'Set-Cookie':await newSession(env,username,credential.epoch,body.remember===true)});
+      return authJson({ok:true},200,{'Set-Cookie':await newSession(env,username,credential.epoch)});
     }
     if(path==='/api/auth/password'){
       const actor=await authenticated(request,env);if(!actor)fail(401,'Masuk terlebih dahulu.');

@@ -160,6 +160,20 @@
 (function(S){
   'use strict';
   if(!S||!S.isKepala)return;
+  /* Satu kartu permintaan, dipakai di panel ini dan di halaman Persetujuan Harga. */
+  S.kartuIzin=(z,o)=>{
+    const e=S.esc,siapa=e(z.kasirNama||o.kasir||z.kasir),p=z.pid&&S.P(z.pid),per=' / '+e(z.unit||''),persen=n=>(Math.round(n*1000)/10).toString().replace('.',',')+'%';
+    const judul=z.jenis==='diskon'?'Potongan harga nota':e(z.nama),url=z.jenis==='bon'?'pelanggan.html?q='+encodeURIComponent(z.nama):z.jenis==='diskon'?'':'produk.html?q='+encodeURIComponent(z.sku||z.nama);
+    const minta=z.jenis==='bon'?'minta izin BON 1 kali':z.jenis==='diskon'?'minta potongan harga':'minta harga lebih murah';
+    const isi=z.jenis==='bon'
+      ?[['Riwayat bayar','Kurang baik'],['Kategori pelanggan',e(z.kat)+' (skor '+S.num(z.skor)+')'],z.owed&&['BON belum lunas',S.rp(z.owed)]]
+      :z.jenis==='diskon'
+      ?[['Total belanja',S.rp(z.sub)],['Potongan diminta',S.rp(z.diskon)+' ('+persen(z.diskon/z.sub)+')',1],['Jadi bayar',S.rp(z.sub-z.diskon)]]
+      :[['Harga normal',S.rp(z.normal)+per],['Harga diminta',S.rp(z.harga)+per,1],['Lebih murah',S.rp(z.normal-z.harga)],p&&p.harga_beli&&['Harga modal',S.rp(p.harga_beli)+' / '+e(p.satuan)],z.qty&&['Jumlah beli',S.num(z.qty)+' '+e(z.unit)]];
+    if(z.alasan)isi.push(['Alasan',e(z.alasan)]);
+    return '<div class="izin-item kz"><div class="kz-atas">'+(url&&o.tautan?'<a href="'+url+'"><b>'+judul+'</b></a>':'<b>'+judul+'</b>')+'<small>'+siapa+' '+minta+' \u00b7 '+e(o.waktu)+'</small></div><dl>'+isi.filter(Boolean).map(x=>'<div'+(x[2]?' class="utama"':'')+'><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl>'+
+      (o.aksi?'<div class="izin-act"><button type="button" class="btn sm danger" data-no-icon data-izin="'+e(z.id)+'" data-act="no">Tolak</button><button type="button" class="btn sm green" data-no-icon data-izin="'+e(z.id)+'" data-act="ok">Setujui</button></div>':'')+'</div>';
+  };
   let box=null,seen=new Set(),first=true;
   function render(){
     if(!S.isKepala()||!S.izinPending||document.body.dataset.page==='izin')return;
@@ -170,16 +184,7 @@
     const fresh=list.filter(z=>!seen.has(z.id));fresh.forEach(z=>seen.add(z.id));
     if(fresh.length&&!first){try{navigator.vibrate&&navigator.vibrate(200);}catch{}box.classList.remove('ping');void box.offsetWidth;box.classList.add('ping');}
     first=false;
-    box.innerHTML='<h3>'+S.icon('bell',16)+' <a href="izin.html">Persetujuan harga</a> <span class="badge amber">'+list.length+'</span></h3>'+list.map(z=>{
-      const jam=new Date(z.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-      const isi=z.jenis==='bon'
-        ?'<b>Izin BON · '+S.esc(z.nama)+'</b><small>kategori '+S.esc(z.kat)+' · skor '+S.num(z.skor)+(z.owed?' · BON berjalan '+S.rp(z.owed):'')+'</small><div class="izin-harga">Minta <b>BON 1 kali</b> (riwayat bayar jelek)</div>'
-        :z.jenis==='diskon'
-        ?'<b>Potongan nota '+S.rp(z.diskon)+'</b><small>dari belanja '+S.rp(z.sub)+' ('+(Math.round(z.diskon/z.sub*1000)/10).toString().replace('.',',')+'%)</small>'
-        :'<b>'+S.esc(z.nama)+'</b><small>'+S.esc(z.sku||'')+' · per '+S.esc(z.unit)+(z.qty?' · '+S.num(z.qty)+' '+S.esc(z.unit):'')+'</small><div class="izin-harga"><s>'+S.rp(z.normal)+'</s> → <b>'+S.rp(z.harga)+'</b> <span class="badge red">−'+S.rp(z.normal-z.harga)+'</span></div>';
-      const p=z.pid&&S.P(z.pid),modal=p&&p.harga_beli?'<small class="mut">Modal '+S.rp(p.harga_beli)+' / '+S.esc(p.satuan)+'</small>':'';
-      return '<div class="izin-item"><div class="izin-who">'+S.esc(z.kasirNama||z.kasir)+' · '+jam+'</div>'+isi+modal+(z.alasan?'<div class="izin-alasan">“'+S.esc(z.alasan)+'”</div>':'')+'<div class="izin-act"><button type="button" class="btn sm danger" data-izin="'+S.esc(z.id)+'" data-act="no">Tolak</button><button type="button" class="btn sm green" data-izin="'+S.esc(z.id)+'" data-act="ok">Setujui</button></div></div>';
-    }).join('');
+    box.innerHTML='<h3><a href="izin.html">Perlu persetujuan Anda</a> <span class="badge amber">'+list.length+'</span></h3>'+list.map(z=>S.kartuIzin(z,{aksi:true,waktu:new Date(z.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})})).join('');
   }
   window.addEventListener('srb:update',render);
   document.addEventListener('DOMContentLoaded',()=>setTimeout(render,0));

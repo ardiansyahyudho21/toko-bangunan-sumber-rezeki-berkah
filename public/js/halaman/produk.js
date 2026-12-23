@@ -14,13 +14,17 @@
   if (!owner) $('add').classList.add('hide');
   $('thead').innerHTML = '<tr><th>Barang</th><th>Kategori</th>' + (lihatModal ? '<th class="r">Harga beli</th>' : '') + '<th class="r">Harga jual</th><th class="r">Stok</th><th>Status</th>' + (owner ? '<th></th>' : '') + '</tr>';
   $('q').srbCalon = list;
+  $('q').srbSaran = { semua: () => list(''), buka: () => scrollTo(0, 0) };
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && SRB.layarCari.terbuka()) { SRB.layarCari.tutup(); scrollTo(0, 0); } });
   $('q').addEventListener('input', e => { q = e.target.value; page = 0; render(); });
   $('kat').addEventListener('change', e => { kat = e.target.value; page = 0; render(); });
   $('sts').addEventListener('change', e => { sts = e.target.value; page = 0; render(); });
   $('prev').addEventListener('click', () => { page--; render(); }); $('next').addEventListener('click', () => { page++; render(); });
-  function list() {
-    const tk = SRB.tokens(q);
-    return SRB.db.get().products.filter(p => (sts === 'nonaktif' ? p.aktif === false : p.aktif !== false) && (!kat || p.kategori === kat) && (!sts || sts === 'nonaktif' || (sts === 'habis' ? p.stok <= 0 : sts === 'perlu' ? p.stok <= p.min : p.stok > 0 && p.stok <= p.min)) && SRB.matchProduct(p, tk));
+  function list(cari) {
+    const t = typeof cari === 'string' ? cari : q, tk = SRB.tokens(t);
+    const hasil = SRB.db.get().products.filter(p => (sts === 'nonaktif' ? p.aktif === false : p.aktif !== false) && (!kat || p.kategori === kat) && (!sts || sts === 'nonaktif' || (sts === 'habis' ? p.stok <= 0 : sts === 'perlu' ? p.stok <= p.min : p.stok > 0 && p.stok <= p.min)) && SRB.matchProduct(p, tk));
+    const persis = tk.length ? hasil.filter(p => p.nama.toLowerCase() === t.trim().toLowerCase()) : [];
+    return persis.length ? persis : hasil;
   }
   $('xlsx').addEventListener('click', () => SRB.excel.produk(list(), { label: (kat || 'Semua kategori') + (sts ? ' · status: ' + sts : '') + (q.trim() ? ' · cari "' + q.trim() + '"' : '') }));
   let giliran = 0;

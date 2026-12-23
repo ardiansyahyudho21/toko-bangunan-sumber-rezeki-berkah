@@ -39,8 +39,7 @@
   addEventListener('pageshow',e=>{if(e.persisted){form.elements.password.value='';pulih();}});   // kembali ke halaman ini lewat tombol kembali
   /* Isi otomatis dari browser hanya mengisi kolom. Masuk tetap menunggu tombol Masuk ditekan (atau Enter),
      walau browser mencoba mengirim formulir sendiri tepat setelah mengisi. */
-  const sesi=window.srbSesi,cek=form.elements.ingat;let bersih=Promise.resolve();
-  if(sesi.ingat()){cek.checked=true;if(!form.elements.username.value)form.elements.username.value=sesi.nama();}
+  const sesi=window.srbSesi;let bersih=Promise.resolve();
   let isi=-1e4,tekan=-1e4;const kini=()=>performance.now();
   form.addEventListener('input',()=>{isi=kini();});
   addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tekan=kini();},true);
@@ -48,12 +47,14 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(button.disabled||(kini()-isi<1500&&kini()-tekan>1000))return;
     button.disabled=true;button.textContent='Memeriksa…';button.classList.add('muat');err.classList.add('hide');
-    try{await bersih;const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value,remember:cek.checked})});const body=await r.json();if(!r.ok)throw Error(body.error);sesi.mulai(cek.checked,form.elements.username.value.trim().toLowerCase());button.textContent='Berhasil, membuka…';button.classList.add('sukses');const jeda=new Promise(s=>setTimeout(s,150));let ke='/';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();ke=({owner:'/index.html',kepala:'/stok.html',kasir:'/kasir.html'})[b.session&&b.session.role]||'/';}catch{}await jeda;await welcome('',ke);}
+    /* Password dikembalikan ke bentuk tersembunyi supaya tawaran simpan sandi dari HP, iPad, atau browser tetap muncul. */
+    password.type='password';paintToggle(false);
+    try{await bersih;const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);sesi.mulai();button.textContent='Berhasil, membuka…';button.classList.add('sukses');const jeda=new Promise(s=>setTimeout(s,150));let ke='/';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();ke=({owner:'/index.html',kepala:'/stok.html',kasir:'/kasir.html'})[b.session&&b.session.role]||'/';}catch{}await jeda;await welcome('',ke);}
     catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');pulih();}
   });
   if(location.hash==='#lama'){error('Sesi berakhir karena lama tidak dipakai. Silakan masuk lagi.');err.classList.remove('warn');}
   if(/^#(lama|tab)$/.test(location.hash))history.replaceState(null,'',location.pathname);
-  /* Sesi lama hanya dilanjutkan bila "Ingat saya" dipakai atau tab lain masih terbuka; selain itu diakhiri di server. */
+  /* Sesi lama hanya dilanjutkan bila tab lain masih terbuka; selain itu diakhiri di server. */
   try{const r=await fetch('/api/bootstrap',{cache:'no-store'});if(r.ok&&!await sesi.sah()){if(!button.disabled)bersih=sesi.putus();await bersih;}
     else if(r.ok){const b=await r.json();await welcome(b.session&&b.session.nama,({owner:'/index.html',kepala:'/stok.html'})[b.session.role]||'/kasir.html');return;}}catch{error('Server belum terhubung. Periksa koneksi Anda.');}
   /* Lupa password: tiga layar (permintaan, verifikasi kode, password baru). */
@@ -72,10 +73,12 @@
   const show=which=>{form.classList.toggle('hide',which!=='login');Object.keys(modes).forEach(k=>modes[k].classList.toggle('hide',k!==which));
     card.classList.toggle('fg-mode',which!=='login');err.classList.add('hide');
     if(which==='req'){qform.elements.username.value=qform.elements.username.value||form.elements.username.value;qform.elements.username.focus();}
-    if(which==='code'){cform.elements.username.value=cform.elements.username.value||qform.elements.username.value||form.elements.username.value;cform.elements.username.focus();cform.elements.username.select();paint();}
+    if(which==='code'){ // username yang sudah diketik di langkah sebelumnya dikunci; untuk menggantinya, kembali ke langkah itu
+      const u=cform.elements.username,awal=(emailReset?qform:form).elements.username.value.trim();
+      u.value=awal||u.value;u.readOnly=!!awal;u.closest('.fg-f').classList.toggle('kunci',!!awal);(awal?codeIn:u).focus();paint();}
     if(which==='reset')rform.elements.password.focus();};
-  const showReset=on=>show(on?'code':'login');
-  let emailReset=false;try{const st=await fetch('/api/auth/status',{cache:'no-store'});if(st.ok)emailReset=!!(await st.json()).emailReset;}catch{}
+  let emailReset=false;const showReset=on=>show(on?'code':'login');
+  try{const st=await fetch('/api/auth/status',{cache:'no-store'});if(st.ok)emailReset=!!(await st.json()).emailReset;}catch{}
   forgot.addEventListener('click',()=>show(emailReset?'req':'code'));
   document.querySelectorAll('.fg-back').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to;show(to==='req'&&!emailReset?'login':to);}));
   document.getElementById('rq-have').addEventListener('click',()=>show('login'));
@@ -103,4 +106,31 @@
     b.disabled=false;b.textContent='Simpan';b.classList.remove('muat');
   });
 })();
-
+/* Kartu login di layar lebar: kaca cair. Tepi kaca membelokkan foto toko di belakangnya seperti lensa.
+   Pembelokan memakai filter SVG yang hanya didukung mesin Chromium; browser lain memakai kaca buram biasa dari rapi.css. */
+(()=>{
+  const kartu=document.querySelector('.lg-card'),lebar=matchMedia('(min-width:900px)');
+  if(!kartu||!window.ResizeObserver||!/Chrome\/\d/.test(navigator.userAgent))return;
+  const NS='http://www.w3.org/2000/svg',TEPI=34,GESER=54;let tanda='';
+  const peta=(w,h,r)=>{ // peta arah: merah = geser mendatar, hijau = geser tegak, abu-abu = diam
+    const c=document.createElement('canvas'),s=.5,W=c.width=Math.round(w*s),H=c.height=Math.round(h*s),x=c.getContext('2d'),g=x.createImageData(W,H),d=g.data;
+    for(let j=0,i=0;j<H;j++)for(let k=0;k<W;k++,i+=4){
+      const px=(k+.5)/s-w/2,py=(j+.5)/s-h/2,ax=Math.abs(px)-w/2+r,ay=Math.abs(py)-h/2+r;
+      let nx,ny,jarak;
+      if(ax>0&&ay>0){const p=Math.hypot(ax,ay)||1;nx=ax/p;ny=ay/p;jarak=r-p}else if(ax>ay){nx=1;ny=0;jarak=r-ax}else{nx=0;ny=1;jarak=r-ay}
+      const t=Math.max(0,Math.min(1,1-jarak/TEPI)),k2=1-Math.sqrt(Math.max(0,1-t*t));
+      d[i]=128-127*k2*nx*Math.sign(px);d[i+1]=128-127*k2*ny*Math.sign(py);d[i+2]=128;d[i+3]=255;
+    }
+    x.putImageData(g,0,0);return c.toDataURL('image/png');
+  };
+  const pasang=()=>{
+    if(!lebar.matches){document.documentElement.classList.remove('kaca-cair');return}
+    const w=kartu.offsetWidth,h=kartu.offsetHeight;if(!w||!h)return;
+    if(tanda!==w+'x'+h){tanda=w+'x'+h;
+      let svg=document.getElementById('kaca-cair-svg');
+      if(!svg){svg=document.createElementNS(NS,'svg');svg.id='kaca-cair-svg';svg.setAttribute('aria-hidden','true');svg.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.append(svg)}
+      svg.innerHTML='<filter id="kaca-cair" x="0" y="0" width="'+w+'" height="'+h+'" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="buram"/><feImage href="'+peta(w,h,34)+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="peta"/><feDisplacementMap in="buram" in2="peta" scale="'+GESER*2+'" xChannelSelector="R" yChannelSelector="G"/></filter>';}
+    document.documentElement.classList.add('kaca-cair');
+  };
+  new ResizeObserver(pasang).observe(kartu);lebar.addEventListener('change',pasang);pasang();
+})();

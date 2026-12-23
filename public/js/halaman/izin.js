@@ -45,10 +45,7 @@
   function render() {
     const all = SRB.izinList().slice().sort((a, b) => b.t - a.t), wait = all.filter(z => z.status === 'menunggu');
     $('iz-n').textContent = wait.length + ' permintaan';
-    $('iz-pending').innerHTML = wait.length ? '<div class="izin-grid">' + wait.map(z => '<div class="izin-item"><div class="izin-who">' + SRB.esc(z.kasirNama || nama(z.kasir)) + ' · ' + SRB.fmtDT(z.t) + '</div>' + what(z) +
-      (z.jenis === 'diskon' ? '<div class="izin-harga">Potongan <b>' + SRB.rp(z.diskon) + '</b> (' + pct(z) + '%)</div>' : z.jenis === 'bon' ? '<div class="izin-harga">Pelanggan riwayat bayar jelek minta <b>BON 1 kali</b></div>' : '<div class="izin-harga"><s>' + SRB.rp(z.normal) + '</s> → <b>' + SRB.rp(z.harga) + '</b> <span class="badge red">−' + SRB.rp(z.normal - z.harga) + '</span></div>') +
-      (z.alasan ? '<div class="izin-alasan">“' + SRB.esc(z.alasan) + '”</div>' : '') +
-      (kepala ? '<div class="izin-act"><button type="button" class="btn sm danger" data-izin="' + SRB.esc(z.id) + '" data-act="no">Tolak</button><button type="button" class="btn sm green" data-izin="' + SRB.esc(z.id) + '" data-act="ok">Setujui</button></div>' : '') + '</div>').join('') + '</div>'
+    $('iz-pending').innerHTML = wait.length ? '<div class="izin-grid">' + wait.map(z => SRB.kartuIzin(z, { aksi: kepala, tautan: true, kasir: nama(z.kasir), waktu: SRB.fmtDT(z.t) })).join('') + '</div>'
       : '<p class="empty">Tidak ada permintaan yang menunggu.</p>';
     const [a, b, lbl] = range(), f = $('iz-f').value, j = $('iz-j').value;
     const inRange = all.filter(z => z.status !== 'menunggu' && z.t >= a && z.t < b), rows = inRange.filter(z => (!f || z.status === f) && (!j || z.jenis === j));
