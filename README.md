@@ -39,6 +39,10 @@ npm test
 npm run test:client
 ```
 
+## Aplikasi HP
+
+Folder `aplikasi-mobile/` berisi aplikasi Flutter untuk Android dan iPhone. Cara uji dan rakit ada di `aplikasi-mobile/README.md`.
+
 ## Deploy
 
 Aplikasi jalan di Cloudflare Workers (`tb-srb`) dengan database D1 (`tb-srb-db`). Push ke repo ini tidak otomatis tayang. Deploy manual:
