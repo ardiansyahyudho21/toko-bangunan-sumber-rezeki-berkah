@@ -107,7 +107,7 @@
   $('bon-q').addEventListener('input',render); $('bon-filter').addEventListener('change',render);
   $('bon-rows').onclick = e => { const w = e.target.closest('[data-wa]'); if (w) return SRB.tagihBon(w.dataset.wa); const b = e.target.closest('[data-no]'); if (b) SRB.showBon(b.dataset.no); };
   $('bon-cards').onclick = e => { const w = e.target.closest('[data-wa]'); if (w) return SRB.tagihBon(w.dataset.wa); const pay=e.target.closest('[data-bon-pay]'), detail=e.target.closest('[data-no]'); if(pay) paymentDialog(pay.dataset.bonPay); else if(detail) SRB.showBon(detail.dataset.no); };
-  $('bon-csv').onclick = () => SRB.csv([['Nota','Pelanggan','HP','Jatuh tempo','Total','Dibayar','Sisa','Jumlah pembayaran','Status']].concat(list().map(x => [x.no,x.pelanggan,x.bon.telepon,SRB.dayKey(x.bon.due),x.total,SRB.bonPaid(x),SRB.bonBalance(x),x.bon.payments.length,SRB.bonStatus(x)])), 'daftar-bon.csv');
+  $('bon-csv').onclick = () => SRB.excel.bon(list());
   $('bon-config').onclick = () => {
     if (!SRB.isKepala()) return;
     const body = document.createElement('div');

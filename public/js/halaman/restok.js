@@ -21,7 +21,6 @@
     const need = l => { if (!l.length) { SRB.toast('Belum ada barang dengan jumlah beli lebih dari 0', 'err'); return false; } return true; };
     SRB.modal({ title: 'Daftar Belanja Restok', wide: true, body, actions: [
       { label: SRB.icon('x', 16) + 'Tutup', cls: 'ghost' },
-      { label: SRB.icon('download', 16) + 'Unduh CSV', close: false, onClick() { const l = pick(); if (!need(l)) return false; SRB.csv([['Kode', 'Barang', 'Satuan', 'Stok', 'Minimum', 'Terjual 30 hari', 'Jumlah beli']].concat(l.map(x => [x.r.p.sku, x.r.p.nama, x.r.p.satuan, x.r.p.stok, x.r.p.min, x.r.s30, x.qty])), 'daftar-belanja-' + SRB.dayKey(Date.now()) + '.csv'); return false; } },
       { label: SRB.icon('download', 16) + 'Unduh Excel', cls: 'green', close: false, onClick() { const l = pick(); if (!need(l)) return false; SRB.excel.restok(l.map(x => ({ p: x.r.p, s30: x.r.s30, qty: x.qty })), { label: SRB.fmtDate(Date.now()) }); return false; } },
       { label: SRB.icon('printer', 16) + 'Cetak', close: false, onClick() {
         const l = pick(); if (!need(l)) return false;

@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/rapi.css">
 <script src="js/pendukung/theme.js"></script>
+<script src="js/pendukung/pembuka.js"></script>
 </head>
 <body data-page="pengaturan" data-title="Pengaturan" data-roles="owner">
 <script src="js/pendukung/skeleton.js"></script>
@@ -26,8 +29,7 @@
       <button type="button" class="avatar avatar-xl" id="prof-av" aria-label="Ganti foto profil"></button>
       <div class="prof-info"><b id="prof-nama"></b><div class="sm-t mut" id="prof-role"></div>
         <div class="prof-act"><button class="btn" id="prof-up" type="button">Unggah foto</button><button class="btn" id="prof-del" type="button">Hapus foto</button></div>
-        <div class="sm-t mut">PNG atau JPG. Foto dipotong persegi dan tampil bulat di pojok kanan atas.</div></div>
-      <input type="file" id="prof-file" accept="image/*" hidden>
+        <div class="sm-t mut">PNG atau JPG. Atur potongannya dalam bingkai bulat sebelum dipasang.</div></div>
     </div><form class="card-b" id="f-profile-name"><label class="f">Nama tampilan<input id="profile-name" name="nama" required maxlength="100" autocomplete="name"></label><button class="btn primary" type="submit">Simpan nama</button></form></section>
   
   <section class="card"><div class="card-h"><h2>Identitas Toko &amp; Lokasi</h2></div>
@@ -137,5 +139,7 @@
 <script src="js/halaman/pengaturan.js"></script>
 <script src="js/halaman/pengaturan-kartu.js"></script>
 <script src="js/pendukung/ui-layout.js"></script>
+<script src="js/pendukung/ringkas.js"></script>
+<script src="js/pendukung/foto-profil.js"></script>
 </body>
 </html>

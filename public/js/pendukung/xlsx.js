@@ -65,7 +65,7 @@
   function Styles() {
     const list = [], map = new Map();
     const xf = o => {
-      const k = [o.num | 0, o.font | 0, o.fill | 0, o.border | 0, o.h || '', o.wrap ? 1 : 0].join('|');
+      const k = [o.num | 0, o.font | 0, o.fill | 0, o.border | 0, o.h || '', o.wrap ? 1 : 0, o.ind | 0].join('|');
       let i = map.get(k); if (i == null) { i = list.length; list.push(o); map.set(k, i); } return i;
     };
     xf({});
@@ -84,9 +84,9 @@
       '<fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/><bgColor indexed="64"/></patternFill></fill>' +
       '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/><bgColor indexed="64"/></patternFill></fill></fills>' +
       '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
-      '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders>' +
+      '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-      '<cellXfs count="' + list.length + '">' + list.map(o => '<xf numFmtId="' + (o.num | 0) + '" fontId="' + (o.font | 0) + '" fillId="' + (o.fill | 0) + '" borderId="' + (o.border | 0) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment' + (o.h ? ' horizontal="' + o.h + '"' : '') + ' vertical="center"' + (o.wrap ? ' wrapText="1"' : '') + '/></xf>').join('') + '</cellXfs>' +
+      '<cellXfs count="' + list.length + '">' + list.map(o => '<xf numFmtId="' + (o.num | 0) + '" fontId="' + (o.font | 0) + '" fillId="' + (o.fill | 0) + '" borderId="' + (o.border | 0) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment' + (o.h ? ' horizontal="' + o.h + '"' : '') + (o.ind ? ' indent="' + o.ind + '"' : '') + ' vertical="center"' + (o.wrap ? ' wrapText="1"' : '') + '/></xf>').join('') + '</cellXfs>' +
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     return { xf, xml };
   }
@@ -100,15 +100,33 @@
     const cols = sh.cols, nc = cols.length, rows = sh.rows || [], flags = sh.flags || [];
     const idx = {}; cols.forEach((c, i) => { idx[c.h] = i; });
     const out = []; let r = 1;
+    /* Lebar kolom mengikuti isi (tidak ada #### atau teks terpotong), tinggi baris mengikuti teks yang dibungkus. */
+    const MAXW = 48, show = (v, t) => {
+      if (v && typeof v === 'object') v = v.v;
+      if (v == null || v === '') return 0;
+      if (t === 'dt') return 16; if (t === 'd') return 10; if (t === 'p') return 7;
+      if (typeof v !== 'number') return String(v).length;
+      const n = Math.round(Math.abs(v)).toString().length; return n + Math.floor((n - 1) / 3) + (v < 0 ? 1 : 0) + (t === 'rp' ? 3 : t === 'i' ? 0 : 3);
+    };
+    const widths = cols.map((c, i) => {
+      let m = Math.max(...String(c.h).split(/\s+/).map(x => x.length)) + 5, tot = 0;
+      for (const row of rows) { const v = row[i]; m = Math.max(m, show(v, c.t) + 4); if (c.sum) { const n = v && typeof v === 'object' ? v.v : v; if (isNum(n)) tot += n; } }
+      if (c.sum) m = Math.max(m, show(tot, c.t) + 4);
+      return Math.max(c.w || 14, Math.min(m, Math.max(MAXW, c.w || 0)));
+    });
+    const totalW = widths.reduce((a, b) => a + b, 0), lines = (len, wd) => Math.max(1, Math.ceil(len / Math.max(4, wd - 2)));
+    const merges = [], wide = (rr) => { if (nc > 1) merges.push('A' + rr + ':' + colL(nc - 1) + rr); };
+    const align = (c, i) => c.a || HALIGN[c.t] || (c.t && c.t !== 's' ? 'right' : widths[i] <= 13 ? 'center' : 'left');
+    const kosong = !rows.length, BARIS_KOSONG = 5;
     const cs = (c, rr, text, s) => '<c r="' + colL(c) + rr + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + esc(String(text).slice(0, MAXTXT)) + '</t></is></c>';
     const ce = (c, rr, s) => '<c r="' + colL(c) + rr + '" s="' + s + '"/>';
-    if (sh.title) { out.push('<row r="' + r + '" ht="24" customHeight="1">' + cs(0, r, sh.title, S.xf({ font: 3 })) + '</row>'); r++; }
-    if (sh.subtitle) { out.push('<row r="' + r + '">' + cs(0, r, sh.subtitle, S.xf({ font: 4 })) + '</row>'); r++; }
+    if (sh.title) { out.push('<row r="' + r + '" ht="28" customHeight="1">' + cs(0, r, sh.title, S.xf({ font: 3, h: 'center', wrap: true })) + '</row>'); wide(r); r++; }
+    if (sh.subtitle) { out.push('<row r="' + r + '" ht="' + (lines(sh.subtitle.length, totalW) * 13 + 5) + '" customHeight="1">' + cs(0, r, sh.subtitle, S.xf({ font: 4, h: 'center', wrap: true })) + '</row>'); wide(r); r++; }
     if (sh.title || sh.subtitle) r++;
     const hr = r, hs = S.xf({ font: 2, fill: 2, border: 1, h: 'center', wrap: true });
-    out.push('<row r="' + hr + '" ht="30" customHeight="1">' + cols.map((c, i) => cs(i, hr, c.h, hs)).join('') + '</row>');
+    out.push('<row r="' + hr + '" ht="34" customHeight="1">' + cols.map((c, i) => cs(i, hr, c.h, hs)).join('') + '</row>');
     r++;
-    const first = r, last = first + rows.length - 1;
+    const first = r, last = first + (kosong ? BARIS_KOSONG : rows.length) - 1;
     const fx = (str, row) => str.replace(/\{\{([^}]+)\}\}/g, (m, h) => { const i = idx[h]; if (i == null) throw new Error('Kolom tidak ada: ' + h); return '$' + colL(i) + '$' + first + ':$' + colL(i) + '$' + last; })
       .replace(/\{([^}]+)\}/g, (m, h) => { const i = idx[h]; if (i == null) throw new Error('Kolom tidak ada: ' + h); return colL(i) + row; });
     const sums = cols.map(() => 0), sw = sh.sumWhere, swi = sw ? idx[sw.col] : -1;
@@ -116,7 +134,7 @@
       const rr = first + ri, fill = flags[ri] === 'void' ? 4 : 0, cells = [];
       for (let c = 0; c < nc; c++) {
         const col = cols[c], t = col.t || 's', v = row[c];
-        const s = S.xf({ num: NUMFMT[t] || 0, fill, border: 1, h: HALIGN[t] });
+        const s = S.xf({ num: NUMFMT[t] || 0, fill, border: 1, h: align(col, c), ind: align(col, c) === 'center' ? 0 : 1, wrap: t === 's' });
         const inSum = !sw || row[swi] === sw.val;
         if (v == null || v === '') { cells.push(ce(c, rr, s)); continue; }
         if (typeof v === 'object' && v.f != null) {
@@ -127,22 +145,29 @@
         if (isNum(v) && t !== 's') { cells.push('<c r="' + colL(c) + rr + '" s="' + s + '"><v>' + v + '</v></c>'); if (col.sum && inSum) sums[c] += v; continue; }
         cells.push(cs(c, rr, v, s));
       }
-      out.push('<row r="' + rr + '">' + cells.join('') + '</row>');
+      const tall = Math.max(...cols.map((c, i) => (c.t || 's') === 's' ? lines(show(row[i], 's'), widths[i]) : 1));
+      out.push('<row r="' + rr + '" ht="' + Math.min(400, tall * 13 + 7) + '" customHeight="1">' + cells.join('') + '</row>');
     });
+    /* Tanpa data: tabel tetap dibuat lengkap dengan garisnya. */
+    if (kosong) for (let i = 0; i < BARIS_KOSONG; i++) {
+      const rr = first + i, s = S.xf({ border: 1, h: 'center' });
+      out.push('<row r="' + rr + '" ht="20" customHeight="1">' + cols.map((c, k) => i === 0 && k === 0 ? cs(0, rr, 'Belum ada data', s) : ce(k, rr, s)).join('') + '</row>');
+      if (i === 0) wide(rr);
+    }
     r = last + 1;
-    if (rows.length && cols.some(c => c.sum)) {
-      const ts = S.xf({ font: 1, fill: 3, border: 1 }), cells = [];
+    if (cols.some(c => c.sum)) {
+      const ts = S.xf({ font: 1, fill: 3, border: 1, h: 'center' }), cells = [];
       for (let c = 0; c < nc; c++) {
-        const col = cols[c], s = S.xf({ num: NUMFMT[col.t || 's'] || 0, font: 1, fill: 3, border: 1, h: HALIGN[col.t] });
+        const col = cols[c], s = S.xf({ num: NUMFMT[col.t || 's'] || 0, font: 1, fill: 3, border: 1, h: align(col, c), ind: align(col, c) === 'center' ? 0 : 1 });
         if (col.sum) {
           const rng = colL(c) + first + ':' + colL(c) + last;
           const f = sw ? 'SUMIFS(' + rng + ',' + colL(swi) + first + ':' + colL(swi) + last + ',"' + sw.val + '")' : 'SUBTOTAL(109,' + rng + ')';
           cells.push('<c r="' + colL(c) + r + '" s="' + s + '"><f>' + esc(f) + '</f><v>' + Math.round(sums[c] * 1e6) / 1e6 + '</v></c>');
         } else if (c === 0) cells.push(cs(0, r, 'TOTAL', ts)); else cells.push(ce(c, r, s));
       }
-      out.push('<row r="' + r + '">' + cells.join('') + '</row>'); r++;
+      out.push('<row r="' + r + '" ht="22" customHeight="1">' + cells.join('') + '</row>'); r++;
     }
-    if (sh.notes && sh.notes.length) { r++; sh.notes.forEach(n => { out.push('<row r="' + r + '">' + cs(0, r, n, S.xf({ font: 4 })) + '</row>'); r++; }); }
+    if (sh.notes && sh.notes.length) { r++; sh.notes.forEach(n => { out.push('<row r="' + r + '" ht="' + (lines(n.length, totalW) * 13 + 4) + '" customHeight="1">' + cs(0, r, n, S.xf({ font: 4, h: 'center', wrap: true })) + '</row>'); wide(r); r++; }); }
     const lastRow = r - 1, fc = sh.freezeCols || 0, tl = colL(fc) + (hr + 1);
     const pane = fc
       ? '<pane xSplit="' + fc + '" ySplit="' + hr + '" topLeftCell="' + tl + '" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="' + tl + '" sqref="' + tl + '"/>'
@@ -152,10 +177,11 @@
       '<dimension ref="A1:' + colL(nc - 1) + Math.max(lastRow, 1) + '"/>' +
       '<sheetViews><sheetView showGridLines="0" workbookViewId="0">' + pane + '</sheetView></sheetViews>' +
       '<sheetFormatPr defaultRowHeight="15"/>' +
-      '<cols>' + cols.map((c, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (c.w || 14) + '" customWidth="1"/>').join('') + '</cols>' +
+      '<cols>' + cols.map((c, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + widths[i] + '" customWidth="1"/>').join('') + '</cols>' +
       '<sheetData>' + out.join('') + '</sheetData>' +
       (rows.length ? '<autoFilter ref="A' + hr + ':' + colL(nc - 1) + last + '"/>' : '') +
-      '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
+      (merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map(m => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '') +
+      '<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
       '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>' };
   }
 

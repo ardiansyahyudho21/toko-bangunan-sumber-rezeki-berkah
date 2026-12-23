@@ -177,19 +177,38 @@
   }
   const empty = (n, what) => { if (!n) { SRB.toast('Tidak ada ' + what + ' untuk diunduh', 'err'); return true; } return false; };
 
+  function sheetBon(list, o) {
+    const cols = [{ h: 'No. Nota', w: 18, a: 'center' }, { h: 'Pelanggan', w: 24 }, { h: 'No. HP', w: 16, a: 'center' }, { h: 'Jatuh Tempo', w: 14, t: 'd' }, { h: 'Total', w: 17, t: 'rp', sum: true }, { h: 'Dibayar', w: 17, t: 'rp', sum: true }, { h: 'Sisa', w: 17, t: 'rp', sum: true }, { h: 'Jumlah Pembayaran', w: 14, t: 'i', a: 'center' }, { h: 'Status', w: 16, a: 'center' }];
+    const rows = list.map(x => [x.no, x.pelanggan, x.bon.telepon || '', x.bon.due, x.total, SRB.bonPaid(x), SRB.bonBalance(x), x.bon.payments.length, SRB.bonStatus(x)]);
+    return { name: 'Daftar BON', title: 'Daftar BON Pelanggan', subtitle: subtitle(o && o.label), cols, rows };
+  }
+  function sheetKas(list) {
+    const cols = [{ h: 'ID', w: 14, a: 'center' }, { h: 'Waktu', w: 18, t: 'dt' }, { h: 'Petugas', w: 14, a: 'center' }, { h: 'Kategori', w: 22 }, { h: 'Jenis', w: 12 }, { h: 'Metode', w: 14, a: 'center' }, { h: 'Nominal', w: 17, t: 'rp' }, { h: 'Keterangan', w: 36 }, { h: 'Referensi', w: 22 }];
+    const rows = list.map(c => [String(c.id), c.t, c.by, SRB.cashLabel(c), c.type === 'in' ? 'Masuk' : c.type === 'out' ? 'Keluar' : c.type, SRB.metodeLabel(c.method), c.amount, c.note || '', c.ref || '']);
+    return { name: 'Uang Toko', title: 'Riwayat Uang Toko', subtitle: subtitle(), cols, rows };
+  }
+  function sheetJejak(audit) {
+    const cols = [{ h: 'Waktu', w: 18, t: 'dt' }, { h: 'Petugas', w: 14, a: 'center' }, { h: 'Tindakan', w: 24 }, { h: 'Referensi', w: 22 }, { h: 'Sebelum', w: 44 }, { h: 'Sesudah', w: 44 }];
+    const rows = audit.flatMap(a => a.changes.map(c => [a.t, a.by, c.jenis, c.ref == null ? '' : String(c.ref), JSON.stringify(c.before || {}), JSON.stringify(c.after || {})]));
+    return { name: 'Riwayat Perubahan', title: 'Riwayat Perubahan', subtitle: subtitle(), cols, rows };
+  }
+
   SRB.excel = {
     sheets: { opname: sheetOpname, produk: sheetProduk, nota: sheetNota, detail: sheetDetail, masuk: sheetMasuk, koreksi: sheetKoreksi, mutasi: sheetMutasi, rekap: sheetRekap, restok: sheetRestok, penjualan: sheetPenjualan, kategori: sheetKategori, terlaris: sheetTerlaris },
     download,
 
-    produk(list, o) { if (empty(list.length, 'barang')) return; return download('katalog-barang-tb-srb-' + stamp() + '.xlsx', [sheetProduk(list, o)]); },
-    nota(list, o) { if (empty(list.length, 'nota')) return; return download('riwayat-nota-tb-srb-' + stamp() + '.xlsx', [sheetNota(list, o), sheetDetail(list, o)]); },
+    bon(list, o) { return download('daftar-bon-tb-srb-' + stamp() + '.xlsx', [sheetBon(list, o)]); },
+    kas(list) { return download('riwayat-uang-toko-tb-srb-' + stamp() + '.xlsx', [sheetKas(list)]); },
+    jejak(audit) { return download('riwayat-perubahan-tb-srb-' + stamp() + '.xlsx', [sheetJejak(audit)]); },
+    produk(list, o) { return download('katalog-barang-tb-srb-' + stamp() + '.xlsx', [sheetProduk(list, o)]); },
+    nota(list, o) { return download('riwayat-nota-tb-srb-' + stamp() + '.xlsx', [sheetNota(list, o), sheetDetail(list, o)]); },
     /* groups: [{ kategori, entries:[{p, w}] }] -> satu sheet per kategori */
     opname(groups, o) { groups = groups.filter(g => g.entries.length); if (empty(groups.length, 'barang')) return; const used = new Set();
       const sheets = groups.map(g => { let nm = String(g.kategori || 'Lainnya').replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), n = 2; while (used.has(nm.toLowerCase())) nm = nm.slice(0, 28) + ' ' + n++; used.add(nm.toLowerCase());
         return sheetOpname(g.entries, { name: nm, title: 'Lembar Stok Opname · ' + (g.kategori || 'Lainnya'), label: o && o.label }); });
       return download('lembar-stok-opname-tb-srb-' + stamp() + '.xlsx', sheets); },
-    mutasi(events, o) { if (empty(events.length, 'mutasi stok')) return; return download('mutasi-stok-tb-srb-' + stamp() + '.xlsx', [sheetMutasi(events, o)]); },
-    rekap(list, o) { if (empty(list.length, 'data rekap')) return; return download('rekap-stok-tb-srb-' + stamp() + '.xlsx', [sheetRekap(list, o)]); },
+    mutasi(events, o) { return download('mutasi-stok-tb-srb-' + stamp() + '.xlsx', [sheetMutasi(events, o)]); },
+    rekap(list, o) { return download('rekap-stok-tb-srb-' + stamp() + '.xlsx', [sheetRekap(list, o)]); },
     restok(items, o) { if (empty(items.length, 'barang')) return; return download('daftar-belanja-tb-srb-' + stamp() + '.xlsx', [sheetRestok(items, o)]); },
     laporan(o) {
       const sheets = [sheetPenjualan(o.buckets, o), sheetKategori(SRB.categoryStats(o.from, o.to), { label: o.katLabel }), sheetTerlaris(SRB.productStats(o.from, o.to), { label: o.katLabel })];

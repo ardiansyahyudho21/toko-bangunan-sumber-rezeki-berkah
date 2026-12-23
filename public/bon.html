@@ -4,7 +4,10 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/rapi.css">
 <script src="js/pendukung/theme.js"></script>
+<script src="js/pendukung/pembuka.js"></script>
 </head>
 <body data-page="bon" data-title="BON Pelanggan" data-roles="kepala">
 <script src="js/pendukung/skeleton.js"></script><main id="page-content">
@@ -15,7 +18,7 @@
 <label class="f bf-d"><span>Jatuh tempo dari</span><input type="date" id="bon-d1"></label>
 <label class="f bf-d"><span>Sampai</span><input type="date" id="bon-d2"></label>
 <div class="bf-act"><button class="btn" id="bon-hari" type="button">Hari ini</button><button class="btn ghost" id="bon-semua" type="button">Semua tanggal</button></div>
-<div class="bf-more"><button class="btn" id="bon-csv" type="button">Unduh daftar BON (CSV)</button><button class="btn" id="bon-config" type="button">Atur rangkap nota</button></div>
+<div class="bf-more"><button class="btn" id="bon-csv" type="button">Unduh Excel</button><button class="btn" id="bon-config" type="button">Atur rangkap nota</button></div>
 </div></div><div class="card-b" id="bon-due-note-wrap" style="padding-bottom:0"><div id="bon-due-note" class="note" hidden></div></div><div class="card-b" id="bon-summary" style="display:flex;gap:24px;flex-wrap:wrap"></div><div id="bon-cards" class="mobile-records"></div><div class="tbl-wrap has-mobile-records"><table><thead><tr><th>Nota / Pelanggan</th><th>Jatuh tempo</th><th>Total</th><th>Sudah dibayar</th><th>Sisa BON</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead><tbody id="bon-rows"></tbody></table></div></div>
 </main><script>window.SRB_SERVER_MODE=true;</script>
 <script src="js/inti/core.js"></script>
@@ -26,7 +29,11 @@
 <script src="js/pendukung/img.js"></script>
 <script src="js/inti/boot.js"></script>
 <script src="js/inti/operations-ui.js"></script>
+<script src="js/pendukung/xlsx.js"></script>
+<script src="js/pendukung/export.js"></script>
 <script src="js/pendukung/nota.js"></script>
 <script src="js/halaman/bon.js"></script>
 <script src="js/pendukung/ui-layout.js"></script>
+<script src="js/pendukung/ringkas.js"></script>
+<script src="js/pendukung/foto-profil.js"></script>
 </body></html>

@@ -78,10 +78,10 @@
     const late = current.tx.filter(x => x.metode === 'BON' && SRB.bonStatus(x) === 'TERLAMBAT').length;
     const empty = current.products.filter(p => p.aktif !== false && p.stok <= 0).length;
     $('attention-list').innerHTML = [
-      ['riwayat.html?status=pending', pending, 'Pembayaran belum dikonfirmasi', 'Dikonfirmasi oleh Kepala Toko'],
-      ['laporan.html#keuangan', late, 'BON lewat jatuh tempo', 'Piutang pelanggan, ditagih oleh Kepala Toko'],
-      ['produk.html?f=habis', empty, 'Barang habis', 'Periksa stok dan siapkan belanja ulang']
-    ].map(([href, count, title, help]) => '<a class="attention-item" href="' + href + '"><b>' + count + '</b><strong>' + title + '</strong><span>' + help + '</span></a>').join('');
+      ['riwayat.html?status=pending', pending, 'Pembayaran', 'Pembayaran belum dikonfirmasi', 'biru'],
+      ['laporan.html#keuangan', late, 'BON telat', 'BON lewat jatuh tempo', 'kuning'],
+      ['produk.html?f=habis', empty, 'Barang habis', 'Barang habis', 'merah']
+    ].map(([href, count, title, help, warna]) => '<a class="cek cek-' + (count ? warna : 'aman') + '" href="' + href + '" title="' + help + '" aria-label="' + help + ': ' + count + '"><b>' + count + '</b><span>' + title + '</span></a>').join('');
     const now = Date.now(), t0 = SRB.startOfDay(now), y0 = SRB.addDays(t0, -1), m0 = SRB.startOfMonth(now), pm0 = SRB.addMonths(m0, -1);
     const today = SRB.sumTx(SRB.txBetween(t0, now + 1)), yest = SRB.sumTx(SRB.txBetween(y0, t0));
     SRB.countUp($('k-today'), today.omzet, SRB.rp);

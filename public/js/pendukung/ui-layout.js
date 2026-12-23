@@ -21,7 +21,7 @@ if(page==='index'){
  home.querySelector('.mobile-hero').after(attention);
  const other=add('details','simple-extra simple-reports',content);other.innerHTML='<summary>Lihat dashboard lengkap dan cadangan <span>Grafik, nota terakhir dan salinan data</span></summary>';
  [...content.children].filter(e=>![home,attention,other].includes(e)).forEach(e=>place(e,other));
- const filter=()=>{document.querySelectorAll('#attention-list>a').forEach(a=>{a.hidden=Number(a.querySelector('b')?.textContent)===0;});};filter();window.addEventListener('srb:update',filter);undo.push(()=>{window.removeEventListener('srb:update',filter);document.querySelectorAll('#attention-list>a').forEach(a=>a.hidden=false);});
+ 
 }
 if(page==='produk' && document.getElementById('rows')){
  const rows=document.getElementById('rows'),wrap=rows.closest('.tbl-wrap');
@@ -92,7 +92,7 @@ if(page==='pengaturan'){
  }
 }
 const seenDialogs=new WeakSet();const simplifyDialog=()=>{const input=document.getElementById('e-nama');const dialog=input?.closest('.modal');if(!dialog||seenDialogs.has(dialog))return;seenDialogs.add(dialog);const grid=input.closest('.form-grid');const extra=add('details','simple-extra full',grid);extra.innerHTML='<summary>Detail tambahan dan foto <span>Merek, ukuran, batas stok dan lokasi rak</span></summary>';for(const id of ['e-katbaru','e-merk','e-jenis','e-ukuran','e-motif','e-isi','e-luas','e-min','e-rak','e-ket'])place(document.getElementById(id)?.closest('label'),extra);place(grid.querySelector('.photo-editor'),extra);};const modalWatcher=new MutationObserver(simplifyDialog);modalWatcher.observe(document.body,{childList:true});watchers.push(modalWatcher);simplifyDialog();
-const extraNav=document.querySelector('.mobile-menu-sheet nav');if(extraNav){for(const a of extraNav.querySelectorAll('a')){const span=a.querySelector('span'),key=a.getAttribute('href').split('.')[0];if(span&&names[key]){const old=span.textContent;span.textContent=names[key];undo.push(()=>span.textContent=old);}}}
+const extraNav=document.querySelector('.mobile-menu-sheet nav');if(extraNav){for(const a of extraNav.querySelectorAll('a:not(.mobile-profile-settings)')){const span=a.querySelector('span'),key=a.getAttribute('href').split('.')[0];if(span&&names[key]){const old=span.textContent;span.textContent=names[key];undo.push(()=>span.textContent=old);}}}
 dispose=()=>{watchers.forEach(w=>w.disconnect());undo.reverse().forEach(fn=>fn());added.forEach(n=>n.remove());if(label)label.textContent=oldTitle;dispose=()=>{};};}
 mount();media.addEventListener('change',mount);
 })();
@@ -164,11 +164,19 @@ if (/^(operasional|produk|stok|tutup)$/.test((document.body && document.body.dat
     [/pengaturan|atur/i, 'sliders']
   ];
   const SKIP = '.theme-pick button, [data-theme-choice], .tabs button, .view-tabs button, .choice-chip, .kasir-card, .return-pick-i, .mobile-bottom-nav *, .pager button, [data-no-icon]';
+  /* Tombol unduh Excel memakai ikon asli Microsoft Excel. */
+  const excelIcon = b => {
+    if (!/excel/i.test(b.textContent) || /import|template/i.test(b.textContent)) return false;
+    b.querySelectorAll('svg, [data-ic]').forEach(e => e.remove());
+    if (!b.querySelector('.xl-ic')) b.insertAdjacentHTML('afterbegin', '<img src="assets/ikon/excel.png" alt="" width="22" height="22" class="xl-ic">');
+    return true;
+  };
   const decorate = b => {
+    if (excelIcon(b)) return;
     if (b.matches(SKIP) || b.querySelector('svg, img')) return;
     const txt = b.textContent.trim(); if (!txt || txt.length < 3 || /^[‹›«»<>+\-−]$/.test(txt)) return;
     const r = RULES.find(([re]) => re.test(txt)); if (!r) return;
-    if (r[1] === 'back') { if (b.closest('.modal-f')) { b.insertAdjacentHTML('afterbegin', back); return; } const lbl = txt.replace(/^←\s*/, ''); b.innerHTML = back; b.classList.add('back-ic'); b.setAttribute('aria-label', lbl); b.title = lbl; return; }
+    if (r[1] === 'back') { if (b.closest('.modal-f')) return; const lbl = txt.replace(/^←\s*/, ''); b.innerHTML = back; b.classList.add('back-ic'); b.setAttribute('aria-label', lbl); b.title = lbl; return; }
     if (r[1] === 'undo') { b.insertAdjacentHTML('afterbegin', '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'); return; }
     if (r[1] === 'more') { b.insertAdjacentHTML('afterbegin', '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'); return; }
     if (r[1] === 'wa') { b.insertAdjacentHTML('afterbegin', '<img src="assets/ikon/whatsapp.png" alt="" width="20" height="20" class="wa-ic">'); return; }
@@ -219,7 +227,7 @@ if (/^(operasional|produk|stok|tutup)$/.test((document.body && document.body.dat
 /* Penjelasan panjang dijadikan tooltip (?) supaya halaman ringkas. Teks aslinya tidak hilang: muncul saat kursor diarahkan / ikon diketuk.
    Aturan: deskripsi kartu menu, keterangan di judul kartu (.sub), catatan informasi (.note biasa), dan keterangan kecil di kartu. Peringatan (.warn/.err) tetap tampil. */
 (() => {
-  const Q = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 17.8h.01"/></svg>';
+  const Q = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.8 9.7a2.25 2.25 0 0 1 4.4.65c0 1.5-2.2 1.85-2.2 3.2"/><path d="M12 16.3h.01"/></svg>';
   const skip = el => el.closest('.modal,[role=dialog],#print-area,.nota,.lg,.izin-panel,.bell-pop,details.bon-help,.toast');
   // Satu kartu tooltip global (position:fixed): tidak terpotong kartu lain, lebarnya menyesuaikan teks dan selalu muat di layar.
   const pop = document.createElement('div'); pop.id = 'tip-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true; document.body.appendChild(pop);

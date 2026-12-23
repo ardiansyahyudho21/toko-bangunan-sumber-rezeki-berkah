@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="preload" href="assets/font/poppins-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/font/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/rapi.css">
 <script src="js/pendukung/theme.js"></script>
+<script src="js/pendukung/pembuka.js"></script>
 </head>
 <body data-page="stok" data-title="Barang &amp; Stok" data-roles="kepala">
 <script src="js/pendukung/skeleton.js"></script>
@@ -69,8 +72,7 @@
   <div class="card-h"><h2>Rekap Stok Masuk vs Terjual per Barang</h2><div class="grow"></div>
     <input id="rq" type="search" placeholder="Cari barang…" style="width:200px">
     <select id="rr" style="width:auto"><option value="1">Hari ini</option><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="month">Bulan ini</option><option value="year">Tahun ini</option></select>
-    <button class="btn sm green" id="rxlsx" type="button"><span data-ic="download" data-s="15"></span> Excel</button>
-    <button class="btn sm" id="rcsv"><span data-ic="download" data-s="15"></span> CSV</button></div>
+    <button class="btn sm green" id="rxlsx" type="button"><span data-ic="download" data-s="15"></span> Excel</button></div>
   <div class="tbl-wrap"><table><thead><tr><th>Barang</th><th>Kategori</th><th class="r">Stok awal</th><th class="r">Masuk</th><th class="r">Terjual</th><th class="r">Koreksi</th><th class="r">Stok akhir</th><th>Status</th></tr></thead><tbody id="rrows"></tbody></table></div>
   <div class="pager"><span id="rinfo"></span><div style="display:flex;gap:6px"><button class="btn sm" id="rprev">‹</button><button class="btn sm" id="rnext">›</button></div></div>
 </section>
@@ -94,5 +96,7 @@
 <script src="js/halaman/opname.js"></script>
 <script src="js/halaman/supplier.js"></script>
 <script src="js/pendukung/ui-layout.js"></script>
+<script src="js/pendukung/ringkas.js"></script>
+<script src="js/pendukung/foto-profil.js"></script>
 </body>
 </html>

@@ -249,7 +249,7 @@
     const show = () => {
       const bad = CORRUPT; if (!bad) return;
       const ov = d.createElement('div');
-      ov.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif');
+      ov.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Poppins,system-ui,Arial,sans-serif');
       ov.innerHTML = '<div style="background:#fff;max-width:520px;width:100%;border-radius:14px;padding:24px;line-height:1.5;color:#1e293b"><h2 style="margin:0 0 8px;font-size:20px">Data toko tidak bisa dibaca</h2>' +
         '<p style="margin:0 0 6px">Aplikasi <b>tidak menimpa</b> data Anda. Salinan data yang bermasalah sudah disimpan di browser ini.</p><p style="margin:0 0 16px;color:#64748b;font-size:14px">Penyebab: ' + SRB.esc(bad.why) + '.</p>' +
         '<div style="display:flex;flex-direction:column;gap:10px"><button id="rc-dl" style="padding:11px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:15px;cursor:pointer">1. Unduh salinan data yang bermasalah</button>' +

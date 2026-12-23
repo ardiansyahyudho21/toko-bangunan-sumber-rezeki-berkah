@@ -155,7 +155,6 @@
     $('rinfo').textContent = rekapCache.length + ' barang · hal. ' + (rpage + 1) + '/' + pages; $('rprev').disabled = rpage === 0; $('rnext').disabled = rpage >= pages - 1;
   }
   $('rxlsx').addEventListener('click', () => SRB.excel.rekap(rekap(), { label: 'Periode: ' + $('rr').selectedOptions[0].textContent + ($('rq').value.trim() ? ' · cari "' + $('rq').value.trim() + '"' : '') }));
-  $('rcsv').addEventListener('click', () => SRB.csv([['Kode', 'Barang', 'Kategori', 'Satuan', 'Stok awal', 'Masuk', 'Terjual', 'Koreksi', 'Stok akhir']].concat(rekapCache.map(r => [r.p.sku, r.p.nama, r.p.kategori, r.p.satuan, r.awal, r.masuk, r.keluar, r.koreksi, r.p.stok])), 'rekap-stok-masuk-terjual.csv'));
 
   window.addEventListener('srb:update', () => { fillLists(); showInfo(); renderM(); renderR(); });
   fillLists(); renderM(); renderR();

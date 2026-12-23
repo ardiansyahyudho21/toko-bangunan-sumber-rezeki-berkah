@@ -10,8 +10,7 @@
   paint();
   $('profile-name').value=SRB.me()?.nama||'';
   $('f-profile-name').addEventListener('submit',e=>{e.preventDefault();try{SRB.setNama($('profile-name').value);location.reload();}catch(err){SRB.toast(err.message,'err');}});
-  $('prof-up').addEventListener('click', () => $('prof-file').click()); $('prof-av').addEventListener('click', () => $('prof-file').click());
-  $('prof-file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (!/^image\//.test(f.type)) return SRB.toast('File harus berupa gambar', 'err'); try { SRB.setFoto(await SRB.avatarFromFile(f)); paint(); SRB.toast('Foto profil diperbarui'); } catch (err) { SRB.toast('Foto gagal disimpan. Coba gambar lain.', 'err'); } });
+  ['prof-up', 'prof-av'].forEach(id => $(id).addEventListener('click', () => SRB.ubahFoto(paint)));
   $('prof-del').addEventListener('click', () => { SRB.setFoto(null); paint(); SRB.toast('Foto profil dihapus'); });
   $('f-toko').addEventListener('submit', e => { e.preventDefault(); const f = e.target.elements; if (!SRB.validatePhoneField(f.telp, true)) { f.telp.focus(); return; } ['nama', 'gudang', 'subjudul', 'alamat', 'telp'].forEach(k => { S().toko[k] = f[k].value.trim(); }); SRB.db.save(); SRB.toast('Identitas toko disimpan'); });
   const tip = () => { const u = $('f-nota').elements.ukuran.value; $('nota-tip').innerHTML = u === 'a5' ? 'Kertas A5 portrait, margin 10 mm. Di dialog cetak pilih ukuran kertas <b>A5</b> dan skala 100%.' : 'Lebar kertas ' + u + ' mm; tinggi nota menyesuaikan jumlah barang. Di dialog cetak pilih printer thermal, <b>margin: None/Tidak ada</b>, skala 100%, dan matikan "Headers and footers". Jika ukuran kertas tidak muncul, tambahkan kertas kustom ' + u + ' mm di pengaturan printer.'; };
