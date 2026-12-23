@@ -845,4 +845,35 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   #recent > tr > td:nth-child(3) { grid-area: 2 / 1; font-size: 13px !important; color: var(--mut) !important; overflow: hidden; text-overflow: ellipsis; }
   #recent > tr > td.empty { grid-column: 1 / -1; padding: 18px 0 !important; white-space: normal !important; }
 }
+
+/* ===== Halaman masuk, mode gelap: halaman ini tidak ikut pembalik warna, jadi warnanya ditulis sendiri ===== */
+@media screen {
+  html[data-theme="black"] body[data-page="login"] .lg-tip { color: #b9c7dc !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-simpan { color: #c5d3e8; }
+}
+@media screen and (max-width: 899px) {
+  html[data-theme="black"]:has(body[data-page="login"]) { background: #0b1220 !important; color-scheme: dark !important; }
+  html[data-theme="black"] body[data-page="login"] { background: #0b1220 !important; }
+  html[data-theme="black"] body[data-page="login"] .lg::before { background: linear-gradient(160deg, #0b5fc4, #063b80) !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card { background: #162032 !important; box-shadow: 0 10px 34px rgba(0, 0, 0, .45) !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card :is(h1, h2, .lg-lab, .lg-lab > span:first-child) { color: #f1f5f9 !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-sub { color: #a9b8ce !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in { background: #0f1828 !important; border-color: #33435c !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in:focus-within { background: #0f1828 !important; border-color: #5aa9ff !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > input { color: #f1f5f9 !important; -webkit-text-fill-color: #f1f5f9 !important; caret-color: #f1f5f9; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in :is(svg, button), html[data-theme="black"] body[data-page="login"] .lg-help { color: #a9b8ce !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-forgot { color: #7dbbff !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-aksi > .lg-wajah { border-color: #33435c !important; background: #1d2b42 !important; color: #7dbbff !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-hero p.lg-addr { color: #a9b8ce !important; }
+}
+
+/* ===== Tulisan yang terlalu pudar ===== */
+@media screen {
+  body[data-page="login"] .lg-note, body[data-page="login"] .lg-note b { color: #56657a !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-note, html[data-theme="black"] body[data-page="login"] .lg-note b { color: #b9c7dc !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-card .lg-in > #toggle-password { color: #a9b8ce !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-forgot { color: #7dbbff !important; }
+  html[data-theme="black"] .order-opts .seg button:not(.on) { color: var(--ink) !important; }
+  .mobile-hero #mobile-sales-note { color: #fff !important; }
+}
 }
