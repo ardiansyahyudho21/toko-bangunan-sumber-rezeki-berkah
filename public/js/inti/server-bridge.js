@@ -28,7 +28,7 @@
   }
   S.serverMode=true;S.revisi=()=>revision;S.serverError=()=>lastError;S.session=()=>session;S.isOwner=()=>session?.role==='owner';
   S.login=()=>{location.href='/login.html';};S.loginLock=()=>0;
-  S.logout=()=>{request('/api/auth/logout',{});location.href='/login.html';};
+  S.logout=()=>{request('/api/auth/logout',{});if(window.srbSesi)window.srbSesi.selesai();location.href='/login.html';};
   S.P=id=>data.products.find(p=>p.id===id);
   S.db.get=()=>data;
   S.db.reload=()=>{install(request('/api/bootstrap'));};

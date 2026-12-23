@@ -1061,7 +1061,22 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
 /* ===== Penanda pilihan hanya untuk papan ketik ===== */
 @media screen {
   * { -webkit-tap-highlight-color: transparent; }
-  html:not(.papan):not(#_) :focus-visible:not(input, select, textarea) { outline: none !important; }
+  html:not(.papan):not(#_) :focus-visible:not(input:not([type="checkbox"], [type="radio"]), select, textarea), html:not(.papan):not(#_) .lg-ingat > input:focus { outline: none !important; }
   html:not(.papan):not(#_) .info:focus-visible { box-shadow: none !important; }
+}
+/* ===== Login: pilihan Ingat saya ===== */
+@media screen {
+  body[data-page="login"] .lg-ingat { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; min-height: 44px !important; margin: 0 0 4px !important; padding: 0 !important; text-align: left !important; cursor: pointer; }
+  body[data-page="login"] .lg-ingat > input[type="checkbox"] { appearance: none !important; -webkit-appearance: none !important; flex: none !important; display: block !important; box-sizing: border-box !important; width: 24px !important; min-width: 24px !important; height: 24px !important; min-height: 24px !important; margin: 0 !important; padding: 0 !important; border: 2px solid #8696ad !important; border-radius: 8px !important; background: #fff center / 16px no-repeat !important; box-shadow: none !important; cursor: pointer; }
+  body[data-page="login"] .lg-ingat > input[type="checkbox"]:checked { border-color: #0a68d8 !important; background: #0a68d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat !important; }
+  html.papan body[data-page="login"] .lg-ingat > input[type="checkbox"]:focus-visible { outline: 3px solid #9cc8ff !important; outline-offset: 2px !important; }
+  body[data-page="login"] .lg-ingat > span { display: grid !important; gap: 1px !important; min-width: 0; }
+  body[data-page="login"] .lg-ingat b { font-size: 15px !important; font-weight: 600 !important; line-height: 1.35 !important; color: #16243a !important; }
+  body[data-page="login"] .lg-ingat small { font-size: 12.5px !important; font-weight: 400 !important; line-height: 1.4 !important; color: #4a596f !important; }
+}
+@media screen {
+  html[data-theme="black"] body[data-page="login"] .lg-ingat b { color: #f1f5f9 !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-ingat small { color: #a9b8ce !important; }
+  html[data-theme="black"] body[data-page="login"] .lg-ingat > input[type="checkbox"]:not(:checked) { border-color: #6f819c !important; background-color: #0f1828 !important; }
 }
 }

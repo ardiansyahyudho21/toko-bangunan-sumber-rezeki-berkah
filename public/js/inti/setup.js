@@ -8,7 +8,7 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(form.elements.password.value!==form.elements.confirm.value){error('Password tidak sama.');return;}
     button.disabled=true;button.textContent='Mengaktifkan…';button.classList.add('muat');
-    try{const r=await fetch('/api/auth/setup',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({token:secret,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);form.reset();location.replace('/');}
+    try{const r=await fetch('/api/auth/setup',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({token:secret,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);form.reset();if(window.srbSesi)window.srbSesi.mulai(false,'');location.replace('/');}
     catch(e){error(e.message||'Aktivasi gagal.');button.disabled=false;button.textContent='Aktifkan akun';button.classList.remove('muat');}
   });
 })();

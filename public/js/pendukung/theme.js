@@ -25,3 +25,27 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior','none'))&&'ont
 const bisa=(t,mendatar,d)=>{for(let n=t;n&&n.nodeType===1;n=n.parentElement){const akar=n===document.documentElement,c=getComputedStyle(n);if(!akar&&!/auto|scroll/.test(mendatar?c.overflowX:c.overflowY))continue;const e=akar?document.scrollingElement:n,p=mendatar?e.scrollLeft:e.scrollTop,m=mendatar?e.scrollWidth-e.clientWidth:e.scrollHeight-e.clientHeight;if(d>0?p>0:p<m-1)return true}return false};
 document.addEventListener('touchstart',e=>{satu=e.touches.length===1&&!e.target.closest('input[type=range]');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{if(!satu||e.touches.length>1||!e.cancelable||(window.visualViewport&&visualViewport.scale>1.01))return;const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y,m=Math.abs(dx)>Math.abs(dy);if(!bisa(e.target,m,m?dx:dy))e.preventDefault()},{passive:false})})();
+/* Sesi di perangkat ini. Tanpa "Ingat saya": login diminta lagi setelah tab ditutup atau 2 jam tidak dipakai.
+   Dengan "Ingat saya": tetap masuk sampai 30 hari (batasnya di server). Yang disimpan hanya penanda dan username, bukan password. */
+window.srbSesi=(()=>{const LAMA=2*36e5,K='srb.sesi',I='srb.ingat',A='srb.aktif',N='srb.nama',LOGIN='/login.html';
+const umum=/^\/(login|masuk|aktivasi|reset-admin)(\.html)?$/.test(location.pathname);
+let bisa=true;try{sessionStorage.setItem('srb.tes','1');sessionStorage.removeItem('srb.tes');localStorage.getItem(I)}catch{bisa=false}
+const L=k=>{try{return localStorage.getItem(k)}catch{return null}},T=k=>{try{return sessionStorage.getItem(k)}catch{return null}};
+const tulis=(o,k,v)=>{try{v===null?o().removeItem(k):o().setItem(k,v)}catch{}},lokal=()=>localStorage,tab=()=>sessionStorage;
+const ingat=()=>L(I)==='1';
+const status=()=>{if(!bisa||ingat())return 'ada';const t=+T(K);if(!t)return 'tab';return Date.now()-Math.max(t,+L(A)||0)>LAMA?'lama':'ada'};
+const catat=()=>{const n=String(Date.now());tulis(tab,K,n);tulis(lokal,A,n)};
+const selesai=()=>tulis(tab,K,null);
+const putus=()=>fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:'{}',keepalive:true}).catch(()=>{});
+/* Tab lain yang masih terbuka boleh berbagi sesi: ditanya lewat localStorage, dijawab dalam 0,4 detik. */
+const tanya=()=>new Promise(ok=>{const id=Math.random().toString(36).slice(2),dengar=e=>{if(e.key==='srb.jawab'&&e.newValue===id)beres(true)},beres=v=>{removeEventListener('storage',dengar);clearTimeout(j);tulis(lokal,'srb.tanya',null);tulis(lokal,'srb.jawab',null);ok(v)},j=setTimeout(()=>beres(false),400);addEventListener('storage',dengar);tulis(lokal,'srb.tanya',id)});
+const sah=async()=>{const s=status();if(s==='ada')return true;if(s==='tab'&&await tanya()){catat();return true}return false};
+const mulai=(ing,nama)=>{tulis(lokal,I,ing?'1':null);tulis(lokal,N,ing?nama:null);catat()};
+if(!umum){const s=status();if(s!=='ada'){document.documentElement.style.visibility='hidden';location.replace(LOGIN+'#'+s)}
+else{if(!ingat()&&bisa){let akhir=Date.now();catat();let keluar=false;
+const periksa=()=>{if(keluar)return true;if(ingat()||status()!=='lama')return false;keluar=true;selesai();putus().then(()=>location.replace(LOGIN+'#lama'));return true};
+const pakai=()=>{if(periksa()||Date.now()-akhir<15e3)return;akhir=Date.now();if(!ingat()&&T(K))catat()};
+for(const n of ['pointerdown','keydown','scroll','touchstart'])addEventListener(n,pakai,{capture:true,passive:true});
+setInterval(periksa,30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)periksa()});addEventListener('pageshow',e=>{if(e.persisted)periksa()})}
+addEventListener('storage',e=>{if(e.key==='srb.tanya'&&e.newValue&&(ingat()||T(K))&&status()==='ada')tulis(lokal,'srb.jawab',e.newValue)})}}
+return {ingat,nama:()=>L(N)||'',status,sah,mulai,selesai,putus}})();

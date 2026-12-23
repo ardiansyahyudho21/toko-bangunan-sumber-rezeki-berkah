@@ -3916,7 +3916,7 @@ async function changeCredential(stored, password) {
 __name(changeCredential, "changeCredential");
 
 // server/auth.mjs
-var lifetime = 8 * 60 * 60 * 1e3;
+var lifetime = 8 * 60 * 60 * 1e3, rememberLifetime = 30 * 24 * 60 * 60 * 1e3;
 var recoveryLifetime = 24 * 60 * 60 * 1e3;
 var recoveryAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 async function issueRecovery(db, target, by) {
@@ -3957,7 +3957,7 @@ function sessionToken(request, env) {
 }
 __name(sessionToken, "sessionToken");
 function cookie(value, env, age = lifetime / 1e3) {
-  return cookieName(env) + "=" + value + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + age + (env.DEV_HTTP === "1" ? "" : "; Secure");
+  return cookieName(env) + "=" + value + "; Path=/; HttpOnly; SameSite=Strict" + (age === null ? "" : "; Max-Age=" + age) + (env.DEV_HTTP === "1" ? "" : "; Secure");
 }
 __name(cookie, "cookie");
 function assertOrigin(request, env) {
@@ -4014,13 +4014,13 @@ async function authenticated(request, env) {
   return { ...localIdentity(user.username), username: user.username, role: member2.role, epoch: foundUser.epoch };
 }
 __name(authenticated, "authenticated");
-async function newSession(env, username, epoch) {
-  const raw = token(), now = Date.now();
+async function newSession(env, username, epoch, remember = false) {
+  const raw = token(), now = Date.now(), life = remember ? rememberLifetime : lifetime;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM auth_sessions WHERE expires_at<=?").bind(now),
-    env.DB.prepare("INSERT INTO auth_sessions(token_hash,username,epoch,created_at,expires_at) VALUES(?,?,?,?,?)").bind(digest(raw), username, epoch, now, now + lifetime)
+    env.DB.prepare("INSERT INTO auth_sessions(token_hash,username,epoch,created_at,expires_at) VALUES(?,?,?,?,?)").bind(digest(raw), username, epoch, now, now + life)
   ]);
-  return cookie(raw, env);
+  return cookie(raw, env, remember ? life / 1e3 : null);
 }
 __name(newSession, "newSession");
 async function handleAuth(request, env, initialize) {
@@ -4065,7 +4065,7 @@ async function handleAuth(request, env, initialize) {
       const role = access.member.role || access.user.role;
       const label = { owner: "Owner", kepala: "Kepala Toko", kasir: "Kasir" };
       if (Object.hasOwn(label, body.as) && body.as !== role) fail2(403, "Akun ini akun " + (label[role] || role) + '. Pilih "Masuk sebagai ' + (label[role] || role) + '".');
-      return authJson({ ok: true }, 200, { "Set-Cookie": await newSession(env, username, credential.epoch) });
+      return authJson({ ok: true }, 200, { "Set-Cookie": await newSession(env, username, credential.epoch, body.remember === true) });
     }
     if (path === "/api/auth/password") {
       const actor = await authenticated(request, env);

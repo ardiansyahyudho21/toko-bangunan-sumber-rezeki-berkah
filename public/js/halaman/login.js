@@ -34,7 +34,28 @@
   const form=document.getElementById('login-form'),err=document.getElementById('err'),button=form.querySelector('[type=submit]');
   const card=document.querySelector('.lg-card');
   const error=message=>{err.textContent=message;err.classList.remove('hide','ok');err.classList.add('warn');};
-  try{const r=await fetch('/api/bootstrap',{cache:'no-store'});if(r.ok){const b=await r.json();await welcome(b.session&&b.session.nama,({owner:'/index.html',kepala:'/stok.html'})[b.session.role]||'/kasir.html');return;}}catch{error('Server belum terhubung. Periksa koneksi Anda.');}
+  /* Dipasang sebelum menghubungi server, supaya tombol Masuk langsung siap saat kolom sudah terisi otomatis. */
+  const pulih=()=>{button.disabled=false;button.textContent='Masuk';button.classList.remove('muat','sukses');};
+  addEventListener('pageshow',e=>{if(e.persisted){form.elements.password.value='';pulih();}});   // kembali ke halaman ini lewat tombol kembali
+  /* Isi otomatis dari browser hanya mengisi kolom. Masuk tetap menunggu tombol Masuk ditekan (atau Enter),
+     walau browser mencoba mengirim formulir sendiri tepat setelah mengisi. */
+  const sesi=window.srbSesi,cek=form.elements.ingat;let bersih=Promise.resolve();
+  if(sesi.ingat()){cek.checked=true;if(!form.elements.username.value)form.elements.username.value=sesi.nama();}
+  let isi=-1e4,tekan=-1e4;const kini=()=>performance.now();
+  form.addEventListener('input',()=>{isi=kini();});
+  addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tekan=kini();},true);
+  button.addEventListener('click',e=>{if(e.detail>0)tekan=kini();});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(button.disabled||(kini()-isi<1500&&kini()-tekan>1000))return;
+    button.disabled=true;button.textContent='Memeriksa…';button.classList.add('muat');err.classList.add('hide');
+    try{await bersih;const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value,remember:cek.checked})});const body=await r.json();if(!r.ok)throw Error(body.error);sesi.mulai(cek.checked,form.elements.username.value.trim().toLowerCase());button.textContent='Berhasil, membuka…';button.classList.add('sukses');const jeda=new Promise(s=>setTimeout(s,600));let nm='';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();nm=b.session&&b.session.nama||'';}catch{}await jeda;await welcome(nm,'/');}
+    catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');pulih();}
+  });
+  if(location.hash==='#lama'){error('Sesi berakhir karena lama tidak dipakai. Silakan masuk lagi.');err.classList.remove('warn');}
+  if(/^#(lama|tab)$/.test(location.hash))history.replaceState(null,'',location.pathname);
+  /* Sesi lama hanya dilanjutkan bila "Ingat saya" dipakai atau tab lain masih terbuka; selain itu diakhiri di server. */
+  try{const r=await fetch('/api/bootstrap',{cache:'no-store'});if(r.ok&&!await sesi.sah()){if(!button.disabled)bersih=sesi.putus();await bersih;}
+    else if(r.ok){const b=await r.json();await welcome(b.session&&b.session.nama,({owner:'/index.html',kepala:'/stok.html'})[b.session.role]||'/kasir.html');return;}}catch{error('Server belum terhubung. Periksa koneksi Anda.');}
   /* Lupa password: tiga layar (permintaan, verifikasi kode, password baru). */
   const rform=document.getElementById('reset-form'),forgot=document.getElementById('lg-forgot');
   const qform=document.getElementById('req-form'),cform=document.getElementById('code-form');
@@ -80,13 +101,6 @@
       form.elements.username.value=cform.elements.username.value;form.elements.password.value='';codeIn.value='';f.password.value='';f.password2.value='';paint();showReset(false);note('Password diperbarui. Silakan masuk dengan password baru.',true);}
     catch(e){error(e.message||'Gagal mengatur ulang password.');}
     b.disabled=false;b.textContent='Simpan';b.classList.remove('muat');
-  });
-  const pulih=()=>{button.disabled=false;button.textContent='Masuk';button.classList.remove('muat','sukses');};
-  addEventListener('pageshow',e=>{if(e.persisted)pulih();});   // kembali ke halaman ini lewat tombol kembali
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();button.disabled=true;button.textContent='Memeriksa…';button.classList.add('muat');err.classList.add('hide');
-    try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-SRB-Request':'app'},body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});const body=await r.json();if(!r.ok)throw Error(body.error);form.elements.password.value='';button.textContent='Berhasil, membuka…';button.classList.add('sukses');const jeda=new Promise(s=>setTimeout(s,600));let nm='';try{const b=await (await fetch('/api/bootstrap',{cache:'no-store'})).json();nm=b.session&&b.session.nama||'';}catch{}await jeda;await welcome(nm,'/');}
-    catch(e){error(e.message||'Tidak dapat masuk. Coba kembali.');pulih();}
   });
 })();
 
