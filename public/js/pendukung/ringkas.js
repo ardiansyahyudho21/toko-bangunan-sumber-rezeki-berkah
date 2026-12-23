@@ -201,9 +201,18 @@ document.addEventListener('DOMContentLoaded', () => {
       t.addEventListener('click', () => { const m = S.modal({ title: 'Tampilan', compact: true, body: window.srbThemeSwitch() }); m.el.classList.add('rk-tema-ov'); window.srbApplyTheme(); });
       tema.remove(); sandi.after(t);
     }
+    /* Tutup diganti tombol Beranda: kembali ke halaman utama akun ini. */
+    const pulang = $('.mobile-menu-sheet > header .icon-btn');
+    if (pulang) {
+      pulang.classList.add('rk-pulang'); pulang.setAttribute('aria-label', 'Ke beranda'); pulang.innerHTML = svg(I.rumah, 18) + '<span>Beranda</span>';
+      pulang.addEventListener('click', () => {
+        if (page !== HOME) { location.href = HOME + '.html'; return; }
+        if (document.body.classList.contains('rk-dalam')) { history.replaceState(null, '', HOME + '.html'); location.reload(); }
+      });
+    }
     /* Halaman yang sudah punya kartu di Beranda tidak diulang di menu profil. */
     if (role !== 'kasir') { document.querySelectorAll('.mobile-menu-sheet nav > a:not(.mobile-profile-settings, [href="akun.html"])').forEach(a => a.remove()); const j = $('.mobile-profile-menu-title'); if (j) j.textContent = 'Menu akun'; }
-    if (role === 'kasir') { const n = $('.mobile-menu-sheet nav'); if (n) n.insertAdjacentHTML('afterbegin', '<a href="kasir.html"' + (page === 'kasir' ? ' class="active"' : '') + '>' + S.icon('cart', 20) + '<span>Kasir</span></a><a href="tutup.html"' + (page === 'tutup' ? ' class="active"' : '') + '>' + S.icon('lock', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
+    if (role === 'kasir') { const n = $('.mobile-menu-sheet nav'); if (n) n.insertAdjacentHTML('afterbegin', '<a href="tutup.html"' + (page === 'tutup' ? ' aria-current="page"' : '') + '>' + svg('<path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>', 20) + '<span>Buka / Tutup Kasir</span></a>'); }
   };
   const atur = () => { lepas(); if (mq.matches) { pasang(); taruhIzin(); } };
   setTimeout(() => { kepala(); atur(); judulkan(); mq.addEventListener('change', atur); setTimeout(judulkan, 60); }, 0);
@@ -227,4 +236,51 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const minta = () => { if (!antre) antre = requestAnimationFrame(rata); };
   document.addEventListener('DOMContentLoaded', () => { minta(); new MutationObserver(minta).observe(document.body, { childList: true, subtree: true }); });
+})();
+/* ===== Teks bayangan di "Cari barang" =====
+   Melengkapi ketikan dengan nama barang yang benar-benar ada. Diterima dengan mengetuk bayangannya, Tab, atau panah kanan. */
+(() => {
+  const S = window.SRB; if (!S || !S.db) return;
+  const BIDANG = 'input[type="search"][placeholder="Cari barang"]', el = document.createElement('div');
+  el.className = 'cari-bayang'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i></i><span data-no-save-fx></span>';
+  const [ketik, sisa] = el.children; let kini = null, penuh = '';
+  const tutup = () => { penuh = ''; el.remove(); };
+  /* Dilengkapi dari awal nama, atau dari awal salah satu katanya ("gres" -> "Gresik 50 kg"). */
+  const cari = inp => {
+    const t = inp.value.toLowerCase(); if (!t.trim() || /^\s|\s\s/.test(t)) return '';
+    const calon = inp.srbCalon ? inp.srbCalon() : S.db.get().products.filter(p => p.aktif !== false);
+    let hasil = '', nilai = 9;
+    for (const p of calon) {
+      const nama = String(p.nama || ''), n = nama.toLowerCase(); let di = n.startsWith(t) ? 0 : -1;
+      if (di < 0 && t.length > 1) { const j = n.indexOf(' ' + t); if (j >= 0) di = j + 1; }
+      if (di < 0) continue;
+      if (n.length === di + t.length) { if (!di) return ''; continue; }
+      const v = (di ? 2 : 0) + (p.stok > 0 ? 0 : 1); if (v < nilai) { nilai = v; hasil = nama.slice(di); if (!v) break; }
+    }
+    return hasil;
+  };
+  const gambar = inp => {
+    if (!inp.dataset.bayang) { inp.dataset.bayang = '1'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off'); }
+    kini = inp; penuh = document.activeElement === inp && inp.selectionStart === inp.value.length && inp.scrollLeft < 1 ? cari(inp) : '';
+    if (!penuh) return tutup();
+    const g = getComputedStyle(inp), a = (k, v) => el.style.setProperty(k, v, 'important'), px = k => parseFloat(g[k]) || 0;
+    ketik.textContent = inp.value; sisa.textContent = penuh.slice(inp.value.length);
+    if (el.previousElementSibling !== inp) inp.after(el);
+    a('left', inp.offsetLeft + px('borderLeftWidth') + px('paddingLeft') + 'px'); a('top', inp.offsetTop + 'px'); a('height', inp.offsetHeight + 'px'); a('line-height', inp.offsetHeight + 'px');
+    a('width', Math.max(0, inp.clientWidth - px('paddingLeft') - Math.max(px('paddingRight'), 30)) + 'px');
+    ['font-family', 'font-size', 'font-weight', 'letter-spacing'].forEach(k => a(k, g.getPropertyValue(k)));
+  };
+  const terima = () => { if (!penuh || !kini) return; const i = kini; i.value = penuh; tutup(); i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const bidang = e => e.target && e.target.matches && e.target.matches(BIDANG) ? e.target : null;
+  document.addEventListener('input', e => { const i = bidang(e); if (i && !e.isComposing) gambar(i); });
+  document.addEventListener('focusin', e => { const i = bidang(e); if (i) gambar(i); });
+  document.addEventListener('focusout', e => { if (bidang(e)) setTimeout(() => { if (document.activeElement !== kini) tutup(); }, 180); });
+  document.addEventListener('keydown', e => {
+    const i = bidang(e); if (!i || !penuh || e.isComposing) return;
+    if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && i.selectionStart === i.value.length)) { e.preventDefault(); terima(); }
+    else if (e.key === 'Enter' || e.key === 'Escape' || /^(Arrow|Home)/.test(e.key)) tutup();
+  }, true);
+  sisa.addEventListener('mousedown', e => e.preventDefault());
+  sisa.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); terima(); });
+  addEventListener('resize', () => { if (penuh && kini && kini.isConnected) gambar(kini); });
 })();

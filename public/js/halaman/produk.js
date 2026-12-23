@@ -13,6 +13,7 @@
   fillKat();
   if (!owner) $('add').classList.add('hide');
   $('thead').innerHTML = '<tr><th>Barang</th><th>Kategori</th>' + (lihatModal ? '<th class="r">Harga beli</th>' : '') + '<th class="r">Harga jual</th><th class="r">Stok</th><th>Status</th>' + (owner ? '<th></th>' : '') + '</tr>';
+  $('q').srbCalon = list;
   $('q').addEventListener('input', e => { q = e.target.value; page = 0; render(); });
   $('kat').addEventListener('change', e => { kat = e.target.value; page = 0; render(); });
   $('sts').addEventListener('change', e => { sts = e.target.value; page = 0; render(); });
@@ -22,9 +23,15 @@
     return SRB.db.get().products.filter(p => (sts === 'nonaktif' ? p.aktif === false : p.aktif !== false) && (!kat || p.kategori === kat) && (!sts || sts === 'nonaktif' || (sts === 'habis' ? p.stok <= 0 : sts === 'perlu' ? p.stok <= p.min : p.stok > 0 && p.stok <= p.min)) && SRB.matchProduct(p, tk));
   }
   $('xlsx').addEventListener('click', () => SRB.excel.produk(list(), { label: (kat || 'Semua kategori') + (sts ? ' · status: ' + sts : '') + (q.trim() ? ' · cari "' + q.trim() + '"' : '') }));
+  let giliran = 0;
   function render() {
     const all = list(), pages = Math.max(1, Math.ceil(all.length / PER)); page = Math.max(0, Math.min(page, pages - 1));
-    $('rows').innerHTML = all.slice(page * PER, page * PER + PER).map(p => '<tr><td><div class="pcell"><img data-product-photo class="thumb" src="' + SRB.esc(SRB.img(p)) + '" alt=""><div><b title="' + SRB.esc(p.ket || '') + '">' + SRB.esc(p.nama) + '</b>' + SRB.photoBadge(p) + '<small>' + SRB.esc(p.sku) + ' · ' + SRB.esc(SRB.productSpec(p)) + (SRB.dusInfo(p) ? ' · ' + SRB.esc(SRB.dusInfo(p)) : '') + '</small></div></div></td><td>' + SRB.esc(p.kategori) + '</td>' + (lihatModal ? '<td class="r num">' + SRB.rp(p.harga_beli) + '</td>' : '') + '<td class="r num"><b>' + SRB.rp(p.harga_jual) + '</b><div class="sm-t mut">per ' + SRB.esc(p.satuan) + '</div>' + SRB.units(p).slice(1).map(u => '<div class="sm-t">' + SRB.rp(u.harga) + ' <span class="mut">per ' + SRB.esc(u.satuan) + '</span></div>').join('') + '</td><td class="r num"><b>' + SRB.esc(SRB.stokText(p)) + '</b>' + (SRB.hasWarna(p) ? '<div class="sm-t mut">' + p.warna.length + ' warna · ' + SRB.stokWarnaList(p).filter(x => x.stok > 0).length + ' berstok</div>' : '') + '</td><td>' + (p.aktif === false ? '<span class="badge gray">Nonaktif</span>' : SRB.stockBadge(p)) + '</td>' + (owner ? '<td><button class="btn sm" data-id="' + p.id + '">' + SRB.icon('edit', 14) + ' Ubah</button></td>' : '') + '</tr>').join('') || '<tr><td colspan="7" class="empty">Barang tidak ditemukan.</td></tr>';
+    const isi = all.slice(page * PER, page * PER + PER), no = ++giliran, tunggu = $('rows').children.length ? SRB.foto.tunggu(isi.slice(0, 10), 500) : null;
+    if (tunggu) tunggu.then(() => { if (no === giliran) gambar(all, isi, pages); }); else gambar(all, isi, pages);
+  }
+  /* Baris lama tetap terlihat sampai foto baris baru siap. */
+  function gambar(all, isi, pages) {
+    $('rows').innerHTML = isi.map((p, i) => '<tr><td><div class="pcell"><img data-product-photo class="thumb" ' + SRB.foto.attr(p, i < 10) + ' alt=""><div><b title="' + SRB.esc(p.ket || '') + '">' + SRB.esc(p.nama) + '</b>' + SRB.photoBadge(p) + '<small>' + SRB.esc(p.sku) + ' · ' + SRB.esc(SRB.productSpec(p)) + (SRB.dusInfo(p) ? ' · ' + SRB.esc(SRB.dusInfo(p)) : '') + '</small></div></div></td><td>' + SRB.esc(p.kategori) + '</td>' + (lihatModal ? '<td class="r num">' + SRB.rp(p.harga_beli) + '</td>' : '') + '<td class="r num"><b>' + SRB.rp(p.harga_jual) + '</b><div class="sm-t mut">per ' + SRB.esc(p.satuan) + '</div>' + SRB.units(p).slice(1).map(u => '<div class="sm-t">' + SRB.rp(u.harga) + ' <span class="mut">per ' + SRB.esc(u.satuan) + '</span></div>').join('') + '</td><td class="r num"><b>' + SRB.esc(SRB.stokText(p)) + '</b>' + (SRB.hasWarna(p) ? '<div class="sm-t mut">' + p.warna.length + ' warna · ' + SRB.stokWarnaList(p).filter(x => x.stok > 0).length + ' berstok</div>' : '') + '</td><td>' + (p.aktif === false ? '<span class="badge gray">Nonaktif</span>' : SRB.stockBadge(p)) + '</td>' + (owner ? '<td><button class="btn sm" data-id="' + p.id + '">' + SRB.icon('edit', 14) + ' Ubah</button></td>' : '') + '</tr>').join('') || '<tr><td colspan="7" class="empty">Barang tidak ditemukan.</td></tr>';
     $('info').textContent = all.length + ' barang · halaman ' + (page + 1) + '/' + pages; $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;
   }
   $('rows').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) edit(SRB.P(b.dataset.id)); });

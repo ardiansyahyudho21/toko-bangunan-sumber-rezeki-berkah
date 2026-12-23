@@ -17,7 +17,7 @@ input::placeholder,textarea::placeholder{color:#64646d;opacity:1}
 .lg-main,.lg{background:#f3f3f4}.lg-hero::before,.lg-hero::after{display:none}
 .lg-card input[type=text],.lg-card input[type=password]{background:#fff;border-color:#96969f;color:#202023}
 :focus-visible{outline-color:#57575e!important}
-@media(max-width:600px){
+@media(max-width:860px){
  body{background:#f0f0f2}.main{background:#f0f0f2}
  .mobile-hero{background:#171718!important}.mobile-menu>a,.mobile-search,.card,.record-card{background:#fff;border-color:#d7d7dc}
  .mobile-menu strong,.mobile-brand strong{color:#202023}.mobile-brand span{color:#57575e}

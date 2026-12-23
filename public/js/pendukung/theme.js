@@ -25,6 +25,8 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior','none'))&&'ont
 const bisa=(t,mendatar,d)=>{for(let n=t;n&&n.nodeType===1;n=n.parentElement){const akar=n===document.documentElement,c=getComputedStyle(n);if(!akar&&!/auto|scroll/.test(mendatar?c.overflowX:c.overflowY))continue;const e=akar?document.scrollingElement:n,p=mendatar?e.scrollLeft:e.scrollTop,m=mendatar?e.scrollWidth-e.clientWidth:e.scrollHeight-e.clientHeight;if(d>0?p>0:p<m-1)return true}return false};
 document.addEventListener('touchstart',e=>{satu=e.touches.length===1&&!e.target.closest('input[type=range]');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{if(!satu||e.touches.length>1||!e.cancelable||(window.visualViewport&&visualViewport.scale>1.01))return;const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y,m=Math.abs(dx)>Math.abs(dy);if(!bisa(e.target,m,m?dx:dy))e.preventDefault()},{passive:false})})();
+/* Layar sentuh: cubit untuk memperbesar atau memperkecil dimatikan di semua akun, supaya tepi halaman tidak terbuka. */
+if(navigator.maxTouchPoints>0)(()=>{const tahan=e=>{if(e.cancelable)e.preventDefault()};for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,tahan,{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)tahan(e)},{passive:false})})();
 /* Sesi di perangkat ini. Tanpa "Ingat saya": login diminta lagi setelah tab ditutup atau 2 jam tidak dipakai.
    Dengan "Ingat saya": tetap masuk sampai 30 hari (batasnya di server). Yang disimpan hanya penanda dan username, bukan password. */
 window.srbSesi=(()=>{const LAMA=2*36e5,K='srb.sesi',I='srb.ingat',A='srb.aktif',N='srb.nama',LOGIN='/login.html';

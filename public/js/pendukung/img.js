@@ -60,6 +60,30 @@
       im.srbCari = true; im.src = r ? 'foto-produk/' + r.file : SRB.photoFallback();
     }
   }, true);
+  /* Foto disiapkan dahulu di ingatan supaya daftar yang berganti tidak menampilkan kotak kosong. */
+  const foto = new Map();   // alamat -> { im, siap, janji }
+  const muat = (src, pelan) => {
+    let f = foto.get(src); if (f) return f;
+    f = { im: new Image(), siap: false }; foto.set(src, f);
+    f.janji = new Promise(ok => { f.im.onload = f.im.onerror = () => { f.siap = true; ok(); }; });
+    if (pelan) f.im.fetchPriority = 'low';
+    f.im.src = src; return f;
+  };
+  const siap = src => src.startsWith('data:') || !!(foto.get(src) || {}).siap;
+  SRB.foto = {
+    /* Atribut <img>: yang sudah siap langsung tergambar, yang belum memakai alas biru tipis sampai fotonya datang. */
+    attr: (p, awal) => { const s = SRB.img(p); return 'src="' + SRB.esc(s) + '" ' + (siap(s) ? 'decoding="sync"' : 'data-muat' + (awal ? '' : ' loading="lazy"')); },
+    /* null bila semua sudah siap; selain itu janji yang selesai saat siap atau batas waktunya habis. */
+    tunggu: (ps, batas) => { const b = ps.map(SRB.img).filter(s => !siap(s)); return b.length ? Promise.race([Promise.all(b.map(s => muat(s).janji)), new Promise(r => setTimeout(r, batas))]) : null; },
+    /* Sisanya dimuat diam-diam, empat sekaligus. Dilewati bila mode hemat data menyala. */
+    hangat: ps => {
+      if ((navigator.connection || {}).saveData) return;
+      const antre = [...new Set(ps.map(SRB.img))].filter(s => !s.startsWith('data:') && !foto.has(s));
+      const lanjut = () => { const s = antre.shift(); if (s) muat(s, true).janji.then(lanjut); };
+      for (let i = 0; i < 4; i++) lanjut();
+    }
+  };
+  ['load', 'error'].forEach(n => document.addEventListener(n, e => { const t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-muat')) t.removeAttribute('data-muat'); }, true));
   /* Perkecil foto unggahan (maks 360 px) agar muat di penyimpanan browser. */
   SRB.resizeImage = (file, max, quality) => new Promise((res, rej) => {
     const fr = new FileReader();

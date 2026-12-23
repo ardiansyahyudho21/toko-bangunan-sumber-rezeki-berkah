@@ -537,7 +537,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   .potong-ov .modal { max-width: 420px !important; }
   .save-fx { z-index: 500 !important; }
 }
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 860px) {
   .potong-ov { padding: 0 16px calc(16px + env(safe-area-inset-bottom)) !important; }
   .potong-ov .modal { width: 100% !important; margin: 0 !important; border-radius: 24px !important; }
   .potong-ov .modal .modal-f { padding: 14px 20px 20px !important; }
@@ -563,7 +563,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
 @media screen and (max-width: 389px) { #add.btn { gap: 4px !important; font-size: 13px !important; } }
 
 /* ===== Catatan kredit dan tombol WhatsApp ===== */
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 860px) {
   .bon-credit { display: grid !important; grid-template-columns: 1fr !important; gap: 6px !important; }
   .bon-credit-kv { text-align: left !important; }
 }
@@ -608,7 +608,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   .card-h:has(> #cart-clear) > .badge { justify-self: end !important; margin-left: auto !important; }
   .card-h:has(> #cart-clear) > .btn { width: 100% !important; min-width: 0 !important; padding-inline: 8px !important; font-size: 14px !important; }
 }
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 860px) {
   .modal-f:has(> .btn:nth-child(2):last-child) { grid-template-columns: minmax(104px, 2fr) 3fr !important; }
   .modal-f > .btn { font-size: 14.5px !important; gap: 8px !important; }
   .modal-f > .btn > svg { display: none !important; }
@@ -668,7 +668,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
 }
 
 /* ===== HP: tampilan dialog ===== */
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 860px) {
   .modal-h { padding: 18px 20px 10px !important; }
   .modal-b { padding: 6px 20px 16px !important; }
 }
@@ -795,7 +795,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   #iz-rows > tr > td:nth-child(8)::before { content: "Nota"; }
   #iz-rows > tr > td.empty { grid-column: 1 / -1; text-align: center !important; padding: 18px 0 !important; }
 }
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 860px) {
   table:has(> :is(#top-p, #slow-p)) { table-layout: fixed !important; width: 100% !important; min-width: 0 !important; }
   table:has(> :is(#top-p, #slow-p)) th:nth-child(2) { width: 54px !important; }
   table:has(> :is(#top-p, #slow-p)) th:nth-child(3) { width: 104px !important; }
@@ -1010,7 +1010,7 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   .izin-panel .izin-act { order: 7; gap: 8px !important; margin-top: 6px !important; }
   .izin-panel .izin-act .btn { min-width: 0 !important; min-height: 38px !important; height: 38px !important; padding: 0 8px !important; border-radius: 11px !important; font-size: 13.5px !important; }
   .rk-depan .izin-panel { width: auto !important; }
-  @media (max-width: 600px) { .izin-panel { width: auto !important; } }
+  @media (max-width: 860px) { .izin-panel { width: auto !important; } }
 
   /* Notifikasi: baris Nyalakan di lonceng dan papan kecil di layar */
   .nf-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
@@ -1447,12 +1447,8 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   body[data-page="riwayat"] .card > .pager { padding: 14px 0 4px !important; border: 0 !important; background: none !important; }
 }
 /* ===== HP: keranjang dan checkout ===== */
-.kh-langkah, #kh-ringkas { display: none !important; }
+#kh-ringkas { display: none !important; }
 @media screen and (max-width: 860px) {
-  .kh-langkah { display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; margin: 0 0 14px !important; padding: 0 !important; list-style: none !important; font-size: 13px !important; line-height: 1.5 !important; color: #5d6b80 !important; }
-  .kh-langkah > li { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important; }
-  .kh-langkah > li + li::before { content: "→" !important; font-weight: 400 !important; color: #8493a8 !important; }
-  body[data-checkout-step="keranjang"] .kh-langkah > li:nth-child(2), body[data-checkout-step="bayar"] .kh-langkah > li:nth-child(3) { font-weight: 700 !important; color: #0a57b5 !important; }
   body[data-page="kasir"] .ci-top > [data-a="del"] { background: none !important; color: #5d6b80 !important; }
   body[data-page="kasir"] .ci-top > [data-a="del"] > svg { display: block !important; width: 18px !important; height: 18px !important; margin: auto !important; }
   body[data-page="kasir"] .ci-body > div:last-child { flex-direction: row-reverse !important; }
@@ -1794,14 +1790,6 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
 }
 @media screen and (max-width: 1100px) {
   /* satu tahap satu layar */
-  html:not(#a#a#a#a#a) .kh-langkah { display: flex !important; align-items: center !important; justify-content: center !important; margin: 0 0 14px !important; padding: 0 !important; list-style: none !important; font-size: 13px !important; line-height: 1.5 !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li { display: flex !important; align-items: center !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li + li::before { content: "→" !important; font-weight: 400 !important; color: #8493a8 !important; }
-  html:not(#a#a#a#a#a) .kh-langkah { gap: 7px !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li { gap: 7px !important; font-weight: 400 !important; color: #5d6b80 !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li[hidden] { display: none !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li.lewat { color: #0a57b5 !important; }
-  html:not(#a#a#a#a#a) .kh-langkah > li.on { font-weight: 600 !important; color: #0a57b5 !important; }
   html:not(#a#a#a#a#a) body:not([data-tahap="metode"]) .cart .cart-pay > :is(.kt-metode, .kt-serah, .kt-data) { display: none !important; }
   html:not(#a#a#a#a#a) body[data-tahap="metode"] .cart .cart-pay > :is(#pay-detail, #customer-options, #kh-ringkas) { display: none !important; }
   html:not(#a#a#a#a#a) body[data-tahap="bayar"] .cart .kt-bukti { display: none !important; }
@@ -1817,5 +1805,133 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
 }
 @media screen and (max-width: 860px) {
   html[data-theme="black"]:not(#a#a#a#a#a#a) .mobile-brand .shift-indicator[data-active="true"]::before { background: #0b6b3c !important; }
+}
+@media screen {
+  html:not(#a#a#a#a#a) .cart > .card-h > #cart-clear { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; margin-left: auto !important; padding: 0 !important; border-radius: 12px !important; color: #b3261e !important; }
+  html:not(#a#a#a#a#a) .cart > .card-h > #cart-clear > svg { display: block !important; flex: none !important; width: 20px !important; height: 20px !important; margin: 0 !important; }
+}
+@media screen and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) .cart .sum.tight { display: none !important; }   /* total sudah ada di kartu bawah, rinciannya di tahap Bayar */
+}
+/* Keranjang: Ubah harga selalu di baris stok, tidak ikut panjang keterangan harga */
+@media screen {
+  html:not(#a#a#a#a#a) .ci .ci-stok { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; min-width: 0 !important; margin: 2px 0 0 !important; }
+  html:not(#a#a#a#a#a) .ci .ci-stok > .cart-stock { min-width: 0 !important; margin: 0 !important; }
+  html:not(#a#a#a#a#a) .ci .ci-stok > [data-a="price"] { display: inline-flex !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important; flex: none !important; order: -1 !important; width: auto !important; height: 32px !important; min-height: 32px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap !important; color: #0a68d8 !important; }
+}
+@media screen and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) .ci .ci-stok { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; }
+  html:not(#a#a#a#a#a) .ci .ci-stok > .cart-stock { flex: 1 1 auto !important; }
+  html:not(#a#a#a#a#a) .ci .ci-stok > [data-a="price"] { order: 0 !important; }
+  /* kartu bawah menempel sampai tepi layar iPhone; jarak aman sudah ada di dalamnya */
+  html:not(#a#a#a#a#a) .mobile-checkout-bar { bottom: var(--keyboard-offset, 0px) !important; background: #fff !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a#a) .cart > .card-h:has(> #cart-clear) { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 10px !important; }
+  html:not(#a#a#a#a#a) .cart > .card-h:has(> #cart-clear) > .grow { display: block !important; flex: 1 1 0 !important; }
+  html:not(#a#a#a#a#a) .mobile-flow-head { background: none !important; }
+}
+/* Terkunci di semua akun dan ukuran layar: tidak memantul, tidak melebar, tidak bisa dicubit */
+@media screen {
+  html, body { overscroll-behavior: none !important; }
+  html { overflow-x: clip !important; }
+  :where(*):not(.potong-bingkai, .potong-bingkai *, input[type="range"]) { touch-action: pan-x pan-y !important; }
+  html:not(#a#a#a#a#a) img[data-muat] { background: #e6f1fe !important; }
+}
+@media screen and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) .ci .ci-stok { min-height: 40px !important; }
+}
+/* Teks bayangan di Cari barang */
+@media screen {
+  html:not(#a#a#a#a#a) .cari-bayang { position: absolute !important; z-index: 2 !important; display: block !important; box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; pointer-events: none !important; overflow: hidden !important; white-space: pre !important; text-overflow: ellipsis !important; text-align: left !important; color: #7b899c !important; }
+  html:not(#a#a#a#a#a) .cari-bayang > * { position: static !important; display: inline !important; margin: 0 !important; padding: 0 !important; font: inherit !important; letter-spacing: inherit !important; line-height: inherit !important; color: inherit !important; white-space: pre !important; }
+  html:not(#a#a#a#a#a) .cari-bayang > i { visibility: hidden !important; }
+  html:not(#a#a#a#a#a) .cari-bayang > span { pointer-events: auto !important; cursor: pointer !important; }
+}
+@media print { .cari-bayang { display: none !important; } }
+/* Kartu hasil pencarian di kasir */
+@media screen {
+  html:not(#a#a#a#a#a) .hasil-cari[hidden] { display: none !important; }
+  html:not(#a#a#a#a#a) .hasil-cari { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; margin: 14px 0 0 !important; padding: 14px 14px 10px 16px !important; border-radius: 20px 20px 0 0 !important; background: #fff !important; }
+  html:not(#a#a#a#a#a) .hasil-cari > div { display: grid !important; gap: 1px !important; min-width: 0 !important; }
+  html:not(#a#a#a#a#a) .hasil-cari b { font-size: 16px !important; font-weight: 600 !important; line-height: 1.4 !important; }
+  html:not(#a#a#a#a#a) .hasil-cari small { overflow: hidden !important; font-size: 13px !important; line-height: 1.45 !important; color: #5d6b80 !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+  html:not(#a#a#a#a#a) .hasil-cari > .btn { flex: none !important; width: auto !important; height: 38px !important; min-height: 38px !important; margin: 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 99px !important; background: #eaf4ff !important; font-size: 13px !important; font-weight: 500 !important; color: #0a57b5 !important; }
+  html:not(#a#a#a#a#a) body[data-hasil] .category-picker { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-hasil] #plist { margin: 0 !important; padding: 4px 12px 12px !important; border-radius: 0 0 20px 20px !important; background: #fff !important; }
+}
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a#a) .hasil-cari { margin: 14px 16px 0 !important; padding: 12px 12px 12px 16px !important; border: 1px solid #d5e3f4 !important; border-radius: 16px !important; background: #f6faff !important; }
+  html:not(#a#a#a#a#a) body[data-hasil] #plist { padding: 14px 16px 16px !important; }
+  html { background: #f0f8ff !important; }
+  html:has(body[data-page="login"]) { background: #0f2a6b !important; }
+}
+/* Kartu bawah kasir: melayang, berjarak dari semua tepi; isi halaman memudar di belakangnya */
+@media screen and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) body[data-page="kasir"] { --jarak: max(12px, calc(env(safe-area-inset-bottom, 0px) - 8px)); }
+  html:not(#a#a#a#a#a) .mobile-checkout-bar { left: 12px !important; right: 12px !important; bottom: calc(var(--jarak) + var(--keyboard-offset, 0px)) !important; width: auto !important; box-sizing: border-box !important; padding: 14px !important; border: 1px solid #dbe7f5 !important; border-radius: 22px !important; box-shadow: 0 8px 28px rgba(20, 50, 92, .16) !important; }
+  html:not(#a#a#a#a#a) .mobile-checkout-bar .checkout-summary { padding: 0 4px !important; }
+  html:not(#a#a#a#a#a) .mobile-checkout-bar #mobile-next { border-radius: 14px !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"]:is([data-checkout-step="barang"], [data-checkout-step="keranjang"])::after { content: "" !important; position: fixed !important; z-index: 43 !important; inset: auto 0 0 0 !important; height: calc(var(--jarak) + 74px) !important; opacity: 1 !important; visibility: visible !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; pointer-events: none !important; background: linear-gradient(to top, #f0f8ff calc(var(--jarak) + 18px), rgba(240, 248, 255, 0)) !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .content { padding-bottom: calc(var(--checkout-reserve, 0px) + var(--jarak) + 16px) !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot { position: sticky !important; bottom: var(--jarak) !important; z-index: 44 !important; padding: 14px !important; border: 1px solid #dbe7f5 !important; border-radius: 22px !important; }
+}
+@media screen and (min-width: 861px) and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) .mobile-checkout-bar { left: 96px !important; right: 28px !important; }
+}
+/* Dialog di HP: di tengah layar, tidak menempel di bawah */
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .overlay:not(.potong-ov) { place-items: center !important; align-items: center !important; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+  html:not(#a#a#a#a#a) .overlay:not(.potong-ov) > .modal { max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; margin: auto !important; border-radius: 22px !important; animation-name: motion-dialog-in !important; }
+  html:not(#a#a#a#a#a) .overlay.closing:not(.potong-ov) > .modal { animation-name: motion-dialog-out !important; }
+}
+/* Profil: judul di tengah, warna menyambung dari bilah status, semua baris seragam */
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .mobile-menu-sheet { --kpt: color-mix(in srgb, var(--kp1), var(--kp2)); }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > header { display: grid !important; grid-template-columns: 42px minmax(0, 1fr) 42px !important; align-items: center !important; gap: 12px !important; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px !important; background: linear-gradient(180deg, var(--kp1), var(--kpt)) !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > header > h2 { grid-column: 2 !important; margin: 0 !important; padding: 0 !important; font-size: 18px !important; font-weight: 600 !important; line-height: 1.35 !important; text-align: center !important; color: var(--kp-t) !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > header > .icon-btn { grid-column: 3 !important; width: 42px !important; min-width: 42px !important; height: 42px !important; min-height: 42px !important; margin: 0 !important; border-radius: 13px !important; background: var(--kp-k) !important; color: var(--kp-t) !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > .mobile-profile-summary::before { background: linear-gradient(180deg, var(--kpt), var(--kp2)) !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet .mobile-profile-menu-title { margin: 20px 16px 10px !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(nav > a, .rk-tema, .mobile-profile-logout) { font-size: 15.5px !important; font-weight: 500 !important; line-height: 1.4 !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(nav > a, .rk-tema) > span { font-size: inherit !important; font-weight: 500 !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(nav > a, .rk-tema, .mobile-profile-logout) > svg:first-child { box-sizing: border-box !important; flex: none !important; width: 38px !important; min-width: 38px !important; height: 38px !important; margin: 0 !important; padding: 9px !important; border-radius: 12px !important; }
+}
+@media screen and (min-width: 861px) and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) #catalog-panel > .card-h { background: none !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart { overflow: visible !important; max-height: none !important; }
+}
+@media screen and (max-width: 860px) {
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet > header > .icon-btn.rk-pulang { display: inline-flex !important; align-items: center !important; justify-content: center !important; justify-self: end !important; gap: 6px !important; width: auto !important; padding: 0 13px 0 11px !important; font-size: 13.5px !important; font-weight: 500 !important; line-height: 1 !important; white-space: nowrap !important; }
+  html:not(#a#a#a#a#a) .rk-pulang > svg { flex: none !important; width: 18px !important; height: 18px !important; }
+  html:not(#a#a#a#a#a) .rk-tema::after { width: 7px !important; height: 7px !important; box-sizing: content-box !important; margin: 0 !important; }
+}
+/* Komputer dan tablet: ikon garis tipis pada metode bayar dan penyerahan barang */
+@media screen and (min-width: 861px) {
+  html:not(#a#a#a#a#a) .cart :is(.pay-m, .order-opts > .seg) > button { display: flex !important; align-items: center !important; justify-content: center !important; gap: 7px !important; }
+  html:not(#a#a#a#a#a) .cart :is(.pay-m, .order-opts > .seg) > button > .kh-ic { display: block !important; flex: none !important; width: 18px !important; height: 18px !important; margin: 0 !important; color: #0a68d8 !important; }
+}
+@media screen {
+  html:not(#a#a#a#a#a) .mobile-menu-sheet nav > a.active { background: none !important; }
+}
+@media screen and (max-width: 1100px) {
+  /* tahap Metode: kabutnya di dalam kartu yang sama supaya selalu di belakang tombol */
+  html:not(#a#a#a#a#a) body[data-page="kasir"][data-checkout-step="bayar"]::after { display: none !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"][data-checkout-step="bayar"][data-tahap="metode"] .cart .cart-pay::after { content: "" !important; position: fixed !important; z-index: 43 !important; inset: auto 0 0 0 !important; display: block !important; height: calc(var(--jarak) + 74px) !important; pointer-events: none !important; background: linear-gradient(to top, #f0f8ff calc(var(--jarak) + 18px), rgba(240, 248, 255, 0)) !important; }
+}
+@media screen and (min-width: 861px) and (max-width: 1100px) {
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot { display: grid !important; grid-template-columns: 1fr auto !important; gap: 10px !important; background: #fff !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot > :is(#pay, #lanjut) { grid-area: 2 / 1 / 3 / 3 !important; width: 100% !important; margin: 0 !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot::before { content: "Total" !important; display: block !important; grid-area: 1 / 1 !important; font-size: 17px !important; font-weight: 600 !important; line-height: 1.4 !important; }
+  html:not(#a#a#a#a#a) body[data-page="kasir"] .cart #desktop-submit-slot::after { content: attr(data-total) !important; display: block !important; grid-area: 1 / 2 !important; font-size: 18px !important; font-weight: 600 !important; line-height: 1.4 !important; }
+}
+/* iPad tegak: tampilan HP yang utuh, daftar dan kartunya dua kolom */
+@media screen and (min-width: 601px) and (max-width: 860px) {
+  html:not(#a#a#a#a#a) :is(#plist, #history-cards) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch !important; }
+  html:not(#a#a#a#a#a) :is(#plist, #history-cards) > * { margin: 0 !important; }
+  html:not(#a#a#a#a#a) :is(#plist, #history-cards) > .empty { grid-column: 1 / -1 !important; }
+  html:not(#a#a#a#a#a) .overlay:not(.potong-ov) > .modal { width: min(560px, 100%) !important; }
+  html:not(#a#a#a#a#a) .overlay:not(.potong-ov) > .modal.compact { width: min(420px, 100%) !important; }
 }
 }
