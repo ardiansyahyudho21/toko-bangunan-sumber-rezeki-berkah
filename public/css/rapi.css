@@ -1034,8 +1034,12 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
 
 /* ===== Mobile: aman digeser ke segala arah, satu tombol kembali di kiri atas ===== */
 @media screen and (max-width: 860px) {
-  html { overflow-x: clip; overscroll-behavior-x: none; }
-  .chips, .tbl-wrap, .modal-b { overscroll-behavior-x: contain; }
+  /* Dikunci di keempat batas: tidak memantul, warna dasar sama dengan warna halaman */
+  html, body { overscroll-behavior: none !important; }
+  html { overflow-x: clip; background: #f0f8ff !important; }
+  html:has(body[data-page="login"]) { background: #eef5fd !important; }
+  .chips, .tbl-wrap { overscroll-behavior-x: none !important; }
+  .modal-b, .bell-pop, .mobile-menu-sheet, .cart { overscroll-behavior: none !important; }
   /* Ditarik ke bawah: warna header menyambung ke atas, tidak ada celah putih */
   .topbar::before { content: "" !important; position: absolute !important; right: 0; bottom: 100%; left: 0; display: block !important; height: 100vh; background: var(--kp1) !important; pointer-events: none; }
   /* Tombol kembali di dalam halaman diwakili tombol di kiri atas (tetap ada untuk dipanggil) */
@@ -1054,4 +1058,10 @@ body { font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; lette
   :is(#history-cards, .stock-mobile-list) > details[open] > summary::after { margin-top: -2px !important; transform: rotate(225deg) !important; }
 }
 @media screen { main[data-ops="pilih"] .ops-back { display: none !important; } }
+/* ===== Penanda pilihan hanya untuk papan ketik ===== */
+@media screen {
+  * { -webkit-tap-highlight-color: transparent; }
+  html:not(.papan):not(#_) :focus-visible:not(input, select, textarea) { outline: none !important; }
+  html:not(.papan):not(#_) .info:focus-visible { box-shadow: none !important; }
+}
 }

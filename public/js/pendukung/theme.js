@@ -18,3 +18,10 @@ const html=()=>'<div class="theme-switch" role="group" aria-label="Tampilan tera
 window.srbThemeSwitch=html;
 document.addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.lg')||document.querySelector('.theme-switch'))return;const w=document.createElement('div');w.className='theme-float';w.innerHTML=html();document.body.appendChild(w);let m='system';try{m=localStorage.getItem('srb-theme')||'system'}catch{}w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===m)));if(window.srbApplyTheme)window.srbApplyTheme()});
 })();
+/* Garis tepi penanda pilihan hanya tampil saat memakai papan ketik, tidak muncul sendiri setelah layar disentuh. */
+(()=>{const h=document.documentElement;addEventListener('keydown',e=>{if(e.key==='Tab'||/^Arrow/.test(e.key))h.classList.add('papan')},true);for(const n of ['pointerdown','touchstart'])addEventListener(n,()=>h.classList.remove('papan'),{capture:true,passive:true})})();
+/* HP lama yang belum mengenal overscroll-behavior: geseran melewati batas halaman dihentikan di sini. HP baru memakai aturan di rapi.css. */
+if(!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior','none'))&&'ontouchstart' in window)(()=>{let x=0,y=0,satu=false;
+const bisa=(t,mendatar,d)=>{for(let n=t;n&&n.nodeType===1;n=n.parentElement){const akar=n===document.documentElement,c=getComputedStyle(n);if(!akar&&!/auto|scroll/.test(mendatar?c.overflowX:c.overflowY))continue;const e=akar?document.scrollingElement:n,p=mendatar?e.scrollLeft:e.scrollTop,m=mendatar?e.scrollWidth-e.clientWidth:e.scrollHeight-e.clientHeight;if(d>0?p>0:p<m-1)return true}return false};
+document.addEventListener('touchstart',e=>{satu=e.touches.length===1&&!e.target.closest('input[type=range]');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchmove',e=>{if(!satu||e.touches.length>1||!e.cancelable||(window.visualViewport&&visualViewport.scale>1.01))return;const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y,m=Math.abs(dx)>Math.abs(dy);if(!bisa(e.target,m,m?dx:dy))e.preventDefault()},{passive:false})})();
