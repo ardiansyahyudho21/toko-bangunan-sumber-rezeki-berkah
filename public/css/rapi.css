@@ -1992,11 +1992,11 @@ input::placeholder, input:placeholder-shown { text-overflow: ellipsis !important
   html:not(#a#a#a#a#a) .izin-panel .kz dl > div { padding: 4px 0 !important; }
   html:not(#a#a#a#a#a) .izin-panel .kz .izin-act > .btn { height: 42px !important; min-height: 42px !important; }
 }
-/* Profil: daftar polos dengan judul bagian. Tampilan: halaman penuh */
+/* Profil: daftar polos dengan judul bagian kecil dan garis pemisah tipis. Tampilan: halaman penuh */
 @media screen and (max-width: 860px) {
   html:not(#a#a#a#a#a) .mobile-menu-sheet { background: #fff !important; }
-  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(.mobile-profile-menu-title, .rk-bagian) { display: flex !important; align-items: center !important; gap: 12px !important; margin: 22px 0 6px !important; padding: 0 20px !important; border: 0 !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1.5 !important; color: #1b2a41 !important; }
-  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(.mobile-profile-menu-title, .rk-bagian)::before { content: "" !important; flex: none !important; width: 5px !important; height: 24px !important; border-radius: 0 4px 4px 0 !important; background: #0a7cff !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet :is(.mobile-profile-menu-title, .rk-bagian) { display: block !important; margin: 0 !important; padding: 20px 20px 6px !important; border: 0 !important; font-size: 13.5px !important; font-weight: 500 !important; line-height: 1.5 !important; color: #5d6b80 !important; }
+  html:not(#a#a#a#a#a) .mobile-menu-sheet .rk-bagian { margin-top: 10px !important; border-top: 1px solid #e3ebf5 !important; }
   html:not(#a#a#a#a#a) .mobile-menu-sheet nav { margin: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; }
   html:not(#a#a#a#a#a) .mobile-menu-sheet nav > :is(a, .rk-tema), html:not(#a#a#a#a#a) .mobile-menu-sheet > .mobile-profile-logout.btn { min-height: 56px !important; height: 56px !important; margin: 0 !important; padding: 0 20px !important; gap: 16px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
   html:not(#a#a#a#a#a) .mobile-menu-sheet > .mobile-profile-logout.btn { width: 100% !important; }
