@@ -1,8 +1,11 @@
-# Aplikasi mobile TB SRB (Flutter)
+# Aplikasi HP TB SRB
 
-Membuka TB SRB yang sama dengan versi web, jadi fitur dan datanya sama. Aplikasi menambahkan unduhan Excel lewat menu bagikan HP, cetak nota lewat dialog cetak HP, dan pembukaan WhatsApp.
+Aplikasi Flutter untuk Android dan iPhone. Isinya membuka situs TB SRB, jadi fitur dan datanya sama dengan versi web. Bedanya, file Excel dan nota dibuka lewat menu bagikan dan cetak bawaan HP, dan tautan WhatsApp langsung membuka aplikasinya.
 
-- Uji: `flutter test`
-- Rakit Android: `flutter build apk --release` (perlu Android SDK)
-- Rakit iPhone: `flutter build ipa` (perlu Xcode dan akun Apple Developer)
-- Ganti alamat server: tambahkan `--dart-define=ALAMAT=https://...`
+| Keperluan | Perintah |
+| --- | --- |
+| Menguji | `flutter test` |
+| Membuat aplikasi Android | `flutter build apk --release` (perlu Android SDK) |
+| Membuat aplikasi iPhone | `flutter build ipa` (perlu Xcode dan akun Apple Developer) |
+
+Kalau alamat situsnya berubah, tambahkan `--dart-define=ALAMAT=https://...` pada perintah di atas.
