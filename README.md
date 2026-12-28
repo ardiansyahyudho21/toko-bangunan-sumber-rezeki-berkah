@@ -1,5 +1,7 @@
 # TB SRB
 
+![TB SRB di HP](screenshot/mockup-banner.jpg)
+
 Aplikasi kasir dan stok untuk Toko Bangunan Sumber Rezeki Berkah. Saya membuatnya untuk mata kuliah Proyek Software (IF04-PR), S1 Informatika, Universitas Insan Mahardika.
 
 M. S. Ardiansyah Yudho (623C0007)
@@ -87,18 +89,10 @@ Semua gambar memakai data contoh, bukan data asli toko.
 
 ### HP
 
-| Halaman masuk | Beranda owner | Beranda Kepala Toko |
-| --- | --- | --- |
-| <img src="screenshot/hp-login.jpg" width="240" alt="Halaman masuk di HP"> | <img src="screenshot/hp-beranda.jpg" width="240" alt="Beranda owner di HP"> | <img src="screenshot/hp-kepala.jpg" width="240" alt="Beranda Kepala Toko di HP"> |
+![Delapan layar TB SRB di HP](screenshot/mockup-hp.jpg)
 
-| Kasir | Cari barang | Keranjang |
-| --- | --- | --- |
-| <img src="screenshot/hp-kasir.jpg" width="240" alt="Kasir di HP"> | <img src="screenshot/hp-cari.jpg" width="240" alt="Pencarian barang di HP"> | <img src="screenshot/hp-keranjang.jpg" width="240" alt="Keranjang di HP"> |
+Layar lainnya:
 
-| Metode bayar | Riwayat nota | Daftar barang |
-| --- | --- | --- |
-| <img src="screenshot/hp-bayar.jpg" width="240" alt="Metode bayar di HP"> | <img src="screenshot/hp-riwayat.jpg" width="240" alt="Riwayat nota di HP"> | <img src="screenshot/hp-barang.jpg" width="240" alt="Daftar barang di HP"> |
-
-| Menu di dalam kartu | Laporan penjualan | Profil |
-| --- | --- | --- |
-| <img src="screenshot/hp-menu.jpg" width="240" alt="Menu laporan di HP"> | <img src="screenshot/hp-laporan.jpg" width="240" alt="Laporan penjualan di HP"> | <img src="screenshot/hp-profil.jpg" width="240" alt="Profil di HP"> |
+| Beranda Kepala Toko | Cari barang | Menu laporan | Profil |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshot/hp-kepala.jpg" width="200" alt="Beranda Kepala Toko di HP"> | <img src="screenshot/hp-cari.jpg" width="200" alt="Cari barang di HP"> | <img src="screenshot/hp-menu.jpg" width="200" alt="Menu laporan di HP"> | <img src="screenshot/hp-profil.jpg" width="200" alt="Profil di HP"> |
