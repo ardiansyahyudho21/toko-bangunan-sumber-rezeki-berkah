@@ -69,6 +69,8 @@ Catatan pindah database, termasuk cara kembali ke D1, ada di [supabase/PINDAH.md
 
 Password dan kunci tidak disimpan di repo ini. Kalau perlu, tanyakan ke pengelola.
 
+Pekerjaan berikutnya dicatat di [RENCANA.md](RENCANA.md).
+
 ## Tampilan
 
 Semua gambar memakai data contoh, bukan data asli toko.
